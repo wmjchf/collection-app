@@ -2184,7 +2184,9 @@ async function getPublicSharePreview(itemId) {
     title: row.title || null,
     url: openUrl || null,
     coverUrl: coverRaw
-      ? itemMediaOss.rewriteOutgoingUrl(mediaProxy.toProxiedMediaUrl(coverRaw))
+      ? itemMediaOss.rewriteOutgoingUrl(
+          mediaProxy.toProxiedMediaUrl(coverRaw, openUrl || null),
+        )
       : null,
     host: host || null,
   };

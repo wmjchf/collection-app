@@ -7,7 +7,7 @@
   <title>奏折 — 分享</title>
   <meta name="description" content="来自奏折的分享。打开原文，或下载 App 收藏整理。" />
   <meta name="robots" content="noindex,nofollow" />
-  <meta name="theme-color" content="#050806" />
+  <meta name="theme-color" content="#070B14" />
 
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="zh_CN" />
@@ -24,17 +24,19 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
 
   <style>
+    /* 与官网 styles.css 同色板：深蓝场 + 品牌蓝 */
     :root {
-      --field: #050806;
-      --field-deep: #030504;
-      --mint: #b8d4c8;
-      --mint-soft: #9fc4b4;
-      --text: #f2f5f3;
-      --muted: rgba(242, 245, 243, 0.62);
-      --line: rgba(184, 212, 200, 0.18);
-      --card: #f7f5f0;
-      --card-text: #1f242e;
-      --card-muted: #737a85;
+      --blue: #2f6fed;
+      --brand: #9bb8f5;
+      --brand-soft: #7aa0ef;
+      --field: #070b14;
+      --field-deep: #04070f;
+      --text: #eef2f8;
+      --muted: rgba(238, 242, 248, 0.58);
+      --line: rgba(155, 184, 245, 0.14);
+      --mark: #b7c3b4;
+      --kind: #8fa394;
+      --note: rgba(238, 242, 248, 0.62);
       --inset: 22px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -42,7 +44,11 @@
         -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --font-brand: "Noto Serif SC", "Songti SC", "SimSun", serif;
       --radius-btn: 14px;
-      --radius-card: 18px;
+      --glow:
+        radial-gradient(ellipse 58% 48% at 50% 8%, rgba(47, 111, 237, 0.38), transparent 68%),
+        radial-gradient(ellipse 42% 36% at 18% 42%, rgba(47, 111, 237, 0.2), transparent 62%),
+        radial-gradient(ellipse 38% 34% at 82% 38%, rgba(91, 143, 245, 0.18), transparent 65%),
+        radial-gradient(ellipse 50% 40% at 50% 78%, rgba(30, 70, 160, 0.22), transparent 70%);
     }
 
     * { box-sizing: border-box; }
@@ -66,13 +72,10 @@
       position: fixed;
       inset: 0;
       z-index: 0;
-      background:
-        radial-gradient(ellipse 70% 48% at 50% -8%, rgba(78, 120, 92, 0.42), transparent 62%),
-        radial-gradient(ellipse 46% 36% at 12% 38%, rgba(56, 98, 72, 0.28), transparent 64%),
-        radial-gradient(ellipse 42% 34% at 88% 42%, rgba(90, 130, 108, 0.2), transparent 66%),
-        radial-gradient(ellipse 55% 40% at 50% 88%, rgba(28, 48, 36, 0.45), transparent 70%);
-      filter: blur(36px);
-      animation: glow-breathe 16s ease-in-out infinite alternate;
+      background: var(--glow);
+      filter: blur(28px);
+      opacity: 0.95;
+      animation: glow-breathe 14s ease-in-out infinite alternate;
     }
 
     body::after {
@@ -82,8 +85,8 @@
       inset: 0;
       z-index: 0;
       background:
-        radial-gradient(ellipse 90% 70% at 50% -5%, transparent 35%, var(--field-deep) 100%);
-      opacity: 0.7;
+        radial-gradient(ellipse 80% 60% at 50% -10%, transparent 40%, var(--field-deep) 100%);
+      opacity: 0.55;
     }
 
     @keyframes glow-breathe {
@@ -102,30 +105,72 @@
       width: 100%;
       max-width: 420px;
       margin: 0 auto;
-      padding:
-        calc(24px + var(--safe-top)) var(--inset)
-        calc(24px + var(--safe-bottom));
-      min-height: 100dvh;
+      height: 100dvh;
+      max-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: stretch;
+      overflow: hidden;
     }
 
-    .brand {
-      margin: 0;
-      text-align: center;
+    .topbar {
+      flex: 0 0 auto;
+      padding: calc(12px + var(--safe-top)) var(--inset) 10px;
+    }
+
+    .topbar-shell {
+      display: flex;
+      align-items: center;
+      max-width: 100%;
+      padding: 10px 16px;
+      background: rgba(8, 12, 22, 0.62);
+      backdrop-filter: blur(22px) saturate(1.2);
+      -webkit-backdrop-filter: blur(22px) saturate(1.2);
+      border: 1px solid rgba(155, 184, 245, 0.12);
+      border-radius: 999px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .topbar-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       font-family: var(--font-brand);
-      font-size: 28px;
-      font-weight: 700;
+      font-weight: 600;
+      font-size: 18px;
+      color: var(--brand);
       letter-spacing: 0.14em;
-      color: var(--mint);
-      line-height: 1.2;
-      opacity: 0;
-      animation: rise 0.8s ease 0.05s forwards;
+      text-decoration: none;
+    }
+
+    .topbar-brand:hover {
+      color: #c5d4f8;
+    }
+
+    .topbar-brand:focus-visible {
+      outline: 2px solid var(--brand-soft);
+      outline-offset: 3px;
+      border-radius: 8px;
+    }
+
+    .topbar-brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 22.37%;
+      display: block;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+    }
+
+    .scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px var(--inset) 20px;
     }
 
     .status {
-      margin: 28px 0 0;
+      margin: 8px 0 0;
       text-align: center;
       color: var(--muted);
       font-size: 15px;
@@ -139,107 +184,192 @@
       display: none !important;
     }
 
+    /* 无卡片：内容直接铺在深蓝场上，层级对齐海报 */
     .card {
-      margin-top: 22px;
+      margin-top: 12px;
       display: block;
-      text-decoration: none;
       color: inherit;
-      background: var(--card);
-      border-radius: var(--radius-card);
-      overflow: hidden;
-      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      overflow: visible;
       opacity: 0;
       animation: rise 0.85s ease 0.15s forwards;
-      transition: transform 0.2s ease;
-    }
-
-    .card:hover { transform: translateY(-2px); }
-    .card:focus-visible {
-      outline: 2px solid var(--mint);
-      outline-offset: 3px;
     }
 
     .card-cover {
       display: block;
       width: 100%;
-      aspect-ratio: 16 / 10;
+      aspect-ratio: 2 / 1;
       object-fit: cover;
-      background: #e8e6e0;
+      background: rgba(255, 255, 255, 0.06);
     }
 
     .card-cover.is-empty {
-      height: 8px;
-      aspect-ratio: auto;
-      background: transparent;
+      display: none;
     }
 
     .card-body {
-      padding: 18px 18px 20px;
+      padding: 28px 0 8px;
       text-align: left;
     }
 
+    .card-kind {
+      margin: 0 0 12px;
+      color: var(--kind);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      line-height: 1.2;
+    }
+
+    .card-kind[hidden] { display: none !important; }
+
+    .card-quote-block {
+      position: relative;
+      margin: 0;
+      padding-left: 4px;
+    }
+
+    .card-quote-block[hidden] { display: none !important; }
+
+    .card-mark {
+      position: absolute;
+      color: var(--mark);
+      font-size: 22px;
+      font-weight: 500;
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .card-mark.open {
+      left: -14px;
+      top: 0;
+    }
+
+    .card-mark.close {
+      position: static;
+      margin-left: 2px;
+      vertical-align: text-top;
+    }
+
     .card-quote {
-      margin: 0 0 14px;
-      color: var(--card-text);
-      font-size: 15px;
-      line-height: 1.7;
+      margin: 0;
+      display: inline;
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.8;
+      letter-spacing: 0.2px;
+      font-weight: 400;
       white-space: pre-wrap;
       word-break: break-word;
     }
 
     .card-note {
-      margin: 0 0 14px;
-      color: var(--card-muted);
-      font-size: 13px;
-      line-height: 1.6;
+      margin: 20px 0 0;
+      color: var(--note);
+      font-size: 14px;
+      line-height: 1.7;
+      font-weight: 400;
       white-space: pre-wrap;
       word-break: break-word;
     }
 
+    .card-note[hidden] { display: none !important; }
+
+    .card-footer {
+      margin-top: 36px;
+      padding-top: 0;
+    }
+
     .card-title {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 6px;
       margin: 0;
-      color: var(--card-text);
-      font-size: 16px;
+      max-width: 100%;
+      color: var(--brand);
+      font-size: 18px;
       font-weight: 600;
       line-height: 1.4;
+      text-decoration: none;
+      text-shadow: 0 0 24px rgba(47, 111, 237, 0.35);
+      transition: color 0.2s ease;
+    }
+
+    .card-title::after {
+      content: "›";
+      flex-shrink: 0;
+      margin-top: 0.05em;
+      font-size: 1.15em;
+      font-weight: 500;
+      color: var(--brand-soft);
+      line-height: 1.2;
+    }
+
+    .card-title:hover {
+      color: #c5d4f8;
+    }
+
+    .card-title:focus-visible {
+      outline: 2px solid var(--brand-soft);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    .card-title.is-static {
+      color: var(--text);
+      text-shadow: none;
+      cursor: default;
+    }
+
+    .card-title.is-static::after {
+      display: none;
     }
 
     .card-host {
       margin: 8px 0 0;
-      color: var(--card-muted);
-      font-size: 13px;
+      color: var(--muted);
+      font-size: 12px;
       font-weight: 500;
+      line-height: 1.25;
     }
 
-    .card-hint {
-      margin: 14px 0 0;
-      color: var(--card-muted);
-      font-size: 12px;
-    }
+    .card-host[hidden] { display: none !important; }
 
     .download {
-      margin-top: auto;
-      padding-top: 36px;
+      flex: 0 0 auto;
+      margin: 0;
+      padding: 14px var(--inset) calc(14px + var(--safe-bottom));
       display: flex;
       flex-direction: column;
-      align-items: center;
-      text-align: center;
+      align-items: stretch;
+      background:
+        linear-gradient(180deg, transparent 0%, rgba(7, 11, 20, 0.55) 18%, var(--field) 42%);
+      border-top: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       opacity: 0;
       animation: rise 0.85s ease 0.28s forwards;
     }
 
-    .download-label {
-      margin: 0 0 14px;
-      font-size: 14px;
-      color: var(--muted);
-    }
-
     .cta {
       width: 100%;
-      max-width: 320px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 0;
+    }
+
+    .cta .btn {
+      width: 100%;
+      min-height: 50px;
+      font-size: 16px;
+    }
+
+    .cta .btn[hidden] {
+      display: none !important;
     }
 
     .btn {
@@ -252,62 +382,41 @@
       font-size: 16px;
       font-weight: 600;
       text-decoration: none;
-      border: 1px solid transparent;
-      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      border: none;
+      transition: background 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
     }
 
     .btn:focus-visible {
-      outline: 2px solid var(--mint);
+      outline: 2px solid var(--brand-soft);
       outline-offset: 3px;
     }
 
     .btn-primary {
-      background: var(--mint);
-      color: #0a120e;
+      background: linear-gradient(180deg, #3d7af0 0%, var(--blue) 100%);
+      color: #fff;
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.18) inset,
+        0 8px 24px rgba(47, 111, 237, 0.35);
     }
 
-    .btn-primary:hover { background: #c8e0d4; }
+    .btn-primary:hover {
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.22) inset,
+        0 10px 28px rgba(47, 111, 237, 0.45);
+    }
 
     .btn-ghost {
-      background: transparent;
-      color: var(--mint-soft);
-      border-color: var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: inset 0 0 0 1px rgba(155, 184, 245, 0.28);
     }
 
     .btn-ghost:hover {
-      border-color: rgba(184, 212, 200, 0.4);
-      color: var(--mint);
+      background: rgba(47, 111, 237, 0.12);
+      box-shadow: inset 0 0 0 1px rgba(155, 184, 245, 0.4);
     }
-
-    .more {
-      margin: 18px 0 0;
-      font-size: 14px;
-    }
-
-    .more a {
-      color: var(--muted);
-      text-decoration: none;
-      border-bottom: 1px solid transparent;
-    }
-
-    .more a:hover {
-      color: var(--mint-soft);
-      border-bottom-color: var(--line);
-    }
-
-    .legal {
-      margin-top: 22px;
-      font-size: 12px;
-      color: rgba(242, 245, 243, 0.38);
-    }
-
-    .legal a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .legal a:hover { color: var(--muted); }
-    .legal span { margin: 0 6px; opacity: 0.5; }
 
     .fallback-msg {
       margin: 22px 0 0;
@@ -326,36 +435,51 @@
 </head>
 <body>
   <main class="stage">
-    <h1 class="brand">奏折</h1>
-
-    <p class="status" id="status">加载中…</p>
-    <p class="fallback-msg" id="fallback" hidden>这篇分享暂时打不开，仍可下载奏折。</p>
-
-    <a class="card" id="card" hidden href="#" target="_blank" rel="noopener noreferrer">
-      <img class="card-cover" id="cover" alt="" />
-      <div class="card-body">
-        <p class="card-quote" id="quote" hidden></p>
-        <p class="card-note" id="note" hidden></p>
-        <h2 class="card-title" id="title"></h2>
-        <p class="card-host" id="host"></p>
-        <p class="card-hint">点击打开原文</p>
+    <header class="topbar">
+      <div class="topbar-shell">
+        <a class="topbar-brand" href="/" title="奏折官网">
+          <img src="/assets/icon.png" width="28" height="28" alt="" />
+          奏折
+        </a>
       </div>
-    </a>
+    </header>
+
+    <div class="scroll">
+      <p class="status" id="status">加载中…</p>
+      <p class="fallback-msg" id="fallback" hidden>这篇分享暂时打不开，仍可下载奏折。</p>
+
+      <article class="card" id="card" hidden>
+        <img class="card-cover" id="cover" alt="" />
+        <div class="card-body">
+          <p class="card-kind" id="kind" hidden></p>
+          <div class="card-quote-block" id="quote-block" hidden>
+            <span class="card-mark open" aria-hidden="true">「</span>
+            <p class="card-quote" id="quote"></p><span class="card-mark close" aria-hidden="true">」</span>
+          </div>
+          <p class="card-note" id="note" hidden></p>
+          <div class="card-footer">
+            <a class="card-title" id="title" href="#" target="_blank" rel="noopener noreferrer"></a>
+            <p class="card-host" id="host"></p>
+          </div>
+        </div>
+      </article>
+    </div>
 
     <section class="download" aria-label="下载奏折">
-      <p class="download-label">下载 App，把好内容收到一处</p>
       <div class="cta" id="cta">
         <a
           class="btn btn-primary"
           id="btn-ios"
           href="https://apps.apple.com/cn/app/%E5%A5%8F%E6%8A%98-%E6%94%B6%E8%97%8F%E4%BB%A5%E8%87%B4%E7%94%A8/id6802274266"
-        >App Store</a>
-        <a class="btn btn-ghost" id="btn-android" href="/downloads/android" rel="noopener">Android 下载</a>
+        >App Store 下载</a>
+        <a
+          class="btn btn-primary"
+          id="btn-android"
+          href="/downloads/android"
+          rel="noopener"
+          hidden
+        >Android 下载</a>
       </div>
-      <p class="more"><a href="/">了解奏折</a></p>
-      <p class="legal">
-        <a href="/privacy">隐私政策</a><span>·</span><a href="/terms">用户协议</a>
-      </p>
     </section>
   </main>
 
@@ -367,11 +491,13 @@
         (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
       var ios = document.getElementById("btn-ios");
       var android = document.getElementById("btn-android");
-      var cta = document.getElementById("cta");
-      if (isAndroid && ios && android && cta) {
-        android.className = "btn btn-primary";
-        ios.className = "btn btn-ghost";
-        cta.insertBefore(android, ios);
+      // 只留一个下载按钮：Android → 安卓；其余（iOS/桌面）→ App Store
+      if (isAndroid) {
+        if (ios) ios.hidden = true;
+        if (android) android.hidden = false;
+      } else {
+        if (ios) ios.hidden = false;
+        if (android) android.hidden = true;
       }
 
       function codeFromPath() {
@@ -405,24 +531,30 @@
           var titleEl = document.getElementById("title");
           var hostEl = document.getElementById("host");
           var quoteEl = document.getElementById("quote");
+          var quoteBlock = document.getElementById("quote-block");
           var noteEl = document.getElementById("note");
+          var kindEl = document.getElementById("kind");
 
           var openUrl = (item.url || "").trim();
-          if (openUrl) {
-            card.href = openUrl;
-          } else {
-            card.removeAttribute("href");
-            card.style.cursor = "default";
-            card.querySelector(".card-hint").hidden = true;
-          }
-
           var title = (item.title || "").trim() || "未命名内容";
           titleEl.textContent = title;
           document.title = title + " — 奏折";
+          if (openUrl) {
+            titleEl.href = openUrl;
+            titleEl.title = "打开原文";
+            titleEl.classList.remove("is-static");
+          } else {
+            titleEl.removeAttribute("href");
+            titleEl.removeAttribute("title");
+            titleEl.classList.add("is-static");
+            titleEl.setAttribute("role", "heading");
+            titleEl.setAttribute("aria-level", "2");
+          }
 
           var host = (item.host || "").trim();
           if (host) {
             hostEl.textContent = host;
+            hostEl.hidden = false;
           } else {
             hostEl.hidden = true;
           }
@@ -431,22 +563,36 @@
           if (coverUrl) {
             cover.src = coverUrl;
             cover.alt = title;
+            cover.classList.remove("is-empty");
           } else {
             cover.removeAttribute("src");
             cover.classList.add("is-empty");
             cover.alt = "";
           }
 
+          var kindLabels = {
+            quote: "摘句",
+            summary: "AI 总结",
+            note: "想法",
+            annotation: "批注",
+          };
+          kindEl.textContent = kindLabels[item.kind] || "摘句";
+          kindEl.hidden = false;
+
           var quote = (item.quote || "").trim();
           if (quote) {
-            quoteEl.hidden = false;
             quoteEl.textContent = quote;
+            quoteBlock.hidden = false;
+          } else {
+            quoteBlock.hidden = true;
           }
 
           var note = (item.note || "").trim();
           if (note) {
             noteEl.hidden = false;
             noteEl.textContent = note;
+          } else {
+            noteEl.hidden = true;
           }
 
           card.hidden = false;

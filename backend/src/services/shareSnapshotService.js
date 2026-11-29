@@ -83,13 +83,14 @@ function firstCoverRaw(row) {
 
 function mapPublicRow(row) {
   if (!row) return null;
+  const openUrl = row.url || null;
   return {
     code: row.code,
     title: row.title || null,
-    url: row.url || null,
+    url: openUrl,
     coverUrl: row.cover_url
       ? itemMediaOss.rewriteOutgoingUrl(
-          mediaProxy.toProxiedMediaUrl(row.cover_url),
+          mediaProxy.toProxiedMediaUrl(row.cover_url, openUrl),
         )
       : null,
     host: row.host || null,

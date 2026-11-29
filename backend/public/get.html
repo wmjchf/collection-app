@@ -7,7 +7,7 @@
   <title>奏折 — 下载 App</title>
   <meta name="description" content="把好内容收到一处。下载奏折，在 iPhone、iPad 与 Android 上收藏、阅读、找回。" />
   <meta name="robots" content="index,follow,max-image-preview:large" />
-  <meta name="theme-color" content="#050806" />
+  <meta name="theme-color" content="#070B14" />
   <link rel="canonical" href="https://conflux.wobufang.com/get" />
 
   <meta property="og:type" content="website" />
@@ -31,15 +31,16 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
 
   <style>
+    /* 与官网 styles.css 同色板：深蓝场 + 品牌蓝 */
     :root {
-      --field: #050806;
-      --field-deep: #030504;
-      --mint: #b8d4c8;
-      --mint-soft: #9fc4b4;
-      --text: #f2f5f3;
-      --muted: rgba(242, 245, 243, 0.62);
-      --line: rgba(184, 212, 200, 0.18);
-      --device: #141816;
+      --blue: #2f6fed;
+      --brand: #9bb8f5;
+      --field: #070b14;
+      --field-deep: #04070f;
+      --text: #eef2f8;
+      --muted: rgba(238, 242, 248, 0.58);
+      --line: rgba(155, 184, 245, 0.14);
+      --device: #1c1c1e;
       --inset: 22px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -47,6 +48,11 @@
         -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --font-brand: "Noto Serif SC", "Songti SC", "SimSun", serif;
       --radius-btn: 14px;
+      --glow:
+        radial-gradient(ellipse 58% 48% at 50% 8%, rgba(47, 111, 237, 0.38), transparent 68%),
+        radial-gradient(ellipse 42% 36% at 18% 42%, rgba(47, 111, 237, 0.2), transparent 62%),
+        radial-gradient(ellipse 38% 34% at 82% 38%, rgba(91, 143, 245, 0.18), transparent 65%),
+        radial-gradient(ellipse 50% 40% at 50% 78%, rgba(30, 70, 160, 0.22), transparent 70%);
     }
 
     * { box-sizing: border-box; }
@@ -76,13 +82,10 @@
       position: fixed;
       inset: 0;
       z-index: 0;
-      background:
-        radial-gradient(ellipse 70% 48% at 50% -8%, rgba(78, 120, 92, 0.42), transparent 62%),
-        radial-gradient(ellipse 46% 36% at 12% 38%, rgba(56, 98, 72, 0.28), transparent 64%),
-        radial-gradient(ellipse 42% 34% at 88% 42%, rgba(90, 130, 108, 0.2), transparent 66%),
-        radial-gradient(ellipse 55% 40% at 50% 88%, rgba(28, 48, 36, 0.45), transparent 70%);
-      filter: blur(36px);
-      animation: glow-breathe 16s ease-in-out infinite alternate;
+      background: var(--glow);
+      filter: blur(28px);
+      opacity: 0.95;
+      animation: glow-breathe 14s ease-in-out infinite alternate;
     }
 
     body::after {
@@ -92,8 +95,8 @@
       inset: 0;
       z-index: 0;
       background:
-        radial-gradient(ellipse 90% 70% at 50% -5%, transparent 35%, var(--field-deep) 100%);
-      opacity: 0.7;
+        radial-gradient(ellipse 80% 60% at 50% -10%, transparent 40%, var(--field-deep) 100%);
+      opacity: 0.55;
     }
 
     @keyframes glow-breathe {
@@ -127,10 +130,14 @@
       margin: 12px 0 0;
       font-family: var(--font-brand);
       font-size: clamp(48px, 14vw, 64px);
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      color: var(--mint);
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      text-indent: 0.28em;
+      color: var(--brand);
       line-height: 1.1;
+      text-shadow:
+        0 0 40px rgba(47, 111, 237, 0.45),
+        0 0 80px rgba(47, 111, 237, 0.25);
       opacity: 0;
       animation: rise 0.9s ease 0.08s forwards;
     }
@@ -140,7 +147,7 @@
       max-width: 16em;
       font-size: 16px;
       font-weight: 400;
-      color: var(--text);
+      color: rgba(238, 243, 240, 0.82);
       opacity: 0;
       animation: rise 0.9s ease 0.2s forwards;
     }
@@ -165,33 +172,40 @@
       font-size: 16px;
       font-weight: 600;
       text-decoration: none;
-      border: 1px solid transparent;
-      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      border: none;
+      transition: background 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
     }
 
     .btn:focus-visible {
-      outline: 2px solid var(--mint);
+      outline: 2px solid var(--brand);
       outline-offset: 3px;
     }
 
     .btn-primary {
-      background: var(--mint);
-      color: #0a120e;
+      background: linear-gradient(180deg, #3d7af0 0%, var(--blue) 100%);
+      color: #fff;
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.18) inset,
+        0 8px 24px rgba(47, 111, 237, 0.35);
     }
 
     .btn-primary:hover {
-      background: #c8e0d4;
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.22) inset,
+        0 10px 28px rgba(47, 111, 237, 0.45);
     }
 
     .btn-ghost {
-      background: transparent;
-      color: var(--mint-soft);
-      border-color: var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: inset 0 0 0 1px rgba(155, 184, 245, 0.28);
     }
 
     .btn-ghost:hover {
-      border-color: rgba(184, 212, 200, 0.4);
-      color: var(--mint);
+      background: rgba(47, 111, 237, 0.12);
+      box-shadow: inset 0 0 0 1px rgba(155, 184, 245, 0.4);
     }
 
     .phone {
@@ -202,7 +216,7 @@
       background: var(--device);
       padding: 10px;
       box-shadow:
-        0 0 0 1px rgba(184, 212, 200, 0.12),
+        0 0 0 1px rgba(155, 184, 245, 0.14),
         0 28px 60px rgba(0, 0, 0, 0.45);
       opacity: 0;
       animation: rise 1s ease 0.42s forwards;
@@ -237,7 +251,7 @@
     }
 
     .more a:hover {
-      color: var(--mint-soft);
+      color: var(--brand);
       border-bottom-color: var(--line);
     }
 
@@ -245,7 +259,7 @@
       margin-top: auto;
       padding-top: 28px;
       font-size: 12px;
-      color: rgba(242, 245, 243, 0.38);
+      color: rgba(238, 242, 248, 0.38);
       opacity: 0;
       animation: rise 0.9s ease 0.65s forwards;
     }
@@ -357,19 +371,16 @@
       var isAndroid = /Android/i.test(ua);
       var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
         (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-      if (!isAndroid && !isIOS) return;
-
       var ios = document.getElementById("btn-ios");
       var android = document.getElementById("btn-android");
-      var cta = document.getElementById("cta");
-      if (!ios || !android || !cta) return;
-
-      if (isAndroid) {
-        android.className = "btn btn-primary";
-        ios.className = "btn btn-ghost";
-        cta.insertBefore(android, ios);
+      // 手机只留本系统入口；桌面仍两个都显示
+      if (isAndroid && ios) {
+        ios.hidden = true;
+        if (android) android.className = "btn btn-primary";
+      } else if (isIOS && android) {
+        android.hidden = true;
+        if (ios) ios.className = "btn btn-primary";
       }
-      // iOS / 其他：保持 App Store 为主
     })();
   </script>
 </body>

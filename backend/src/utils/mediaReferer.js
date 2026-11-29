@@ -50,6 +50,13 @@ function refererForMediaUrl(mediaUrl, pageUrl) {
   ) {
     return 'https://www.xiaohongshu.com/';
   }
+  if (
+    lower.includes('qpic.cn') ||
+    lower.includes('qlogo.cn') ||
+    lower.includes('mmbiz')
+  ) {
+    return 'https://mp.weixin.qq.com/';
+  }
   return null;
 }
 

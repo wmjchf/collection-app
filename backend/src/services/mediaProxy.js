@@ -3,6 +3,9 @@ const { fetchHeadersForMedia } = require('../utils/mediaReferer');
 const ALLOWED_HOST_SUFFIXES = [
   'doubanio.com',
   'douban.com',
+  // 微信公众号封面/正文图（落地页浏览器直链会被防盗链替换）
+  'qpic.cn',
+  'qlogo.cn',
 ];
 
 const MAX_BYTES = 15 * 1024 * 1024;
@@ -25,27 +28,41 @@ function needsMediaProxy(url) {
   }
 }
 
-/** 相对路径，App 用 ApiConfig.baseUrl 拼接；避免把 API 域名写进库 */
-function toProxiedMediaUrl(url) {
+/**
+ * 相对路径，App 用 ApiConfig.baseUrl 拼接；避免把 API 域名写进库。
+ * @param {string} url
+ * @param {string|null} [pageUrl] 源站页，写入 query `page` 供代理带 Referer
+ */
+function toProxiedMediaUrl(url, pageUrl) {
   const raw = String(url || '').trim();
   if (!raw || !needsMediaProxy(raw)) return raw;
-  return `/api/media-proxy?u=${encodeURIComponent(raw)}`;
+  let out = `/api/media-proxy?u=${encodeURIComponent(raw)}`;
+  const page = String(pageUrl || '').trim();
+  if (page) out += `&page=${encodeURIComponent(page)}`;
+  return out;
 }
 
-function rewriteMediaUrlsInText(text) {
+function rewriteMediaUrlsInText(text, pageUrl) {
   const raw = String(text || '');
-  if (!raw.includes('doubanio.com') && !raw.includes('douban.com')) {
+  if (
+    !raw.includes('doubanio.com') &&
+    !raw.includes('douban.com') &&
+    !raw.includes('qpic.cn') &&
+    !raw.includes('qlogo.cn')
+  ) {
     return raw;
   }
   return raw.replace(
     /!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g,
-    (_, alt, url) => `![${alt}](${toProxiedMediaUrl(url)})`,
+    (_, alt, url) => `![${alt}](${toProxiedMediaUrl(url, pageUrl)})`,
   );
 }
 
-function rewriteMediaUrlList(list) {
+function rewriteMediaUrlList(list, pageUrl) {
   if (!Array.isArray(list)) return list;
-  return list.map((u) => toProxiedMediaUrl(String(u || ''))).filter(Boolean);
+  return list
+    .map((u) => toProxiedMediaUrl(String(u || ''), pageUrl))
+    .filter(Boolean);
 }
 
 /**
@@ -74,11 +91,14 @@ async function fetchProxiedMedia(mediaUrl, pageUrl) {
     throw err;
   }
 
+  const host = uri.hostname.toLowerCase();
   const refererPage =
     pageUrl ||
-    (uri.hostname.includes('douban')
+    (host.includes('douban')
       ? 'https://www.douban.com/'
-      : null);
+      : host.includes('qpic.cn') || host.includes('qlogo.cn')
+        ? 'https://mp.weixin.qq.com/'
+        : null);
   const headers = fetchHeadersForMedia(target, refererPage);
   headers.Accept = 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8';
 

@@ -5,7 +5,7 @@ const router = express.Router();
 
 /**
  * GET /api/media-proxy?u=<encoded absolute url>
- * 代拉 doubanio 等防盗链图；无需登录（Image.network 带不上 Authorization）。
+ * 代拉 doubanio / 微信 qpic 等防盗链图；无需登录（浏览器/Image 带不上正确 Referer）。
  */
 router.get('/media-proxy', async (req, res, next) => {
   try {
