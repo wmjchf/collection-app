@@ -1779,6 +1779,7 @@ class _AgentPageState extends State<AgentPage> {
         coverUrl: item.shareCoverUrl ?? cite.coverImageUrl,
         pageUrl: item.sourcePageUrl,
         sourceHost: shareSourceHost(pageUrl),
+        itemId: item.id,
         sharePositionOrigin: shareOrigin,
         screenSize: MediaQuery.sizeOf(context),
       );

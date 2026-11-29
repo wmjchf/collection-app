@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>奏折 — 分享</title>
+  <meta name="description" content="来自奏折的分享。打开原文，或下载 App 收藏整理。" />
+  <meta name="robots" content="noindex,nofollow" />
+  <meta name="theme-color" content="#050806" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:site_name" content="奏折" />
+  <meta property="og:title" content="奏折 — 分享" />
+  <meta property="og:description" content="打开原文，或下载奏折。" />
+  <meta property="og:image" content="https://conflux.wobufang.com/assets/icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
+
+  <link rel="icon" href="/assets/apple-touch-icon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+
+  <style>
+    :root {
+      --field: #050806;
+      --field-deep: #030504;
+      --mint: #b8d4c8;
+      --mint-soft: #9fc4b4;
+      --text: #f2f5f3;
+      --muted: rgba(242, 245, 243, 0.62);
+      --line: rgba(184, 212, 200, 0.18);
+      --card: #f7f5f0;
+      --card-text: #1f242e;
+      --card-muted: #737a85;
+      --inset: 22px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC",
+        -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-brand: "Noto Serif SC", "Songti SC", "SimSun", serif;
+      --radius-btn: 14px;
+      --radius-card: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { overflow-x: clip; max-width: 100%; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: var(--font);
+      color: var(--text);
+      background: var(--field);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 70% 48% at 50% -8%, rgba(78, 120, 92, 0.42), transparent 62%),
+        radial-gradient(ellipse 46% 36% at 12% 38%, rgba(56, 98, 72, 0.28), transparent 64%),
+        radial-gradient(ellipse 42% 34% at 88% 42%, rgba(90, 130, 108, 0.2), transparent 66%),
+        radial-gradient(ellipse 55% 40% at 50% 88%, rgba(28, 48, 36, 0.45), transparent 70%);
+      filter: blur(36px);
+      animation: glow-breathe 16s ease-in-out infinite alternate;
+    }
+
+    body::after {
+      content: "";
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 90% 70% at 50% -5%, transparent 35%, var(--field-deep) 100%);
+      opacity: 0.7;
+    }
+
+    @keyframes glow-breathe {
+      from { opacity: 0.88; transform: scale(1); }
+      to { opacity: 1; transform: scale(1.04); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body::before { animation: none; }
+      .stage > * { animation: none !important; opacity: 1 !important; transform: none !important; }
+    }
+
+    .stage {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      padding:
+        calc(24px + var(--safe-top)) var(--inset)
+        calc(24px + var(--safe-bottom));
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .brand {
+      margin: 0;
+      text-align: center;
+      font-family: var(--font-brand);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--mint);
+      line-height: 1.2;
+      opacity: 0;
+      animation: rise 0.8s ease 0.05s forwards;
+    }
+
+    .status {
+      margin: 28px 0 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 15px;
+      opacity: 0;
+      animation: rise 0.8s ease 0.12s forwards;
+    }
+
+    .status[hidden],
+    .card[hidden],
+    .fallback-msg[hidden] {
+      display: none !important;
+    }
+
+    .card {
+      margin-top: 22px;
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: var(--card);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      animation: rise 0.85s ease 0.15s forwards;
+      transition: transform 0.2s ease;
+    }
+
+    .card:hover { transform: translateY(-2px); }
+    .card:focus-visible {
+      outline: 2px solid var(--mint);
+      outline-offset: 3px;
+    }
+
+    .card-cover {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      background: #e8e6e0;
+    }
+
+    .card-cover.is-empty {
+      height: 8px;
+      aspect-ratio: auto;
+      background: transparent;
+    }
+
+    .card-body {
+      padding: 18px 18px 20px;
+      text-align: left;
+    }
+
+    .card-quote {
+      margin: 0 0 14px;
+      color: var(--card-text);
+      font-size: 15px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .card-note {
+      margin: 0 0 14px;
+      color: var(--card-muted);
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .card-title {
+      margin: 0;
+      color: var(--card-text);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .card-host {
+      margin: 8px 0 0;
+      color: var(--card-muted);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .card-hint {
+      margin: 14px 0 0;
+      color: var(--card-muted);
+      font-size: 12px;
+    }
+
+    .download {
+      margin-top: auto;
+      padding-top: 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      opacity: 0;
+      animation: rise 0.85s ease 0.28s forwards;
+    }
+
+    .download-label {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .cta {
+      width: 100%;
+      max-width: 320px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 50px;
+      padding: 0 22px;
+      border-radius: var(--radius-btn);
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--mint);
+      outline-offset: 3px;
+    }
+
+    .btn-primary {
+      background: var(--mint);
+      color: #0a120e;
+    }
+
+    .btn-primary:hover { background: #c8e0d4; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--mint-soft);
+      border-color: var(--line);
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(184, 212, 200, 0.4);
+      color: var(--mint);
+    }
+
+    .more {
+      margin: 18px 0 0;
+      font-size: 14px;
+    }
+
+    .more a {
+      color: var(--muted);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+    }
+
+    .more a:hover {
+      color: var(--mint-soft);
+      border-bottom-color: var(--line);
+    }
+
+    .legal {
+      margin-top: 22px;
+      font-size: 12px;
+      color: rgba(242, 245, 243, 0.38);
+    }
+
+    .legal a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .legal a:hover { color: var(--muted); }
+    .legal span { margin: 0 6px; opacity: 0.5; }
+
+    .fallback-msg {
+      margin: 22px 0 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 15px;
+      opacity: 0;
+      animation: rise 0.8s ease 0.12s forwards;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <h1 class="brand">奏折</h1>
+
+    <p class="status" id="status">加载中…</p>
+    <p class="fallback-msg" id="fallback" hidden>这篇分享暂时打不开，仍可下载奏折。</p>
+
+    <a class="card" id="card" hidden href="#" target="_blank" rel="noopener noreferrer">
+      <img class="card-cover" id="cover" alt="" />
+      <div class="card-body">
+        <p class="card-quote" id="quote" hidden></p>
+        <p class="card-note" id="note" hidden></p>
+        <h2 class="card-title" id="title"></h2>
+        <p class="card-host" id="host"></p>
+        <p class="card-hint">点击打开原文</p>
+      </div>
+    </a>
+
+    <section class="download" aria-label="下载奏折">
+      <p class="download-label">下载 App，把好内容收到一处</p>
+      <div class="cta" id="cta">
+        <a
+          class="btn btn-primary"
+          id="btn-ios"
+          href="https://apps.apple.com/cn/app/%E5%A5%8F%E6%8A%98-%E6%94%B6%E8%97%8F%E4%BB%A5%E8%87%B4%E7%94%A8/id6802274266"
+        >App Store</a>
+        <a class="btn btn-ghost" id="btn-android" href="/downloads/android" rel="noopener">Android 下载</a>
+      </div>
+      <p class="more"><a href="/">了解奏折</a></p>
+      <p class="legal">
+        <a href="/privacy">隐私政策</a><span>·</span><a href="/terms">用户协议</a>
+      </p>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var ua = navigator.userAgent || "";
+      var isAndroid = /Android/i.test(ua);
+      var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      var ios = document.getElementById("btn-ios");
+      var android = document.getElementById("btn-android");
+      var cta = document.getElementById("cta");
+      if (isAndroid && ios && android && cta) {
+        android.className = "btn btn-primary";
+        ios.className = "btn btn-ghost";
+        cta.insertBefore(android, ios);
+      }
+
+      function codeFromPath() {
+        var m = location.pathname.match(/\/s\/([0-9A-Za-z]{6,16})\/?$/);
+        return m ? m[1] : "";
+      }
+
+      function showFallback(message) {
+        document.getElementById("status").hidden = true;
+        document.getElementById("card").hidden = true;
+        var fb = document.getElementById("fallback");
+        if (message) fb.textContent = message;
+        fb.hidden = false;
+      }
+
+      var code = codeFromPath();
+      if (!code) {
+        location.replace("/get");
+        return;
+      }
+
+      fetch("/api/public/shares/" + encodeURIComponent(code), { credentials: "omit" })
+        .then(function (res) {
+          if (!res.ok) throw new Error("not_found");
+          return res.json();
+        })
+        .then(function (item) {
+          document.getElementById("status").hidden = true;
+          var card = document.getElementById("card");
+          var cover = document.getElementById("cover");
+          var titleEl = document.getElementById("title");
+          var hostEl = document.getElementById("host");
+          var quoteEl = document.getElementById("quote");
+          var noteEl = document.getElementById("note");
+
+          var openUrl = (item.url || "").trim();
+          if (openUrl) {
+            card.href = openUrl;
+          } else {
+            card.removeAttribute("href");
+            card.style.cursor = "default";
+            card.querySelector(".card-hint").hidden = true;
+          }
+
+          var title = (item.title || "").trim() || "未命名内容";
+          titleEl.textContent = title;
+          document.title = title + " — 奏折";
+
+          var host = (item.host || "").trim();
+          if (host) {
+            hostEl.textContent = host;
+          } else {
+            hostEl.hidden = true;
+          }
+
+          var coverUrl = (item.coverUrl || "").trim();
+          if (coverUrl) {
+            cover.src = coverUrl;
+            cover.alt = title;
+          } else {
+            cover.removeAttribute("src");
+            cover.classList.add("is-empty");
+            cover.alt = "";
+          }
+
+          var quote = (item.quote || "").trim();
+          if (quote) {
+            quoteEl.hidden = false;
+            quoteEl.textContent = quote;
+          }
+
+          var note = (item.note || "").trim();
+          if (note) {
+            noteEl.hidden = false;
+            noteEl.textContent = note;
+          }
+
+          card.hidden = false;
+        })
+        .catch(function () {
+          showFallback("这篇分享暂时打不开，仍可下载奏折。");
+        });
+    })();
+  </script>
+</body>
+</html>

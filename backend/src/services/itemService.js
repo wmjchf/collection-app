@@ -2135,6 +2135,61 @@ async function searchItems(userId, rawQuery, { limit = 50, offset = 0 } = {}) {
   };
 }
 
+/**
+ * 分享落地页公开预览：无登录；不含正文/笔记/批注/userId。
+ */
+async function getPublicSharePreview(itemId) {
+  const id = Number(itemId);
+  if (!Number.isFinite(id) || id <= 0) return null;
+  const [rows] = await pool.execute(
+    `SELECT id, url, canonical_url, title, cover_image_url, image_urls, platform
+     FROM items
+     WHERE id = :itemId AND deleted_at IS NULL
+     LIMIT 1`,
+    { itemId: id },
+  );
+  const row = rows[0];
+  if (!row) return null;
+
+  const canonical =
+    normalizeCanonicalForPlatform(
+      row.platform,
+      row.canonical_url,
+      row.url,
+    ) || row.canonical_url || null;
+  const openUrl = String(canonical || row.url || '').trim();
+  let coverRaw = row.cover_image_url || null;
+  if (!coverRaw && row.image_urls != null) {
+    try {
+      const parsed =
+        typeof row.image_urls === 'string'
+          ? JSON.parse(row.image_urls)
+          : row.image_urls;
+      if (Array.isArray(parsed)) {
+        coverRaw = parsed.map((u) => String(u)).find(Boolean) || null;
+      }
+    } catch {
+      coverRaw = null;
+    }
+  }
+  let host = '';
+  try {
+    host = openUrl ? new URL(openUrl).hostname : '';
+  } catch {
+    host = '';
+  }
+
+  return {
+    id: row.id,
+    title: row.title || null,
+    url: openUrl || null,
+    coverUrl: coverRaw
+      ? itemMediaOss.rewriteOutgoingUrl(mediaProxy.toProxiedMediaUrl(coverRaw))
+      : null,
+    host: host || null,
+  };
+}
+
 module.exports = {
   createItem,
   getByIdForUser,
@@ -2148,6 +2203,7 @@ module.exports = {
   mapItem,
   attachTagsToItems,
   listBySystemFilter,
+  getPublicSharePreview,
   markAsRead,
   markAsUnread,
   setStarred,

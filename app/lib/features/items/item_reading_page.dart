@@ -1277,6 +1277,7 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
         coverUrl: _item.shareCoverUrl,
         pageUrl: _item.sourcePageUrl,
         sourceHost: shareSourceHost(_item.canonicalUrl ?? _item.url),
+        itemId: _item.id,
         sharePositionOrigin: shareOrigin,
         screenSize: MediaQuery.sizeOf(context),
       );
@@ -1300,6 +1301,7 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
         coverUrl: _item.shareCoverUrl,
         pageUrl: _item.sourcePageUrl,
         sourceHost: shareSourceHost(_item.canonicalUrl ?? _item.url),
+        itemId: _item.id,
         sharePositionOrigin: shareOrigin,
         screenSize: MediaQuery.sizeOf(context),
       );

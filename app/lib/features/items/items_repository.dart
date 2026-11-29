@@ -580,4 +580,29 @@ class ItemsRepository {
       accessToken: token,
     );
   }
+
+  /// 分享海报短码快照；返回落地页用的 code。
+  Future<String> createShareSnapshot({
+    required int itemId,
+    required String quote,
+    String? note,
+    String kind = 'quote',
+  }) async {
+    final token = await _token();
+    final json = await _api.post(
+      '/api/share-snapshots',
+      body: {
+        'itemId': itemId,
+        'quote': quote,
+        if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
+        'kind': kind,
+      },
+      accessToken: token,
+    );
+    final code = (json['code'] as String?)?.trim() ?? '';
+    if (code.isEmpty) {
+      throw ApiException('创建分享短码失败');
+    }
+    return code;
+  }
 }

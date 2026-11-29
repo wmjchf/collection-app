@@ -186,6 +186,7 @@ class _ReadingSummarySheetState extends State<_ReadingSummarySheet> {
         coverUrl: _item.shareCoverUrl,
         pageUrl: _item.sourcePageUrl,
         sourceHost: shareSourceHost(_item.canonicalUrl ?? _item.url),
+        itemId: _item.id,
         kind: ReadingShareKind.summary,
         sharePositionOrigin: origin,
         screenSize: MediaQuery.sizeOf(context),

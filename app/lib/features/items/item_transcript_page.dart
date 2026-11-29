@@ -476,6 +476,7 @@ class _ItemTranscriptPageState extends State<ItemTranscriptPage> {
         coverUrl: widget.shareCoverUrl,
         pageUrl: widget.sharePageUrl,
         sourceHost: widget.shareSourceHost,
+        itemId: widget.itemId,
         sharePositionOrigin: shareOrigin,
         screenSize: MediaQuery.sizeOf(context),
       );

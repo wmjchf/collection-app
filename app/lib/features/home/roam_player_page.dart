@@ -158,6 +158,7 @@ class _RoamPlayerPageState extends State<RoamPlayerPage>
         coverUrl: item.shareCoverUrl,
         pageUrl: item.sourcePageUrl,
         sourceHost: shareSourceHost(item.canonicalUrl ?? item.url),
+        itemId: item.id,
         kind: noteEntry
             ? ReadingShareKind.note
             : (isAnnotation

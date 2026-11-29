@@ -57,6 +57,7 @@ const MIGRATION_FILES = [
   '047_drop_item_agent_digest.sql',
   '048_wiki_page_embeddings.sql',
   '049_tag_parent.sql',
+  '050_share_snapshots.sql',
 ];
 
 async function getConnection() {

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>奏折 — 下载 App</title>
+  <meta name="description" content="把好内容收到一处。下载奏折，在 iPhone、iPad 与 Android 上收藏、阅读、找回。" />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <meta name="theme-color" content="#050806" />
+  <link rel="canonical" href="https://conflux.wobufang.com/get" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:site_name" content="奏折" />
+  <meta property="og:url" content="https://conflux.wobufang.com/get" />
+  <meta property="og:title" content="奏折 — 下载 App" />
+  <meta property="og:description" content="把好内容收到一处，想看的时候翻得出来。" />
+  <meta property="og:image" content="https://conflux.wobufang.com/assets/icon.png" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="奏折 — 下载 App" />
+  <meta name="twitter:description" content="把好内容收到一处，想看的时候翻得出来。" />
+  <meta name="twitter:image" content="https://conflux.wobufang.com/assets/icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
+
+  <link rel="icon" href="/assets/apple-touch-icon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+
+  <style>
+    :root {
+      --field: #050806;
+      --field-deep: #030504;
+      --mint: #b8d4c8;
+      --mint-soft: #9fc4b4;
+      --text: #f2f5f3;
+      --muted: rgba(242, 245, 243, 0.62);
+      --line: rgba(184, 212, 200, 0.18);
+      --device: #141816;
+      --inset: 22px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC",
+        -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-brand: "Noto Serif SC", "Songti SC", "SimSun", serif;
+      --radius-btn: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      overflow-x: clip;
+      max-width: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: var(--font);
+      color: var(--text);
+      background: var(--field);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 70% 48% at 50% -8%, rgba(78, 120, 92, 0.42), transparent 62%),
+        radial-gradient(ellipse 46% 36% at 12% 38%, rgba(56, 98, 72, 0.28), transparent 64%),
+        radial-gradient(ellipse 42% 34% at 88% 42%, rgba(90, 130, 108, 0.2), transparent 66%),
+        radial-gradient(ellipse 55% 40% at 50% 88%, rgba(28, 48, 36, 0.45), transparent 70%);
+      filter: blur(36px);
+      animation: glow-breathe 16s ease-in-out infinite alternate;
+    }
+
+    body::after {
+      content: "";
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 90% 70% at 50% -5%, transparent 35%, var(--field-deep) 100%);
+      opacity: 0.7;
+    }
+
+    @keyframes glow-breathe {
+      from { opacity: 0.88; transform: scale(1); }
+      to { opacity: 1; transform: scale(1.04); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body::before { animation: none; }
+      .stage > * { animation: none !important; opacity: 1 !important; transform: none !important; }
+    }
+
+    .stage {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      padding:
+        calc(28px + var(--safe-top)) var(--inset)
+        calc(20px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      flex: 1;
+      min-height: 100dvh;
+    }
+
+    .brand {
+      margin: 12px 0 0;
+      font-family: var(--font-brand);
+      font-size: clamp(48px, 14vw, 64px);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--mint);
+      line-height: 1.1;
+      opacity: 0;
+      animation: rise 0.9s ease 0.08s forwards;
+    }
+
+    .lead {
+      margin: 16px 0 0;
+      max-width: 16em;
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--text);
+      opacity: 0;
+      animation: rise 0.9s ease 0.2s forwards;
+    }
+
+    .cta {
+      margin-top: 28px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0;
+      animation: rise 0.9s ease 0.32s forwards;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 50px;
+      padding: 0 22px;
+      border-radius: var(--radius-btn);
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--mint);
+      outline-offset: 3px;
+    }
+
+    .btn-primary {
+      background: var(--mint);
+      color: #0a120e;
+    }
+
+    .btn-primary:hover {
+      background: #c8e0d4;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--mint-soft);
+      border-color: var(--line);
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(184, 212, 200, 0.4);
+      color: var(--mint);
+    }
+
+    .phone {
+      margin: 36px 0 0;
+      width: min(248px, 68vw);
+      position: relative;
+      border-radius: 34px;
+      background: var(--device);
+      padding: 10px;
+      box-shadow:
+        0 0 0 1px rgba(184, 212, 200, 0.12),
+        0 28px 60px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      animation: rise 1s ease 0.42s forwards;
+    }
+
+    .phone-screen {
+      border-radius: 26px;
+      overflow: hidden;
+      background: #0a0c0b;
+      aspect-ratio: 470 / 1024;
+    }
+
+    .phone-screen img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .more {
+      margin: 28px 0 0;
+      font-size: 14px;
+      opacity: 0;
+      animation: rise 0.9s ease 0.55s forwards;
+    }
+
+    .more a {
+      color: var(--muted);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .more a:hover {
+      color: var(--mint-soft);
+      border-bottom-color: var(--line);
+    }
+
+    .legal {
+      margin-top: auto;
+      padding-top: 28px;
+      font-size: 12px;
+      color: rgba(242, 245, 243, 0.38);
+      opacity: 0;
+      animation: rise 0.9s ease 0.65s forwards;
+    }
+
+    .legal a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .legal a:hover {
+      color: var(--muted);
+    }
+
+    .legal span {
+      margin: 0 6px;
+      opacity: 0.5;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (min-width: 720px) {
+      .stage {
+        max-width: 880px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto auto 1fr auto;
+        column-gap: 48px;
+        align-items: center;
+        text-align: left;
+        padding-top: calc(48px + var(--safe-top));
+        padding-bottom: calc(32px + var(--safe-bottom));
+      }
+
+      .brand,
+      .lead,
+      .cta,
+      .more {
+        grid-column: 1;
+        justify-self: start;
+      }
+
+      .lead { max-width: 14em; }
+
+      .cta {
+        flex-direction: row;
+        width: auto;
+      }
+
+      .btn { min-width: 148px; }
+
+      .phone {
+        grid-column: 2;
+        grid-row: 1 / span 4;
+        justify-self: center;
+        margin: 0;
+        width: min(280px, 34vw);
+      }
+
+      .legal {
+        grid-column: 1 / -1;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <h1 class="brand">奏折</h1>
+    <p class="lead">把好内容收到一处，<br />想看的时候翻得出来。</p>
+
+    <div class="cta" id="cta">
+      <a
+        class="btn btn-primary"
+        id="btn-ios"
+        href="https://apps.apple.com/cn/app/%E5%A5%8F%E6%8A%98-%E6%94%B6%E8%97%8F%E4%BB%A5%E8%87%B4%E7%94%A8/id6802274266"
+      >App Store</a>
+      <a
+        class="btn btn-ghost"
+        id="btn-android"
+        href="/downloads/android"
+        rel="noopener"
+      >Android 下载</a>
+    </div>
+
+    <figure class="phone" aria-label="奏折 App 界面">
+      <div class="phone-screen">
+        <img
+          src="/assets/home.png"
+          width="470"
+          height="1024"
+          alt="奏折：未读与漫游"
+        />
+      </div>
+    </figure>
+
+    <p class="more"><a href="/">了解奏折</a></p>
+
+    <p class="legal">
+      <a href="/privacy">隐私政策</a><span>·</span><a href="/terms">用户协议</a>
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      var ua = navigator.userAgent || "";
+      var isAndroid = /Android/i.test(ua);
+      var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      if (!isAndroid && !isIOS) return;
+
+      var ios = document.getElementById("btn-ios");
+      var android = document.getElementById("btn-android");
+      var cta = document.getElementById("cta");
+      if (!ios || !android || !cta) return;
+
+      if (isAndroid) {
+        android.className = "btn btn-primary";
+        ios.className = "btn btn-ghost";
+        cta.insertBefore(android, ios);
+      }
+      // iOS / 其他：保持 App Store 为主
+    })();
+  </script>
+</body>
+</html>

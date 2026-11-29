@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:super_collection/core/config/app_brand.dart';
 import 'package:super_collection/core/network/media_http_headers.dart';
 import 'package:super_collection/features/items/cover_image.dart';
+import 'package:super_collection/features/items/items_repository.dart';
 import 'package:super_collection/features/items/justified_text.dart';
 
 const _quoteStyle = TextStyle(
@@ -103,6 +104,8 @@ Future<void> shareReadingQuote({
   String? note,
   /// 原文域名（无 https）；画在标题下方，便于去对应 App 搜索。
   String? sourceHost,
+  /// 有值时出图前创建短码快照，二维码指向 `/s/{code}`。
+  int? itemId,
   ReadingShareKind kind = ReadingShareKind.quote,
   Rect? sharePositionOrigin,
   Size? screenSize,
@@ -115,12 +118,28 @@ Future<void> shareReadingQuote({
     final shareKind = annotation.isNotEmpty && kind == ReadingShareKind.quote
         ? ReadingShareKind.annotation
         : kind;
+    final plainQuote = quote.trim();
+    var qrUrl = AppBrand.siteUrl;
+    if (itemId != null && itemId > 0 && plainQuote.isNotEmpty) {
+      try {
+        final code = await ItemsRepository().createShareSnapshot(
+          itemId: itemId,
+          quote: plainQuote,
+          note: annotation.isEmpty ? null : annotation,
+          kind: shareKind.name,
+        );
+        qrUrl = AppBrand.shareLandingUrl(code);
+      } catch (error, stack) {
+        debugPrint('share snapshot failed: $error\n$stack');
+      }
+    }
     final bytes = await renderReadingQuotePng(
-      quote: quote.trim(),
+      quote: plainQuote,
       title: title?.trim() ?? '',
       coverUrl: coverUrl,
       pageUrl: pageUrl,
       sourceHost: sourceHost?.trim() ?? '',
+      qrUrl: qrUrl,
       kind: shareKind,
       note: annotation,
     );
@@ -150,6 +169,8 @@ Future<Uint8List> renderReadingQuotePng({
   String? coverUrl,
   String? pageUrl,
   String sourceHost = '',
+  /// 二维码目标；默认官网安装兜底页。
+  String? qrUrl,
   ReadingShareKind kind = ReadingShareKind.quote,
   String note = '',
   double pixelRatio = 3,
@@ -380,7 +401,7 @@ Future<Uint8List> renderReadingQuotePng({
     footerTop + (footerHeight - _qrSize) / 2,
   );
   QrPainter(
-    data: AppBrand.siteUrl,
+    data: (qrUrl?.trim().isNotEmpty == true) ? qrUrl!.trim() : AppBrand.siteUrl,
     version: QrVersions.auto,
     eyeStyle: const QrEyeStyle(
       eyeShape: QrEyeShape.circle,

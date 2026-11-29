@@ -60,6 +60,21 @@ function sendGuide(_req, res) {
 app.get('/guide', sendGuide);
 app.get('/guide.html', sendGuide);
 
+/** 分享扫码安装落地页（一键去装；完整介绍仍在首页） */
+function sendGet(_req, res) {
+  res.sendFile(path.join(publicDir, 'get.html'));
+}
+app.get('/get', sendGet);
+app.get('/get.html', sendGet);
+
+/** 条目分享落地页：预览卡 + 下载；id 由前端 pathname 解析 */
+function sendShare(_req, res) {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  res.sendFile(path.join(publicDir, 'share.html'));
+}
+app.get('/s/:id', sendShare);
+app.get('/share.html', sendShare);
+
 /** 内部埋点看板（需 ANALYTICS_DASHBOARD_TOKEN；不链到官网） */
 function sendAnalyticsDashboard(_req, res) {
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
@@ -117,6 +132,9 @@ app.get('/internal/active-users', sendActiveUsersAdmin);
 
 app.use('/api', healthRouter);
 app.use('/api/app', require('./routes/appVersion'));
+app.use('/api/public/items', require('./routes/publicItems'));
+app.use('/api/public/shares', require('./routes/publicShares'));
+app.use('/api/share-snapshots', require('./routes/shareSnapshots'));
 app.use('/api/auth', authRouter);
 app.use('/api/onboarding', require('./routes/onboarding'));
 app.use('/api/feedback', require('./routes/feedback'));
