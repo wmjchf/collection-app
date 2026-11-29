@@ -16,8 +16,11 @@ module.exports = {
     /** 开发阶段写死验证码；正式环境关掉后走阿里云 */
     smsDevMode: process.env.SMS_DEV_MODE !== 'false',
     smsDevCode: process.env.SMS_DEV_CODE || '123456',
-    /** App Store 审核白名单：该手机号不发真实短信，用固定验证码登录（生产环境 SMS_DEV_MODE=false 时仍生效） */
-    smsReviewPhone: process.env.SMS_REVIEW_PHONE || '15868843247',
+    /** App Store 审核白名单：手机号不发真实短信，用固定验证码登录（生产 SMS_DEV_MODE=false 仍生效）。SMS_REVIEW_PHONE 支持逗号分隔多号 */
+    smsReviewPhones: String(process.env.SMS_REVIEW_PHONE || '15868843247')
+      .split(/[,，\s]+/)
+      .map((s) => s.trim())
+      .filter(Boolean),
     smsReviewCode: process.env.SMS_REVIEW_CODE || '888888',
   },
   aliyun: {

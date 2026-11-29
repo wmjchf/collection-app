@@ -7,9 +7,10 @@ const aliyunSms = require('./aliyunSms');
 const guideItemService = require('./guideItemService');
 
 function isReviewWhitelistPhone(phone) {
-  const reviewPhone = config.auth.smsReviewPhone;
-  if (!reviewPhone) return false;
-  return normalizePhone(phone) === normalizePhone(reviewPhone);
+  const phones = config.auth.smsReviewPhones || [];
+  if (!phones.length) return false;
+  const normalized = normalizePhone(phone);
+  return phones.some((p) => normalizePhone(p) === normalized);
 }
 
 function hashToken(token) {
