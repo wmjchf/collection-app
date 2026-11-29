@@ -586,6 +586,7 @@ class ItemsRepository {
     required int itemId,
     required String quote,
     String? note,
+    String? entryTitle,
     String kind = 'quote',
   }) async {
     final token = await _token();
@@ -595,6 +596,8 @@ class ItemsRepository {
         'itemId': itemId,
         'quote': quote,
         if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
+        if (entryTitle != null && entryTitle.trim().isNotEmpty)
+          'entryTitle': entryTitle.trim(),
         'kind': kind,
       },
       accessToken: token,

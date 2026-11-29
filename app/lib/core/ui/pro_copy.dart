@@ -19,7 +19,7 @@ String markedAsUnreadToast({required bool isPro}) =>
 String roamSectionTitle({required bool isPro}) => '漫游';
 
 String roamEmptyText({required bool isPro}) =>
-    '读的时候划重点、写批注或感想，就会出现在这里';
+    '读的时候划重点、写批注或想法，就会出现在这里';
 
 String roamMoreLabel({required bool isPro}) => '全部 ›';
 

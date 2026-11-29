@@ -8,6 +8,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:super_collection/core/config/app_brand.dart';
 import 'package:super_collection/core/network/media_http_headers.dart';
+import 'package:super_collection/features/items/article_markdown.dart';
 import 'package:super_collection/features/items/cover_image.dart';
 import 'package:super_collection/features/items/items_repository.dart';
 import 'package:super_collection/features/items/justified_text.dart';
@@ -45,11 +46,12 @@ const _platformStyle = TextStyle(
   fontWeight: FontWeight.w500,
 );
 
-/// 分享图的三种正文来源，卡片上用类型名区分。
+/// 分享图正文来源，卡片上用类型名区分。
 enum ReadingShareKind {
   quote,
   summary,
   note,
+  article,
   annotation;
 
   /// 空串表示海报上不画类型行（摘句不再标「摘句」）。
@@ -57,6 +59,7 @@ enum ReadingShareKind {
         ReadingShareKind.quote => '',
         ReadingShareKind.summary => 'AI 总结',
         ReadingShareKind.note => '想法',
+        ReadingShareKind.article => '文章',
         ReadingShareKind.annotation => '批注',
       };
 }
@@ -77,6 +80,16 @@ const _kindStyle = TextStyle(
   letterSpacing: 1.2,
   fontWeight: FontWeight.w600,
 );
+
+const _entryTitleStyle = TextStyle(
+  color: Color(0xFF1F242E),
+  fontSize: 20,
+  height: 1.3,
+  fontWeight: FontWeight.w700,
+  letterSpacing: -0.2,
+);
+
+const _entryTitleGap = 14.0;
 
 bool _quoteShareInFlight = false;
 
@@ -104,6 +117,8 @@ Future<void> shareReadingQuote({
   String? note,
   /// 原文域名（无 https）；画在标题下方，便于去对应 App 搜索。
   String? sourceHost,
+  /// 想法/文章自身标题（画在类型标下方、正文上方）。
+  String? entryTitle,
   /// 有值时出图前创建短码快照，二维码指向 `/s/{code}`。
   int? itemId,
   ReadingShareKind kind = ReadingShareKind.quote,
@@ -118,7 +133,12 @@ Future<void> shareReadingQuote({
     final shareKind = annotation.isNotEmpty && kind == ReadingShareKind.quote
         ? ReadingShareKind.annotation
         : kind;
-    final plainQuote = quote.trim();
+    // 文章存的是 MD；海报/快照只展示剥掉标记后的纯文字。
+    final rawQuote = quote.trim();
+    final plainQuote = shareKind == ReadingShareKind.article
+        ? ArticleMarkdown.visiblePlain(rawQuote)
+        : rawQuote;
+    final entry = entryTitle?.trim() ?? '';
     var qrUrl = AppBrand.siteUrl;
     if (itemId != null && itemId > 0 && plainQuote.isNotEmpty) {
       try {
@@ -127,6 +147,7 @@ Future<void> shareReadingQuote({
           quote: plainQuote,
           note: annotation.isEmpty ? null : annotation,
           kind: shareKind.name,
+          entryTitle: entry.isEmpty ? null : entry,
         );
         qrUrl = AppBrand.shareLandingUrl(code);
       } catch (error, stack) {
@@ -139,6 +160,7 @@ Future<void> shareReadingQuote({
       coverUrl: coverUrl,
       pageUrl: pageUrl,
       sourceHost: sourceHost?.trim() ?? '',
+      entryTitle: entry,
       qrUrl: qrUrl,
       kind: shareKind,
       note: annotation,
@@ -169,6 +191,7 @@ Future<Uint8List> renderReadingQuotePng({
   String? coverUrl,
   String? pageUrl,
   String sourceHost = '',
+  String entryTitle = '',
   /// 二维码目标；默认官网安装兜底页。
   String? qrUrl,
   ReadingShareKind kind = ReadingShareKind.quote,
@@ -194,15 +217,44 @@ Future<Uint8List> renderReadingQuotePng({
   )..layout();
   final kindLabel = kind.label;
   final showKind = kindLabel.isNotEmpty;
-  final kindPainter = showKind
-      ? (TextPainter(
-          text: TextSpan(text: kindLabel, style: _kindStyle),
-          textDirection: TextDirection.ltr,
-        )..layout(maxWidth: _cardWidth - _quotePadX * 2))
-      : null;
+  final entryText = entryTitle.trim();
+  final hasEntryTitle = entryText.isNotEmpty;
+  final contentInnerW = _cardWidth - _quotePadX * 2;
+  // 有想法/文章标题时：类型标与标题同一行，类型在前。
+  final inlineKindWithTitle = showKind && hasEntryTitle;
   const kindGap = 12.0;
-  final kindBlock =
-      showKind ? (kindPainter!.height + kindGap) : 0.0;
+  const kindInlineGap = 10.0;
+  TextPainter? kindPainter;
+  if (showKind) {
+    kindPainter = TextPainter(
+      text: TextSpan(text: kindLabel, style: _kindStyle),
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: contentInnerW);
+  }
+  TextPainter? entryPainter;
+  if (hasEntryTitle) {
+    final entryMax = inlineKindWithTitle
+        ? math.max(
+            0.0,
+            contentInnerW - kindPainter!.width - kindInlineGap,
+          )
+        : contentInnerW;
+    entryPainter = TextPainter(
+      text: TextSpan(text: entryText, style: _entryTitleStyle),
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: entryMax);
+  }
+  final double headerBlock;
+  if (inlineKindWithTitle) {
+    headerBlock =
+        math.max(kindPainter!.height, entryPainter!.height) + _entryTitleGap;
+  } else if (showKind) {
+    headerBlock = kindPainter!.height + kindGap;
+  } else if (hasEntryTitle) {
+    headerBlock = entryPainter!.height + _entryTitleGap;
+  } else {
+    headerBlock = 0.0;
+  }
   final cover = await _loadCover(coverUrl, pageUrl);
   final hasTitle = title.isNotEmpty;
   final hostText = sourceHost.trim();
@@ -272,8 +324,8 @@ Future<Uint8List> renderReadingQuotePng({
       annotationPainters.isEmpty ? 0.0 : _annotationGap + annotationHeight;
 
   final coverBlock = cover == null ? 0.0 : _coverHeight;
-  final kindTop = coverBlock + _padTop;
-  final quoteTop = kindTop + kindBlock;
+  final headerTop = coverBlock + _padTop;
+  final quoteTop = headerTop + headerBlock;
   final contentW = _cardWidth;
   final contentH = quoteTop +
       quoteHeight +
@@ -301,17 +353,40 @@ Future<Uint8List> renderReadingQuotePng({
     cover.dispose();
   }
 
-  if (kindPainter != null) {
-    final kindGlyphTop = kindPainter
-        .getBoxesForSelection(
-          const TextSelection(baseOffset: 0, extentOffset: 1),
-        )
-        .firstOrNull
-        ?.top;
-    kindPainter.paint(
+  double? glyphTop(TextPainter painter) => painter
+      .getBoxesForSelection(
+        const TextSelection(baseOffset: 0, extentOffset: 1),
+      )
+      .firstOrNull
+      ?.top;
+
+  if (inlineKindWithTitle) {
+    final rowH = math.max(kindPainter!.height, entryPainter!.height);
+    final kindY =
+        headerTop + (rowH - kindPainter.height) / 2 - (glyphTop(kindPainter) ?? 0);
+    final entryY = headerTop +
+        (rowH - entryPainter.height) / 2 -
+        (glyphTop(entryPainter) ?? 0);
+    kindPainter.paint(canvas, Offset(_quotePadX, kindY));
+    entryPainter.paint(
       canvas,
-      Offset(_quotePadX, kindTop - (kindGlyphTop ?? 0)),
+      Offset(_quotePadX + kindPainter.width + kindInlineGap, entryY),
     );
+  } else {
+    var y = headerTop;
+    if (kindPainter != null) {
+      kindPainter.paint(
+        canvas,
+        Offset(_quotePadX, y - (glyphTop(kindPainter) ?? 0)),
+      );
+      y += kindPainter.height + (entryPainter != null ? 8.0 : 0.0);
+    }
+    if (entryPainter != null) {
+      entryPainter.paint(
+        canvas,
+        Offset(_quotePadX, y - (glyphTop(entryPainter) ?? 0)),
+      );
+    }
   }
 
   canvas.save();
@@ -418,6 +493,7 @@ Future<Uint8List> renderReadingQuotePng({
   openMark.dispose();
   closeMark.dispose();
   kindPainter?.dispose();
+  entryPainter?.dispose();
   titlePainter?.dispose();
   hostPainter?.dispose();
   for (final painter in annotationPainters) {

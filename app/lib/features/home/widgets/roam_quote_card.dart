@@ -78,6 +78,8 @@ class RoamQuoteCard extends StatelessWidget {
     final primary = hasQuote ? quote! : snippet.text;
     final timeStr = formatRelativeTime(snippet.createdAt);
     final titleStr = (snippet.itemTitle ?? '').trim();
+    final entryTitleStr =
+        snippet.isThought ? (snippet.entryTitle ?? '').trim() : '';
 
     Widget? noteBlock({int? lines, bool stacked = false}) {
       if (!hasQuote || snippet.text.isEmpty) return null;
@@ -295,6 +297,24 @@ class RoamQuoteCard extends StatelessWidget {
       ),
     );
 
+    final entryTitleBlock = entryTitleStr.isEmpty
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text(
+              entryTitleStr,
+              maxLines: scrollBody ? 3 : 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 18,
+                height: 1.3,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.2,
+                color: _text,
+              ),
+            ),
+          );
+
     late final Widget body;
     if (scrollBody) {
       final note = noteBlock(lines: null, stacked: true);
@@ -319,6 +339,7 @@ class RoamQuoteCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (entryTitleBlock != null) entryTitleBlock,
                   bodyText(lines: null),
                   if (note != null) note,
                 ],
@@ -335,6 +356,7 @@ class RoamQuoteCard extends StatelessWidget {
         children: [
           quoteMark,
           const SizedBox(height: 4),
+          if (entryTitleBlock != null) entryTitleBlock,
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -364,6 +386,7 @@ class RoamQuoteCard extends StatelessWidget {
         children: [
           quoteMark,
           const SizedBox(height: 6),
+          if (entryTitleBlock != null) entryTitleBlock,
           bodyText(lines: quoteLines),
           if (note != null) note,
           if (metaBlock != null) metaBlock,

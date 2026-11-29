@@ -58,6 +58,7 @@ const MIGRATION_FILES = [
   '048_wiki_page_embeddings.sql',
   '049_tag_parent.sql',
   '050_share_snapshots.sql',
+  '051_share_snapshots_entry_title.sql',
 ];
 
 async function getConnection() {

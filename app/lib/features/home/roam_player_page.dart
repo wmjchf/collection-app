@@ -155,15 +155,18 @@ class _RoamPlayerPageState extends State<RoamPlayerPage>
         quote: quote,
         note: isAnnotation ? snippet.text.trim() : null,
         title: (item.title ?? snippet.itemTitle ?? '').trim(),
+        entryTitle: noteEntry ? (snippet.entryTitle ?? '').trim() : null,
         coverUrl: item.shareCoverUrl,
         pageUrl: item.sourcePageUrl,
         sourceHost: shareSourceHost(item.canonicalUrl ?? item.url),
         itemId: item.id,
-        kind: noteEntry
-            ? ReadingShareKind.note
-            : (isAnnotation
-                ? ReadingShareKind.annotation
-                : ReadingShareKind.quote),
+        kind: snippet.isArticle
+            ? ReadingShareKind.article
+            : snippet.isThought
+                ? ReadingShareKind.note
+                : (isAnnotation
+                    ? ReadingShareKind.annotation
+                    : ReadingShareKind.quote),
         sharePositionOrigin: origin,
         screenSize: MediaQuery.sizeOf(context),
       );

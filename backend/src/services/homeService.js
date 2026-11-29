@@ -37,6 +37,8 @@ function mapRoamRow(row) {
     row.annotation_source != null
       ? String(row.annotation_source).trim()
       : '';
+  const entryTitle =
+    row.entry_title != null ? String(row.entry_title).trim() : '';
   return {
     id: String(row.sid),
     kind,
@@ -46,11 +48,12 @@ function mapRoamRow(row) {
     annotationId: row.annotation_id != null ? Number(row.annotation_id) : null,
     annotationSource: annotationSource || null,
     itemTitle: row.item_title || null,
+    entryTitle: entryTitle || null,
     createdAt: row.sort_at,
   };
 }
 
-/** 想法 / 文章 JSON 拆成多条漫游卡片（article 保留 kind，其余笔记条目标 thought） */
+/** 想法 JSON 拆成多条漫游卡片；`kind=article` 只留在笔记，不进漫游 */
 function expandRoamRows(rows) {
   const out = [];
   for (const row of rows) {
@@ -60,13 +63,14 @@ function expandRoamRows(rows) {
     }
     const thoughts = parseItemThoughts(row.text);
     for (const t of thoughts) {
-      const noteKind = t.kind === 'article' ? 'article' : 'thought';
+      if (t.kind === 'article') continue;
       out.push(
         mapRoamRow({
           ...row,
-          kind: noteKind,
+          kind: 'thought',
           sid: `t:${row.item_id}:${t.id}`,
           text: t.text,
+          entry_title: t.title || null,
           sort_at: t.createdAt || row.sort_at,
         }),
       );
@@ -125,7 +129,10 @@ async function countThoughtSnippets(userId) {
   );
   let n = 0;
   for (const row of rows) {
-    n += parseItemThoughts(row.note).length;
+    for (const t of parseItemThoughts(row.note)) {
+      if (t.kind === 'article') continue;
+      n += 1;
+    }
   }
   return n;
 }

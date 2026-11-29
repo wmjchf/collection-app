@@ -226,6 +226,34 @@
 
     .card-kind[hidden] { display: none !important; }
 
+    .card-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 10px;
+      margin: 0 0 12px;
+    }
+
+    .card-heading:empty,
+    .card-heading[hidden] { display: none !important; }
+
+    .card-heading .card-kind {
+      margin: 0;
+      flex: 0 0 auto;
+    }
+
+    .card-entry-title {
+      margin: 0;
+      flex: 1 1 8em;
+      min-width: 0;
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .card-entry-title[hidden] { display: none !important; }
+
     .card-quote-block {
       position: relative;
       margin: 0;
@@ -451,7 +479,10 @@
       <article class="card" id="card" hidden>
         <img class="card-cover" id="cover" alt="" />
         <div class="card-body">
-          <p class="card-kind" id="kind" hidden></p>
+          <div class="card-heading" id="heading" hidden>
+            <p class="card-kind" id="kind" hidden></p>
+            <h2 class="card-entry-title" id="entry-title" hidden></h2>
+          </div>
           <div class="card-quote-block" id="quote-block" hidden>
             <span class="card-mark open" aria-hidden="true">「</span>
             <p class="card-quote" id="quote"></p><span class="card-mark close" aria-hidden="true">」</span>
@@ -533,12 +564,15 @@
           var quoteEl = document.getElementById("quote");
           var quoteBlock = document.getElementById("quote-block");
           var noteEl = document.getElementById("note");
+          var headingEl = document.getElementById("heading");
           var kindEl = document.getElementById("kind");
+          var entryTitleEl = document.getElementById("entry-title");
 
           var openUrl = (item.url || "").trim();
           var title = (item.title || "").trim() || "未命名内容";
+          var entryTitle = (item.entryTitle || "").trim();
           titleEl.textContent = title;
-          document.title = title + " — 奏折";
+          document.title = (entryTitle || title) + " — 奏折";
           if (openUrl) {
             titleEl.href = openUrl;
             titleEl.title = "打开原文";
@@ -574,10 +608,20 @@
             quote: "摘句",
             summary: "AI 总结",
             note: "想法",
+            article: "文章",
             annotation: "批注",
           };
-          kindEl.textContent = kindLabels[item.kind] || "摘句";
+          var kindText = kindLabels[item.kind] || "摘句";
+          kindEl.textContent = kindText;
           kindEl.hidden = false;
+
+          if (entryTitle) {
+            entryTitleEl.textContent = entryTitle;
+            entryTitleEl.hidden = false;
+          } else {
+            entryTitleEl.hidden = true;
+          }
+          headingEl.hidden = false;
 
           var quote = (item.quote || "").trim();
           if (quote) {

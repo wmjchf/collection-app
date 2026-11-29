@@ -17,6 +17,7 @@ const ALLOWED_KINDS = new Set([
   'quote',
   'summary',
   'note',
+  'article',
   'annotation',
 ]);
 
@@ -87,6 +88,7 @@ function mapPublicRow(row) {
   return {
     code: row.code,
     title: row.title || null,
+    entryTitle: row.entry_title || null,
     url: openUrl,
     coverUrl: row.cover_url
       ? itemMediaOss.rewriteOutgoingUrl(
@@ -109,6 +111,7 @@ async function createSnapshot({
   quote,
   note,
   kind,
+  entryTitle,
 }) {
   const id = Number(itemId);
   if (!Number.isFinite(id) || id <= 0) {
@@ -137,6 +140,12 @@ async function createSnapshot({
 
   let kindVal = String(kind || 'quote').trim().slice(0, MAX_KIND);
   if (!ALLOWED_KINDS.has(kindVal)) kindVal = 'quote';
+
+  let entryTitleText = String(entryTitle || '').trim();
+  if (entryTitleText.length > 512) {
+    entryTitleText = entryTitleText.slice(0, 512);
+  }
+  if (!entryTitleText) entryTitleText = null;
 
   const [rows] = await pool.execute(
     `SELECT id, url, canonical_url, title, cover_image_url, image_urls, platform
@@ -170,14 +179,15 @@ async function createSnapshot({
     try {
       await pool.execute(
         `INSERT INTO share_snapshots
-          (code, user_id, item_id, title, url, cover_url, host, quote, note, kind)
+          (code, user_id, item_id, title, entry_title, url, cover_url, host, quote, note, kind)
          VALUES
-          (:code, :userId, :itemId, :title, :url, :coverUrl, :host, :quote, :note, :kind)`,
+          (:code, :userId, :itemId, :title, :entryTitle, :url, :coverUrl, :host, :quote, :note, :kind)`,
         {
           code: candidate,
           userId,
           itemId: id,
           title,
+          entryTitle: entryTitleText,
           url: openUrl,
           coverUrl: coverForDb,
           host,
@@ -207,7 +217,7 @@ async function getByCode(code) {
   const raw = String(code || '').trim();
   if (!/^[0-9A-Za-z]{6,16}$/.test(raw)) return null;
   const [rows] = await pool.execute(
-    `SELECT code, title, url, cover_url, host, quote, note, kind
+    `SELECT code, title, entry_title, url, cover_url, host, quote, note, kind
      FROM share_snapshots
      WHERE code = :code
      LIMIT 1`,

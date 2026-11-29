@@ -18,6 +18,7 @@ router.post('/', async (req, res, next) => {
       quote: req.body?.quote,
       note: req.body?.note,
       kind: req.body?.kind,
+      entryTitle: req.body?.entryTitle,
     });
     return res.status(201).json(result);
   } catch (err) {
