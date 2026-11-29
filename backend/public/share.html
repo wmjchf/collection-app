@@ -34,7 +34,6 @@
       --text: #eef2f8;
       --muted: rgba(238, 242, 248, 0.58);
       --line: rgba(155, 184, 245, 0.14);
-      --mark: #b7c3b4;
       --kind: #8fa394;
       --note: rgba(238, 242, 248, 0.62);
       --inset: 22px;
@@ -250,46 +249,22 @@
       flex: 0 1 auto;
       max-width: 100%;
       color: var(--text);
-      font-size: 13px;
+      font-size: 15px;
       font-weight: 600;
-      line-height: 1.25;
+      line-height: 1.3;
       text-align: left;
     }
 
     .card-entry-title[hidden] { display: none !important; }
 
     .card-quote-block {
-      position: relative;
       margin: 0;
-      padding-left: 4px;
     }
 
     .card-quote-block[hidden] { display: none !important; }
 
-    .card-mark {
-      position: absolute;
-      color: var(--mark);
-      font-size: 22px;
-      font-weight: 500;
-      line-height: 1;
-      pointer-events: none;
-      user-select: none;
-    }
-
-    .card-mark.open {
-      left: -14px;
-      top: 0;
-    }
-
-    .card-mark.close {
-      position: static;
-      margin-left: 2px;
-      vertical-align: text-top;
-    }
-
     .card-quote {
       margin: 0;
-      display: inline;
       color: var(--text);
       font-size: 16px;
       line-height: 1.8;
@@ -299,17 +274,38 @@
       word-break: break-word;
     }
 
-    .card-note {
+    /* 与漫游卡批注块一致：灰底 + 蓝色类型 chip */
+    .card-note-block {
       margin: 20px 0 0;
-      color: var(--note);
-      font-size: 14px;
-      line-height: 1.7;
+      padding: 8px 10px 8px 8px;
+      border-radius: 8px;
+      background: #f5f7fa;
+    }
+
+    .card-note-block[hidden] { display: none !important; }
+
+    .card-note-block .card-kind {
+      display: inline-block;
+      margin: 0 0 8px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #e5edff;
+      color: #2f6fed;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0;
+      line-height: 1.2;
+    }
+
+    .card-note {
+      margin: 0;
+      color: #5c6370;
+      font-size: 13px;
+      line-height: 1.45;
       font-weight: 400;
       white-space: pre-wrap;
       word-break: break-word;
     }
-
-    .card-note[hidden] { display: none !important; }
 
     .card-footer {
       margin-top: 36px;
@@ -493,10 +489,12 @@
             <h2 class="card-entry-title" id="entry-title" hidden></h2>
           </div>
           <div class="card-quote-block" id="quote-block" hidden>
-            <span class="card-mark open" aria-hidden="true">「</span>
-            <p class="card-quote" id="quote"></p><span class="card-mark close" aria-hidden="true">」</span>
+            <p class="card-quote" id="quote"></p>
           </div>
-          <p class="card-note" id="note" hidden></p>
+          <div class="card-note-block" id="note-block" hidden>
+            <p class="card-kind" id="note-kind" hidden></p>
+            <p class="card-note" id="note"></p>
+          </div>
           <div class="card-footer">
             <a class="card-title" id="title" href="#" target="_blank" rel="noopener noreferrer"></a>
             <p class="card-host" id="host"></p>
@@ -613,16 +611,35 @@
             cover.alt = "";
           }
 
+          // 想法不标类型，只留标题；批注类型压在批注正文上方
           var kindLabels = {
-            quote: "摘句",
+            quote: "高亮",
             summary: "AI 总结",
-            note: "想法",
             article: "文章",
             annotation: "批注",
           };
-          var kindText = kindLabels[item.kind] || "摘句";
-          kindEl.textContent = kindText;
-          kindEl.hidden = false;
+          var kindText = kindLabels[item.kind] || "";
+          var note = (item.note || "").trim();
+          var noteBlock = document.getElementById("note-block");
+          var noteKindEl = document.getElementById("note-kind");
+          var kindAboveNote = item.kind === "annotation" && !!note;
+
+          if (kindAboveNote) {
+            kindEl.textContent = "";
+            kindEl.hidden = true;
+            noteKindEl.textContent = "批注";
+            noteKindEl.hidden = false;
+          } else if (kindText) {
+            kindEl.textContent = kindText;
+            kindEl.hidden = false;
+            noteKindEl.textContent = "";
+            noteKindEl.hidden = true;
+          } else {
+            kindEl.textContent = "";
+            kindEl.hidden = true;
+            noteKindEl.textContent = "";
+            noteKindEl.hidden = true;
+          }
 
           if (entryTitle) {
             entryTitleEl.textContent = entryTitle;
@@ -630,9 +647,12 @@
           } else {
             entryTitleEl.hidden = true;
           }
-          headingEl.hidden = false;
+          headingEl.hidden = !((!kindAboveNote && kindText) || entryTitle);
 
           var quote = (item.quote || "").trim();
+          if (quote.charAt(0) === "「") quote = quote.slice(1);
+          if (quote.charAt(quote.length - 1) === "」") quote = quote.slice(0, -1);
+          quote = quote.trim();
           if (quote) {
             quoteEl.textContent = quote;
             quoteBlock.hidden = false;
@@ -640,12 +660,12 @@
             quoteBlock.hidden = true;
           }
 
-          var note = (item.note || "").trim();
           if (note) {
-            noteEl.hidden = false;
+            noteBlock.hidden = false;
             noteEl.textContent = note;
           } else {
-            noteEl.hidden = true;
+            noteBlock.hidden = true;
+            noteEl.textContent = "";
           }
 
           card.hidden = false;

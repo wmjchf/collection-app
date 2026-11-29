@@ -21,13 +21,6 @@ const _quoteStyle = TextStyle(
   fontWeight: FontWeight.w400,
 );
 
-const _markStyle = TextStyle(
-  color: Color(0xFFB7C3B4),
-  fontSize: 22,
-  height: 1,
-  fontWeight: FontWeight.w500,
-);
-
 const _cardWidth = 360.0;
 const _quotePadX = 32.0;
 const _footerPadX = 24.0;
@@ -54,24 +47,41 @@ enum ReadingShareKind {
   article,
   annotation;
 
-  /// 空串表示海报上不画类型行（摘句不再标「摘句」）。
+  /// 空串表示海报上不画类型行（想法不标类型，只留标题或正文）。
   String get label => switch (this) {
-        ReadingShareKind.quote => '',
+        ReadingShareKind.quote => '高亮',
         ReadingShareKind.summary => 'AI 总结',
-        ReadingShareKind.note => '想法',
+        ReadingShareKind.note => '',
         ReadingShareKind.article => '文章',
         ReadingShareKind.annotation => '批注',
       };
 }
 
+/// 与漫游卡批注块一致（`RoamQuoteCard`）。
 const _annotationStyle = TextStyle(
   color: Color(0xFF5C6370),
-  fontSize: 14,
-  height: 1.7,
+  fontSize: 13,
+  height: 1.45,
   fontWeight: FontWeight.w400,
 );
 
 const _annotationGap = 20.0;
+const _annotationPadL = 8.0;
+const _annotationPadR = 10.0;
+const _annotationPadV = 8.0;
+const _annotationRadius = 8.0;
+const _annotationBg = Color(0xFFF5F7FA);
+
+const _noteChipPadH = 6.0;
+const _noteChipPadV = 2.0;
+const _noteChipRadius = 4.0;
+const _noteChipBg = Color(0xFFE5EDFF);
+const _noteChipStyle = TextStyle(
+  color: Color(0xFF2F6FED),
+  fontSize: 11,
+  height: 1.2,
+  fontWeight: FontWeight.w600,
+);
 
 const _kindStyle = TextStyle(
   color: Color(0xFF8FA394),
@@ -83,8 +93,8 @@ const _kindStyle = TextStyle(
 
 const _entryTitleStyle = TextStyle(
   color: Color(0xFF1F242E),
-  fontSize: 13,
-  height: 1.25,
+  fontSize: 15,
+  height: 1.3,
   fontWeight: FontWeight.w600,
 );
 
@@ -206,29 +216,34 @@ Future<Uint8List> renderReadingQuotePng({
       quotePainter.height > _quoteMaxHeight + 1;
   final quoteHeight = overflows ? _quoteMaxHeight : quotePainter.height;
   final quoteWidth = _cardWidth - _quotePadX * 2;
-  final openMark = TextPainter(
-    text: const TextSpan(text: '「', style: _markStyle),
-    textDirection: TextDirection.ltr,
-  )..layout();
-  final closeMark = TextPainter(
-    text: const TextSpan(text: '」', style: _markStyle),
-    textDirection: TextDirection.ltr,
-  )..layout();
   final kindLabel = kind.label;
   final showKind = kindLabel.isNotEmpty;
   final entryText = entryTitle.trim();
   final hasEntryTitle = entryText.isNotEmpty;
   final contentInnerW = _cardWidth - _quotePadX * 2;
-  // 有想法/文章标题时：类型标与标题同一行，类型在前。
-  final inlineKindWithTitle = showKind && hasEntryTitle;
   const kindGap = 12.0;
   const kindInlineGap = 10.0;
+  // 批注：类型标压在批注正文上方，不占摘句顶栏。
+  final kindAboveAnnotation =
+      kind == ReadingShareKind.annotation && note.trim().isNotEmpty;
+  final showKindInHeader = showKind && !kindAboveAnnotation;
+  // 有想法/文章标题时：类型标与标题同一行，类型在前。
+  final inlineKindWithTitle = showKindInHeader && hasEntryTitle;
+  final annotationTextW =
+      contentInnerW - _annotationPadL - _annotationPadR;
   TextPainter? kindPainter;
   if (showKind) {
     kindPainter = TextPainter(
-      text: TextSpan(text: kindLabel, style: _kindStyle),
+      text: TextSpan(
+        text: kindLabel,
+        style: kindAboveAnnotation ? _noteChipStyle : _kindStyle,
+      ),
       textDirection: TextDirection.ltr,
-    )..layout(maxWidth: contentInnerW);
+    )..layout(
+        maxWidth: kindAboveAnnotation
+            ? math.max(0.0, annotationTextW - _noteChipPadH * 2)
+            : contentInnerW,
+      );
   }
   TextPainter? entryPainter;
   if (hasEntryTitle) {
@@ -247,7 +262,7 @@ Future<Uint8List> renderReadingQuotePng({
   if (inlineKindWithTitle) {
     headerBlock =
         math.max(kindPainter!.height, entryPainter!.height) + _entryTitleGap;
-  } else if (showKind) {
+  } else if (showKindInHeader) {
     headerBlock = kindPainter!.height + kindGap;
   } else if (hasEntryTitle) {
     headerBlock = entryPainter!.height + _entryTitleGap;
@@ -300,7 +315,7 @@ Future<Uint8List> renderReadingQuotePng({
       : layoutJustifiedLines(
           annotation,
           _annotationStyle,
-          _cardWidth - _quotePadX * 2,
+          annotationTextW,
         );
   final annotationPainters = <TextPainter>[
     for (final line in annotationLines)
@@ -319,8 +334,13 @@ Future<Uint8List> renderReadingQuotePng({
     0,
     (sum, painter) => sum + painter.height,
   );
-  final annotationBlock =
-      annotationPainters.isEmpty ? 0.0 : _annotationGap + annotationHeight;
+  final annotationKindBlock = kindAboveAnnotation && kindPainter != null
+      ? kindPainter.height + _noteChipPadV * 2 + 8.0
+      : 0.0;
+  final annotationInnerH = annotationKindBlock + annotationHeight;
+  final annotationBlock = annotationPainters.isEmpty
+      ? 0.0
+      : _annotationGap + _annotationPadV * 2 + annotationInnerH;
 
   final coverBlock = cover == null ? 0.0 : _coverHeight;
   final headerTop = coverBlock + _padTop;
@@ -373,7 +393,7 @@ Future<Uint8List> renderReadingQuotePng({
     );
   } else {
     var y = headerTop;
-    if (kindPainter != null) {
+    if (showKindInHeader && kindPainter != null) {
       kindPainter.paint(
         canvas,
         Offset(_quotePadX, y - (glyphTop(kindPainter) ?? 0)),
@@ -392,41 +412,6 @@ Future<Uint8List> renderReadingQuotePng({
   canvas.clipRect(Rect.fromLTWH(_quotePadX, quoteTop, quoteWidth, quoteHeight));
   quotePainter.paint(canvas, Offset(_quotePadX, quoteTop));
   canvas.restore();
-  final quoteGlyphTop = quotePainter
-      .getBoxesForSelection(const TextSelection(baseOffset: 0, extentOffset: 1))
-      .firstOrNull
-      ?.top;
-  final openGlyphTop = openMark
-      .getBoxesForSelection(const TextSelection(baseOffset: 0, extentOffset: 1))
-      .firstOrNull
-      ?.top;
-  openMark.paint(
-    canvas,
-    Offset(
-      _quotePadX - openMark.width - 4,
-      quoteTop + (quoteGlyphTop ?? 0) - (openGlyphTop ?? 0),
-    ),
-  );
-  if (plain.isNotEmpty) {
-    final closeGlyphTop = closeMark
-        .getBoxesForSelection(
-          const TextSelection(baseOffset: 0, extentOffset: 1),
-        )
-        .firstOrNull
-        ?.top;
-    final closeAt = _closeMarkAnchor(
-      quotePainter,
-      quoteHeight: quoteHeight,
-      overflows: overflows,
-    );
-    closeMark.paint(
-      canvas,
-      Offset(
-        _quotePadX + closeAt.dx + 2,
-        quoteTop + closeAt.dy - (closeGlyphTop ?? 0),
-      ),
-    );
-  }
   if (overflows) {
     _paintEdgeFade(
       canvas,
@@ -434,9 +419,42 @@ Future<Uint8List> renderReadingQuotePng({
     );
   }
   if (annotationPainters.isNotEmpty) {
-    var annotationTop = quoteTop + quoteHeight + _annotationGap;
+    final bgTop = quoteTop + quoteHeight + _annotationGap;
+    final bgRect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(
+        _quotePadX,
+        bgTop,
+        quoteWidth,
+        _annotationPadV * 2 + annotationInnerH,
+      ),
+      const Radius.circular(_annotationRadius),
+    );
+    canvas.drawRRect(bgRect, Paint()..color = _annotationBg);
+    var annotationTop = bgTop + _annotationPadV;
+    final textLeft = _quotePadX + _annotationPadL;
+    if (kindAboveAnnotation && kindPainter != null) {
+      final chipW = kindPainter.width + _noteChipPadH * 2;
+      final chipH = kindPainter.height + _noteChipPadV * 2;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(textLeft, annotationTop, chipW, chipH),
+          const Radius.circular(_noteChipRadius),
+        ),
+        Paint()..color = _noteChipBg,
+      );
+      kindPainter.paint(
+        canvas,
+        Offset(
+          textLeft + _noteChipPadH,
+          annotationTop +
+              _noteChipPadV -
+              (glyphTop(kindPainter) ?? 0),
+        ),
+      );
+      annotationTop += chipH + 8.0;
+    }
     for (final painter in annotationPainters) {
-      painter.paint(canvas, Offset(_quotePadX, annotationTop));
+      painter.paint(canvas, Offset(textLeft, annotationTop));
       annotationTop += painter.height;
     }
   }
@@ -489,8 +507,6 @@ Future<Uint8List> renderReadingQuotePng({
   canvas.restore();
 
   quotePainter.dispose();
-  openMark.dispose();
-  closeMark.dispose();
   kindPainter?.dispose();
   entryPainter?.dispose();
   titlePainter?.dispose();
@@ -597,27 +613,6 @@ String _plainQuote(String quote) {
   if (text.startsWith('「')) text = text.substring(1);
   if (text.endsWith('」')) text = text.substring(0, text.length - 1);
   return text;
-}
-
-/// 结尾引号跟在最后一字右侧；正文被裁切时跟在可见末字右侧。
-Offset _closeMarkAnchor(
-  TextPainter painter, {
-  required double quoteHeight,
-  required bool overflows,
-}) {
-  final length = painter.plainText.length;
-  if (length == 0) return Offset.zero;
-  var end = length;
-  if (overflows) {
-    final pos = painter.getPositionForOffset(Offset(painter.width, quoteHeight - 1));
-    end = pos.offset.clamp(1, length);
-  }
-  final boxes = painter.getBoxesForSelection(
-    TextSelection(baseOffset: end - 1, extentOffset: end),
-  );
-  final box = boxes.lastOrNull;
-  if (box == null) return Offset.zero;
-  return Offset(box.right, box.top);
 }
 
 void _paintEdgeFade(Canvas canvas, Rect quoteRect) {
