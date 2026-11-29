@@ -361,37 +361,29 @@ Future<Uint8List> renderReadingQuotePng({
 
   if (inlineKindWithTitle) {
     final rowH = math.max(kindPainter!.height, entryPainter!.height);
-    final rowW = kindPainter.width + kindInlineGap + entryPainter.width;
-    final rowLeft = (_cardWidth - rowW) / 2;
     final kindY =
         headerTop + (rowH - kindPainter.height) / 2 - (glyphTop(kindPainter) ?? 0);
     final entryY = headerTop +
         (rowH - entryPainter.height) / 2 -
         (glyphTop(entryPainter) ?? 0);
-    kindPainter.paint(canvas, Offset(rowLeft, kindY));
+    kindPainter.paint(canvas, Offset(_quotePadX, kindY));
     entryPainter.paint(
       canvas,
-      Offset(rowLeft + kindPainter.width + kindInlineGap, entryY),
+      Offset(_quotePadX + kindPainter.width + kindInlineGap, entryY),
     );
   } else {
     var y = headerTop;
     if (kindPainter != null) {
       kindPainter.paint(
         canvas,
-        Offset(
-          (_cardWidth - kindPainter.width) / 2,
-          y - (glyphTop(kindPainter) ?? 0),
-        ),
+        Offset(_quotePadX, y - (glyphTop(kindPainter) ?? 0)),
       );
       y += kindPainter.height + (entryPainter != null ? 8.0 : 0.0);
     }
     if (entryPainter != null) {
       entryPainter.paint(
         canvas,
-        Offset(
-          (_cardWidth - entryPainter.width) / 2,
-          y - (glyphTop(entryPainter) ?? 0),
-        ),
+        Offset(_quotePadX, y - (glyphTop(entryPainter) ?? 0)),
       );
     }
   }
