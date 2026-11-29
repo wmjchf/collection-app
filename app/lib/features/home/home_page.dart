@@ -26,7 +26,9 @@ import 'package:super_collection/features/home/roam_list_page.dart';
 import 'package:super_collection/features/home/roam_models.dart';
 import 'package:super_collection/features/home/roam_mute.dart';
 import 'package:super_collection/features/home/roam_player_page.dart';
+import 'package:super_collection/features/home/roam_stats.dart';
 import 'package:super_collection/features/home/widgets/roam_stack_preview.dart';
+import 'package:super_collection/features/home/widgets/roam_swipe_card.dart';
 import 'package:super_collection/features/items/item_models.dart';
 import 'package:super_collection/features/items/item_reading_page.dart';
 import 'package:super_collection/features/items/items_repository.dart';
@@ -75,6 +77,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   int _tabletListTick = 0;
   HomeData? _data;
   Set<String> _roamMuted = {};
+  /// 首页叠卡当前队列（左右滑进下一张；滑走的接到队尾，末张→首张无缝循环）
+  List<RoamSnippet> _roamDeck = [];
+  /// 换卡代数，保证单卡循环时 SwipeCard 也会重建
+  int _roamSwipeGen = 0;
+  int _roamCycleSize = 0;
+  final List<String> _roamSessionIds = [];
   bool _loading = true;
   bool _pasting = false;
   bool _isPro = false;
@@ -183,6 +191,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       setState(() {
         _data = data;
         _roamMuted = muted;
+        _roamDeck = List<RoamSnippet>.of(
+          RoamMute.filter(data.roam.items, muted),
+        );
+        _roamCycleSize = _roamDeck.length;
+        _roamSwipeGen = 0;
+        _roamSessionIds.clear();
         _loading = false;
         _error = null;
       });
@@ -640,22 +654,47 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _refreshRoamMuted() async {
-    final muted = await RoamMute.ids();
+  Future<void> _openRoamFull(RoamSnippet snippet) async {
+    final result = await showRoamQuoteDetail(context, snippet: snippet);
     if (!mounted) return;
-    setState(() => _roamMuted = muted);
+    if (result == RoamDetailResult.muted) {
+      final muted = await RoamMute.ids();
+      if (!mounted) return;
+      setState(() {
+        _roamMuted = muted;
+        _roamDeck = List<RoamSnippet>.of(_roamDeck)
+          ..removeWhere((e) => e.id == snippet.id);
+        _roamCycleSize = _roamDeck.length;
+        _roamSwipeGen += 1;
+        _roamSessionIds.remove(snippet.id);
+      });
+      AppToast.show(context, '已不再回顾');
+      if (_roamDeck.isEmpty) await _load(quiet: true);
+    }
   }
 
-  List<RoamSnippet> get _roamItems =>
-      RoamMute.filter(_data?.roam.items ?? const <RoamSnippet>[], _roamMuted);
-
-  Future<void> _openRoamPlayer() async {
-    final items = _roamItems;
-    if (items.isEmpty) return;
-    await showRoamPlayer(context, snippets: items);
-    if (!mounted) return;
-    await _refreshRoamMuted();
-    await _load(quiet: true);
+  void _onRoamSwiped(RoamSnippet snippet, RoamSwipeDir dir) {
+    List<String>? completedIds;
+    setState(() {
+      // 滑走的接到队尾 → 末张之后前卡自然是原先第一张，无空档。
+      final next = List<RoamSnippet>.of(_roamDeck)
+        ..removeWhere((e) => e.id == snippet.id);
+      next.add(snippet);
+      _roamDeck = next;
+      _roamSwipeGen += 1;
+      if (!_roamSessionIds.contains(snippet.id)) {
+        _roamSessionIds.add(snippet.id);
+      }
+      if (_roamCycleSize > 0 &&
+          _roamSessionIds.length >= _roamCycleSize) {
+        completedIds = List<String>.of(_roamSessionIds);
+        _roamSessionIds.clear();
+      }
+    });
+    final ids = completedIds;
+    if (ids != null) {
+      unawaited(RoamStats.recordSession(ids));
+    }
   }
 
   void _openRoamList() {
@@ -723,7 +762,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       );
     }
 
-    final roam = _roamItems;
+    final roam = _roamDeck;
 
     return Scaffold(
       backgroundColor: _bg,
@@ -920,9 +959,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   title: roamSectionTitle(isPro: _isPro),
                   emptyText: roamEmptyText(isPro: _isPro),
                   items: roam,
+                  swipeGen: _roamSwipeGen,
                   moreLabel: roamMoreLabel(isPro: _isPro),
                   onMore: _openRoamList,
-                  onPlay: _openRoamPlayer,
+                  onOpenFull: (s) => unawaited(_openRoamFull(s)),
+                  onSwiped: _onRoamSwiped,
                 ),
               ),
             ),
@@ -938,16 +979,20 @@ class _HomeRoamSection extends StatelessWidget {
     required this.title,
     required this.emptyText,
     required this.items,
+    required this.swipeGen,
     required this.onMore,
-    required this.onPlay,
+    required this.onOpenFull,
+    required this.onSwiped,
     this.moreLabel = '全部 ›',
   });
 
   final String title;
   final String emptyText;
   final List<RoamSnippet> items;
+  final int swipeGen;
   final VoidCallback onMore;
-  final VoidCallback onPlay;
+  final ValueChanged<RoamSnippet> onOpenFull;
+  final void Function(RoamSnippet snippet, RoamSwipeDir dir) onSwiped;
   final String moreLabel;
 
   static const _muted = Color(0xFF737A85);
@@ -1022,8 +1067,10 @@ class _HomeRoamSection extends StatelessWidget {
               }
               return RoamStackPreview(
                 items: items,
+                swipeGen: swipeGen,
                 height: height,
-                onTap: onPlay,
+                onOpenFull: onOpenFull,
+                onSwiped: onSwiped,
               );
             },
           ),

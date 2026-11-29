@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:super_collection/features/agent/agent_markdown.dart';
 import 'package:super_collection/features/home/home_format.dart';
@@ -50,6 +52,69 @@ class RoamQuoteCard extends StatelessWidget {
   static const _noteBg = Color(0xFFF5F7FA);
   static const _bodySize = 16.0;
   static const _bodyHeight = 1.55;
+
+  /// 弹层卡理想高度（含内边距）；调用方再与上下限 clamp。
+  static double estimatePopupHeight(RoamSnippet snippet, double width) {
+    const padV = 28.0;
+    const padH = 36.0;
+    const headerH = 28.0;
+    const gap = 4.0;
+    const metaH = 44.0;
+    final contentW = math.max(8.0, width - padH);
+    var h = padV + headerH + gap;
+
+    final entry = snippet.isThought ? (snippet.entryTitle ?? '').trim() : '';
+    if (entry.isNotEmpty) {
+      final titlePainter = TextPainter(
+        text: TextSpan(
+          text: entry,
+          style: const TextStyle(
+            fontSize: 18,
+            height: 1.3,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.2,
+          ),
+        ),
+        maxLines: 3,
+        ellipsis: '…',
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: contentW);
+      h += titlePainter.height + 10;
+      titlePainter.dispose();
+    }
+
+    final quote = snippet.quote;
+    final hasQuote = quote != null && quote.isNotEmpty;
+    final primary = hasQuote ? quote : snippet.text;
+    final bodyPainter = TextPainter(
+      text: TextSpan(
+        text: primary,
+        style: const TextStyle(
+          fontSize: _bodySize,
+          height: _bodyHeight,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: contentW);
+    h += bodyPainter.height;
+    bodyPainter.dispose();
+
+    if (hasQuote && snippet.text.isNotEmpty) {
+      final notePainter = TextPainter(
+        text: TextSpan(
+          text: snippet.text,
+          style: const TextStyle(fontSize: 14, height: 1.45),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: math.max(8.0, contentW - 16));
+      // 批注块：上间距 + 内边距 + 类型行约量 + 正文
+      h += 12 + 16 + 22 + notePainter.height;
+      notePainter.dispose();
+    }
+
+    h += metaH;
+    return h;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -362,11 +427,12 @@ class RoamQuoteCard extends StatelessWidget {
               builder: (context, constraints) {
                 final lineH = _bodySize * _bodyHeight;
                 final fit = (constraints.maxHeight / lineH).floor();
-                // 叠卡高度由首页剩余空间决定，行数跟高度走，不再卡在两三行。
-                final lines = fit < 1 ? 1 : fit;
+                // 固定卡高：行数取高度可排与 maxLines 的较小值，超长省略号。
+                final cap = maxLines ?? fit;
+                final lines = fit < 1 ? 1 : (fit < cap ? fit : cap);
                 return Align(
                   alignment: Alignment.topLeft,
-                  child: bodyText(lines: lines),
+                  child: bodyText(lines: lines < 1 ? 1 : lines),
                 );
               },
             ),

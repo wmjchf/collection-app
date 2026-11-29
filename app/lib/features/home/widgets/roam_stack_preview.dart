@@ -1,101 +1,160 @@
 import 'package:flutter/material.dart';
-import 'package:super_collection/core/ui/app_haptics.dart';
 import 'package:super_collection/features/home/roam_models.dart';
 import 'package:super_collection/features/home/widgets/roam_quote_card.dart';
+import 'package:super_collection/features/home/widgets/roam_swipe_card.dart';
 
-/// 首页叠卡：最多三张错落，点整叠进入播放。
-class RoamStackPreview extends StatelessWidget {
+/// 首页叠卡：滑动手势与层级对齐原漫游弹层牌组。
+class RoamStackPreview extends StatefulWidget {
   const RoamStackPreview({
     super.key,
     required this.items,
-    required this.onTap,
+    required this.onOpenFull,
+    required this.onSwiped,
+    this.swipeGen = 0,
     this.height = defaultHeight,
   });
 
   final List<RoamSnippet> items;
-  final VoidCallback onTap;
+  /// 父级每次换卡递增，保证循环到同一张时也会重建手势层
+  final int swipeGen;
+  final ValueChanged<RoamSnippet> onOpenFull;
+  final void Function(RoamSnippet snippet, RoamSwipeDir dir) onSwiped;
   final double height;
 
   /// 空态占位与有数据叠卡共用此高度，避免切换抖动
   static const defaultHeight = 196.0;
-  static const _peekStep = 10.0;
-  static const _sideStep = 12.0;
 
   @override
-  Widget build(BuildContext context) {
-    final show = items.take(3).toList();
-    if (show.isEmpty) return SizedBox(height: height);
-
-    final peekCount = (show.length - 1).clamp(0, 2);
-    final frontTop = peekCount * _peekStep;
-
-    return GestureDetector(
-      onTap: () {
-        AppHaptics.select();
-        onTap();
-      },
-      behavior: HitTestBehavior.opaque,
-      child: SizedBox(
-        height: height,
-        width: double.infinity,
-        child: Stack(
-          clipBehavior: Clip.hardEdge,
-          children: [
-            if (show.length >= 3)
-              Positioned(
-                top: 0,
-                left: _sideStep * 2,
-                right: _sideStep * 2,
-                height: height - frontTop,
-                child: _PeekCard(snippet: show[2], dim: 0.55),
-              ),
-            if (show.length >= 2)
-              Positioned(
-                top: peekCount >= 2 ? _peekStep : 0,
-                left: _sideStep,
-                right: _sideStep,
-                height: height - frontTop,
-                child: _PeekCard(snippet: show[1], dim: 0.28),
-              ),
-            Positioned(
-              top: frontTop,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: IgnorePointer(
-                child: RoamQuoteCard(
-                  snippet: show.first,
-                  maxLines: 3,
-                  elevation: 8,
-                  fillHeight: true,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  State<RoamStackPreview> createState() => _RoamStackPreviewState();
 }
 
-class _PeekCard extends StatelessWidget {
-  const _PeekCard({required this.snippet, required this.dim});
+class _RoamStackPreviewState extends State<RoamStackPreview> {
+  double _progress = 0;
+  Key _swipeKey = UniqueKey();
 
-  final RoamSnippet snippet;
-  final double dim;
+  String? get _frontId =>
+      widget.items.isEmpty ? null : widget.items.first.id;
+
+  @override
+  void didUpdateWidget(RoamStackPreview oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final oldId =
+        oldWidget.items.isEmpty ? null : oldWidget.items.first.id;
+    if (oldId != _frontId || oldWidget.swipeGen != widget.swipeGen) {
+      _progress = 0;
+      _swipeKey = UniqueKey();
+    }
+  }
+
+  Widget _cardAt(
+    RoamSnippet snippet, {
+    required double elevation,
+    bool showMeta = true,
+  }) {
+    return RoamQuoteCard(
+      snippet: snippet,
+      // 固定卡高内最多约 7 行，超长省略号提示点开全文
+      maxLines: showMeta ? 7 : 4,
+      showMeta: showMeta,
+      elevation: elevation,
+      fillHeight: true,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Opacity(
-      opacity: 1 - dim,
-      child: IgnorePointer(
-        child: RoamQuoteCard(
-          snippet: snippet,
-          maxLines: 2,
-          showMeta: false,
-          elevation: 0,
-          fillHeight: true,
-        ),
+    final items = widget.items;
+    if (items.isEmpty) return SizedBox(height: widget.height);
+
+    // 与弹层牌组同一套：peek / side / 后层空壳 / 下一张 scale / 前卡飞出
+    const peekStep = 10.0;
+    const sideStep = 12.0;
+    const topReserve = peekStep;
+    final hasNext = items.length > 1;
+    final p = _progress.clamp(0.0, 1.0);
+    final nextScale = hasNext ? (0.94 + 0.06 * p) : 1.0;
+    final frontH =
+        (widget.height - topReserve).clamp(120.0, widget.height);
+    final front = items.first;
+
+    return SizedBox(
+      height: widget.height,
+      width: double.infinity,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final w = constraints.maxWidth;
+          return Align(
+            alignment: Alignment.bottomCenter,
+            child: SizedBox(
+              width: w,
+              height: frontH + topReserve,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned(
+                    left: sideStep,
+                    right: sideStep,
+                    top: 0,
+                    height: frontH,
+                    child: const IgnorePointer(
+                      child: Material(
+                        color: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.all(Radius.circular(16)),
+                          side: BorderSide(color: Color(0xFFE6E8ED)),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (hasNext)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: topReserve,
+                      height: frontH,
+                      child: IgnorePointer(
+                        child: Transform.scale(
+                          scale: nextScale,
+                          alignment: Alignment.topCenter,
+                          child: SizedBox(
+                            width: w,
+                            height: frontH,
+                            child: _cardAt(
+                              items[1],
+                              elevation: 0,
+                              showMeta: true,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: topReserve,
+                    height: frontH,
+                    child: RoamSwipeCard(
+                      key: _swipeKey,
+                      onTap: () => widget.onOpenFull(front),
+                      onProgress: (value) {
+                        if (_progress == value) return;
+                        setState(() => _progress = value);
+                      },
+                      onDismissed: (dir) => widget.onSwiped(front, dir),
+                      child: SizedBox(
+                        width: w,
+                        height: frontH,
+                        child: _cardAt(front, elevation: 12),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }
