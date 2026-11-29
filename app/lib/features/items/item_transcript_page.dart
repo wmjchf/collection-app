@@ -31,9 +31,9 @@ Future<void> showItemTranscriptSheet(
   int? focusAnnotationId,
   Future<void> Function(String quote, Rect? shareOrigin)? onShareQuote,
   String? shareTitle,
-  String? shareLink,
   String? shareCoverUrl,
   String? sharePageUrl,
+  String? sharePlatform,
 }) {
   return showAppBottomSheet<void>(
     context: context,
@@ -52,9 +52,9 @@ Future<void> showItemTranscriptSheet(
           focusAnnotationId: focusAnnotationId,
           onShareQuote: onShareQuote,
           shareTitle: shareTitle,
-          shareLink: shareLink,
           shareCoverUrl: shareCoverUrl,
           sharePageUrl: sharePageUrl,
+          sharePlatform: sharePlatform,
         ),
       );
     },
@@ -73,9 +73,9 @@ class ItemTranscriptPage extends StatefulWidget {
     this.focusAnnotationId,
     this.onShareQuote,
     this.shareTitle,
-    this.shareLink,
     this.shareCoverUrl,
     this.sharePageUrl,
+    this.sharePlatform,
   });
 
   final String text;
@@ -89,9 +89,9 @@ class ItemTranscriptPage extends StatefulWidget {
   /// 已有高亮/批注的摘句分享。传入后优先于下方字段。
   final Future<void> Function(String quote, Rect? shareOrigin)? onShareQuote;
   final String? shareTitle;
-  final String? shareLink;
   final String? shareCoverUrl;
   final String? sharePageUrl;
+  final String? sharePlatform;
 
   @override
   State<ItemTranscriptPage> createState() => _ItemTranscriptPageState();
@@ -473,9 +473,9 @@ class _ItemTranscriptPageState extends State<ItemTranscriptPage> {
         quote: quote,
         note: note,
         title: (widget.shareTitle ?? '').trim(),
-        link: widget.shareLink,
         coverUrl: widget.shareCoverUrl,
         pageUrl: widget.sharePageUrl,
+        platform: widget.sharePlatform,
         sharePositionOrigin: shareOrigin,
         screenSize: MediaQuery.sizeOf(context),
       );

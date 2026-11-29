@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:super_collection/features/home/home_format.dart';
 import 'package:super_collection/features/home/roam_models.dart';
 import 'package:super_collection/features/items/item_reading_page.dart';
 import 'package:super_collection/features/items/item_transcript_page.dart';
@@ -29,9 +30,12 @@ Future<bool?> openRoamSnippet(
         segmentKey: key,
         focusAnnotationId: snippet.annotationId,
         shareTitle: (item.title ?? '').trim(),
-        shareLink: (item.canonicalUrl ?? item.url).trim(),
         shareCoverUrl: item.shareCoverUrl,
         sharePageUrl: item.sourcePageUrl,
+        sharePlatform: platformLabel(
+          item.platform,
+          url: item.canonicalUrl ?? item.url,
+        ),
       );
       return null;
     }

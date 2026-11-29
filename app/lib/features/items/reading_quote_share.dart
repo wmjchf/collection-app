@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:super_collection/core/config/app_brand.dart';
 import 'package:super_collection/core/network/media_http_headers.dart';
 import 'package:super_collection/features/items/cover_image.dart';
 import 'package:super_collection/features/items/justified_text.dart';
@@ -35,6 +36,13 @@ const _footerGap = 72.0;
 const _coverHeight = 180.0;
 const _qrSize = 64.0;
 const _qrGap = 32.0;
+const _platformGap = 4.0;
+const _platformStyle = TextStyle(
+  color: Color(0xFF9AA0A8),
+  fontSize: 12,
+  height: 1.25,
+  fontWeight: FontWeight.w500,
+);
 
 /// 分享图的三种正文来源，卡片上用类型名区分。
 enum ReadingShareKind {
@@ -77,10 +85,11 @@ Future<void> shareReadingQuote({
   required BuildContext context,
   required String quote,
   String? title,
-  String? link,
   String? coverUrl,
   String? pageUrl,
   String? note,
+  /// 来源平台展示名（如 weixin / douyin）；画在标题下方，便于去对应 App 搜索。
+  String? platform,
   ReadingShareKind kind = ReadingShareKind.quote,
   Rect? sharePositionOrigin,
   Size? screenSize,
@@ -96,9 +105,9 @@ Future<void> shareReadingQuote({
     final bytes = await renderReadingQuotePng(
       quote: quote.trim(),
       title: title?.trim() ?? '',
-      link: link?.trim() ?? '',
       coverUrl: coverUrl,
       pageUrl: pageUrl,
+      platform: platform?.trim() ?? '',
       kind: shareKind,
       note: annotation,
     );
@@ -125,9 +134,9 @@ Future<void> shareReadingQuote({
 Future<Uint8List> renderReadingQuotePng({
   required String quote,
   String title = '',
-  String link = '',
   String? coverUrl,
   String? pageUrl,
+  String platform = '',
   ReadingShareKind kind = ReadingShareKind.quote,
   String note = '',
   double pixelRatio = 3,
@@ -162,13 +171,15 @@ Future<Uint8List> renderReadingQuotePng({
       showKind ? (kindPainter!.height + kindGap) : 0.0;
   final cover = await _loadCover(coverUrl, pageUrl);
   final hasTitle = title.isNotEmpty;
-  final hasQr = link.isNotEmpty;
-  final footerSlots = (hasTitle ? 1 : 0) + (hasQr ? 1 : 0);
-  final reservedGaps = hasQr && hasTitle ? _qrGap : 0.0;
+  final platformText = platform.trim();
+  final hasPlatform = platformText.isNotEmpty;
+  // 二维码固定官网，不指向原文；页脚始终保留获客码。
+  final hasLeftMeta = hasTitle || hasPlatform;
+  final reservedGaps = hasLeftMeta ? _qrGap : 0.0;
   final footerWidth = _cardWidth - _footerPadX * 2;
   final titleMaxWidth = math.max(
     0.0,
-    footerWidth - (hasQr ? _qrSize : 0) - reservedGaps,
+    footerWidth - _qrSize - reservedGaps,
   );
   TextPainter? titlePainter;
   if (hasTitle) {
@@ -185,9 +196,18 @@ Future<Uint8List> renderReadingQuotePng({
       textDirection: TextDirection.ltr,
     )..layout(maxWidth: titleMaxWidth);
   }
-  final footerHeight = footerSlots == 0
-      ? 0.0
-      : math.max(titlePainter?.height ?? 0, hasQr ? _qrSize : 0);
+  TextPainter? platformPainter;
+  if (hasPlatform) {
+    platformPainter = TextPainter(
+      text: TextSpan(text: platformText, style: _platformStyle),
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: titleMaxWidth);
+  }
+  final leftMetaHeight = (titlePainter?.height ?? 0) +
+      (platformPainter == null
+          ? 0.0
+          : ((hasTitle ? _platformGap : 0.0) + platformPainter.height));
+  final footerHeight = math.max(leftMetaHeight, _qrSize);
 
   final annotation = note.trim();
   final annotationLines = annotation.isEmpty
@@ -224,7 +244,8 @@ Future<Uint8List> renderReadingQuotePng({
   final contentH = quoteTop +
       quoteHeight +
       annotationBlock +
-      (footerSlots == 0 ? 0.0 : _footerGap + footerHeight) +
+      _footerGap +
+      footerHeight +
       _padBottom;
 
   final recorder = ui.PictureRecorder();
@@ -312,47 +333,59 @@ Future<Uint8List> renderReadingQuotePng({
     }
   }
 
-  if (footerSlots > 0) {
-    final footerTop = quoteTop + quoteHeight + annotationBlock + _footerGap;
-    if (titlePainter != null) {
-      final glyphTop = titlePainter
-          .getBoxesForSelection(
-            const TextSelection(baseOffset: 0, extentOffset: 1),
-          )
-          .firstOrNull
-          ?.top;
-      titlePainter.paint(
-        canvas,
-        Offset(_footerPadX, footerTop - (glyphTop ?? 0)),
-      );
-    }
-    if (hasQr) {
-      canvas.save();
-      canvas.translate(
-        contentW - _footerPadX - _qrSize,
-        footerTop + (footerHeight - _qrSize) / 2,
-      );
-      QrPainter(
-        data: link,
-        version: QrVersions.auto,
-        eyeStyle: const QrEyeStyle(
-          eyeShape: QrEyeShape.circle,
-          color: Color(0xFF1F242E),
-        ),
-        dataModuleStyle: const QrDataModuleStyle(
-          dataModuleShape: QrDataModuleShape.circle,
-          color: Color(0xFF1F242E),
-        ),
-      ).paint(canvas, const Size(_qrSize, _qrSize));
-      canvas.restore();
-    }
+  final footerTop = quoteTop + quoteHeight + annotationBlock + _footerGap;
+  var leftY = footerTop;
+  if (titlePainter != null) {
+    final glyphTop = titlePainter
+        .getBoxesForSelection(
+          const TextSelection(baseOffset: 0, extentOffset: 1),
+        )
+        .firstOrNull
+        ?.top;
+    titlePainter.paint(
+      canvas,
+      Offset(_footerPadX, leftY - (glyphTop ?? 0)),
+    );
+    leftY += titlePainter.height;
   }
+  if (platformPainter != null) {
+    if (hasTitle) leftY += _platformGap;
+    final glyphTop = platformPainter
+        .getBoxesForSelection(
+          const TextSelection(baseOffset: 0, extentOffset: 1),
+        )
+        .firstOrNull
+        ?.top;
+    platformPainter.paint(
+      canvas,
+      Offset(_footerPadX, leftY - (glyphTop ?? 0)),
+    );
+  }
+  canvas.save();
+  canvas.translate(
+    contentW - _footerPadX - _qrSize,
+    footerTop + (footerHeight - _qrSize) / 2,
+  );
+  QrPainter(
+    data: AppBrand.siteUrl,
+    version: QrVersions.auto,
+    eyeStyle: const QrEyeStyle(
+      eyeShape: QrEyeShape.circle,
+      color: Color(0xFF1F242E),
+    ),
+    dataModuleStyle: const QrDataModuleStyle(
+      dataModuleShape: QrDataModuleShape.circle,
+      color: Color(0xFF1F242E),
+    ),
+  ).paint(canvas, const Size(_qrSize, _qrSize));
+  canvas.restore();
 
   quotePainter.dispose();
   openMark.dispose();
   closeMark.dispose();
   kindPainter?.dispose();
   titlePainter?.dispose();
+  platformPainter?.dispose();
   for (final painter in annotationPainters) {
     painter.dispose();
   }

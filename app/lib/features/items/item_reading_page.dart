@@ -1274,9 +1274,12 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
         context: context,
         quote: text,
         title: (_item.title ?? '').trim(),
-        link: _linkToCopy,
         coverUrl: _item.shareCoverUrl,
         pageUrl: _item.sourcePageUrl,
+        platform: platformLabel(
+          _item.platform,
+          url: _item.canonicalUrl ?? _item.url,
+        ),
         sharePositionOrigin: shareOrigin,
         screenSize: MediaQuery.sizeOf(context),
       );
@@ -1297,9 +1300,12 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
         quote: quote,
         note: note,
         title: (_item.title ?? '').trim(),
-        link: _linkToCopy,
         coverUrl: _item.shareCoverUrl,
         pageUrl: _item.sourcePageUrl,
+        platform: platformLabel(
+          _item.platform,
+          url: _item.canonicalUrl ?? _item.url,
+        ),
         sharePositionOrigin: shareOrigin,
         screenSize: MediaQuery.sizeOf(context),
       );
@@ -1475,9 +1481,12 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
       segmentKey: pack.segmentKey,
       onShareQuote: _shareExistingQuote,
       shareTitle: (_item.title ?? '').trim(),
-      shareLink: _linkToCopy,
       shareCoverUrl: _item.shareCoverUrl,
       sharePageUrl: _item.sourcePageUrl,
+      sharePlatform: platformLabel(
+        _item.platform,
+        url: _item.canonicalUrl ?? _item.url,
+      ),
     );
   }
 

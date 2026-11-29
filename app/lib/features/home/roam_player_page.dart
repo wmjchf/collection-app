@@ -6,6 +6,7 @@ import 'package:super_collection/core/network/api_client.dart';
 import 'package:super_collection/core/ui/app_bottom_sheet.dart';
 import 'package:super_collection/core/ui/app_haptics.dart';
 import 'package:super_collection/core/ui/app_toast.dart';
+import 'package:super_collection/features/home/home_format.dart';
 import 'package:super_collection/features/home/roam_models.dart';
 import 'package:super_collection/features/home/roam_mute.dart';
 import 'package:super_collection/features/home/roam_open.dart';
@@ -155,9 +156,12 @@ class _RoamPlayerPageState extends State<RoamPlayerPage>
         quote: quote,
         note: isAnnotation ? snippet.text.trim() : null,
         title: (item.title ?? snippet.itemTitle ?? '').trim(),
-        link: (item.canonicalUrl ?? item.url).trim(),
         coverUrl: item.shareCoverUrl,
         pageUrl: item.sourcePageUrl,
+        platform: platformLabel(
+          item.platform,
+          url: item.canonicalUrl ?? item.url,
+        ),
         kind: noteEntry
             ? ReadingShareKind.note
             : (isAnnotation
