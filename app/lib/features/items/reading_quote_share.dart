@@ -57,31 +57,14 @@ enum ReadingShareKind {
       };
 }
 
-/// 与漫游卡批注块一致（`RoamQuoteCard`）。
 const _annotationStyle = TextStyle(
   color: Color(0xFF5C6370),
-  fontSize: 13,
-  height: 1.45,
+  fontSize: 14,
+  height: 1.7,
   fontWeight: FontWeight.w400,
 );
 
 const _annotationGap = 20.0;
-const _annotationPadL = 8.0;
-const _annotationPadR = 10.0;
-const _annotationPadV = 8.0;
-const _annotationRadius = 8.0;
-const _annotationBg = Color(0xFFF5F7FA);
-
-const _noteChipPadH = 6.0;
-const _noteChipPadV = 2.0;
-const _noteChipRadius = 4.0;
-const _noteChipBg = Color(0xFFE5EDFF);
-const _noteChipStyle = TextStyle(
-  color: Color(0xFF2F6FED),
-  fontSize: 11,
-  height: 1.2,
-  fontWeight: FontWeight.w600,
-);
 
 const _kindStyle = TextStyle(
   color: Color(0xFF8FA394),
@@ -229,21 +212,12 @@ Future<Uint8List> renderReadingQuotePng({
   final showKindInHeader = showKind && !kindAboveAnnotation;
   // 有想法/文章标题时：类型标与标题同一行，类型在前。
   final inlineKindWithTitle = showKindInHeader && hasEntryTitle;
-  final annotationTextW =
-      contentInnerW - _annotationPadL - _annotationPadR;
   TextPainter? kindPainter;
   if (showKind) {
     kindPainter = TextPainter(
-      text: TextSpan(
-        text: kindLabel,
-        style: kindAboveAnnotation ? _noteChipStyle : _kindStyle,
-      ),
+      text: TextSpan(text: kindLabel, style: _kindStyle),
       textDirection: TextDirection.ltr,
-    )..layout(
-        maxWidth: kindAboveAnnotation
-            ? math.max(0.0, annotationTextW - _noteChipPadH * 2)
-            : contentInnerW,
-      );
+    )..layout(maxWidth: contentInnerW);
   }
   TextPainter? entryPainter;
   if (hasEntryTitle) {
@@ -315,7 +289,7 @@ Future<Uint8List> renderReadingQuotePng({
       : layoutJustifiedLines(
           annotation,
           _annotationStyle,
-          annotationTextW,
+          _cardWidth - _quotePadX * 2,
         );
   final annotationPainters = <TextPainter>[
     for (final line in annotationLines)
@@ -335,12 +309,11 @@ Future<Uint8List> renderReadingQuotePng({
     (sum, painter) => sum + painter.height,
   );
   final annotationKindBlock = kindAboveAnnotation && kindPainter != null
-      ? kindPainter.height + _noteChipPadV * 2 + 8.0
+      ? kindPainter.height + 8.0
       : 0.0;
-  final annotationInnerH = annotationKindBlock + annotationHeight;
   final annotationBlock = annotationPainters.isEmpty
       ? 0.0
-      : _annotationGap + _annotationPadV * 2 + annotationInnerH;
+      : _annotationGap + annotationKindBlock + annotationHeight;
 
   final coverBlock = cover == null ? 0.0 : _coverHeight;
   final headerTop = coverBlock + _padTop;
@@ -419,42 +392,16 @@ Future<Uint8List> renderReadingQuotePng({
     );
   }
   if (annotationPainters.isNotEmpty) {
-    final bgTop = quoteTop + quoteHeight + _annotationGap;
-    final bgRect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(
-        _quotePadX,
-        bgTop,
-        quoteWidth,
-        _annotationPadV * 2 + annotationInnerH,
-      ),
-      const Radius.circular(_annotationRadius),
-    );
-    canvas.drawRRect(bgRect, Paint()..color = _annotationBg);
-    var annotationTop = bgTop + _annotationPadV;
-    final textLeft = _quotePadX + _annotationPadL;
+    var annotationTop = quoteTop + quoteHeight + _annotationGap;
     if (kindAboveAnnotation && kindPainter != null) {
-      final chipW = kindPainter.width + _noteChipPadH * 2;
-      final chipH = kindPainter.height + _noteChipPadV * 2;
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(textLeft, annotationTop, chipW, chipH),
-          const Radius.circular(_noteChipRadius),
-        ),
-        Paint()..color = _noteChipBg,
-      );
       kindPainter.paint(
         canvas,
-        Offset(
-          textLeft + _noteChipPadH,
-          annotationTop +
-              _noteChipPadV -
-              (glyphTop(kindPainter) ?? 0),
-        ),
+        Offset(_quotePadX, annotationTop - (glyphTop(kindPainter) ?? 0)),
       );
-      annotationTop += chipH + 8.0;
+      annotationTop += kindPainter.height + 8.0;
     }
     for (final painter in annotationPainters) {
-      painter.paint(canvas, Offset(textLeft, annotationTop));
+      painter.paint(canvas, Offset(_quotePadX, annotationTop));
       annotationTop += painter.height;
     }
   }
