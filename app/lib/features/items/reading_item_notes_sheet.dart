@@ -34,7 +34,7 @@ class ReadingItemNotesResult {
 }
 
 /// 阅读页「笔记」：汇入高亮 / 批注，原感想改为「想法」。
-/// 手机全屏页；iPad 保持居中浮卡 sheet。
+/// 默认：手机全屏页；iPad 居中浮卡。[asPage] 为 true 时一律推独立页（漫游进入）。
 Future<ReadingItemNotesResult?> showReadingItemNotesSheet(
   BuildContext context, {
   required int itemId,
@@ -44,7 +44,9 @@ Future<ReadingItemNotesResult?> showReadingItemNotesSheet(
   bool showArticleFilter = false,
   bool isPro = false,
   ReadingNotesFilter? initialFilter,
+  bool asPage = false,
 }) {
+  final fullScreen = asPage || !AppOrientation.isTablet(context);
   final page = _ReadingItemNotesSheet(
     itemId: itemId,
     annotations: annotations,
@@ -52,9 +54,9 @@ Future<ReadingItemNotesResult?> showReadingItemNotesSheet(
     showArticleFilter: showArticleFilter,
     isPro: isPro,
     initialFilter: initialFilter,
-    fullScreen: !AppOrientation.isTablet(context),
+    fullScreen: fullScreen,
   );
-  if (AppOrientation.isTablet(context)) {
+  if (!fullScreen) {
     return showAppBottomSheet<ReadingItemNotesResult>(
       context: context,
       padding: EdgeInsets.zero,
