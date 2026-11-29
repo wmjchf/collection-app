@@ -83,13 +83,12 @@ const _kindStyle = TextStyle(
 
 const _entryTitleStyle = TextStyle(
   color: Color(0xFF1F242E),
-  fontSize: 20,
-  height: 1.3,
-  fontWeight: FontWeight.w700,
-  letterSpacing: -0.2,
+  fontSize: 13,
+  height: 1.25,
+  fontWeight: FontWeight.w600,
 );
 
-const _entryTitleGap = 14.0;
+const _entryTitleGap = 12.0;
 
 bool _quoteShareInFlight = false;
 
