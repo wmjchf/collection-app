@@ -79,6 +79,19 @@ const _kindStyle = TextStyle(
 
 bool _quoteShareInFlight = false;
 
+/// 分享海报用：从原文 URL 取出 host（无 scheme / 路径）。
+String? shareSourceHost(String? url) {
+  final raw = (url ?? '').trim();
+  if (raw.isEmpty) return null;
+  final parsed = Uri.tryParse(raw);
+  var host = parsed?.host.trim() ?? '';
+  if (host.isEmpty) {
+    host = Uri.tryParse(raw.contains('://') ? raw : 'https://$raw')?.host.trim() ??
+        '';
+  }
+  return host.isEmpty ? null : host;
+}
+
 /// 后台绘摘句图并唤起系统分享面板（与思维导图分享同一条路径）。
 /// 出图完成前在屏幕中央转圈，系统面板弹出前关掉。
 Future<void> shareReadingQuote({
@@ -88,8 +101,8 @@ Future<void> shareReadingQuote({
   String? coverUrl,
   String? pageUrl,
   String? note,
-  /// 来源平台展示名（如 weixin / douyin）；画在标题下方，便于去对应 App 搜索。
-  String? platform,
+  /// 原文域名（无 https）；画在标题下方，便于去对应 App 搜索。
+  String? sourceHost,
   ReadingShareKind kind = ReadingShareKind.quote,
   Rect? sharePositionOrigin,
   Size? screenSize,
@@ -107,7 +120,7 @@ Future<void> shareReadingQuote({
       title: title?.trim() ?? '',
       coverUrl: coverUrl,
       pageUrl: pageUrl,
-      platform: platform?.trim() ?? '',
+      sourceHost: sourceHost?.trim() ?? '',
       kind: shareKind,
       note: annotation,
     );
@@ -136,7 +149,7 @@ Future<Uint8List> renderReadingQuotePng({
   String title = '',
   String? coverUrl,
   String? pageUrl,
-  String platform = '',
+  String sourceHost = '',
   ReadingShareKind kind = ReadingShareKind.quote,
   String note = '',
   double pixelRatio = 3,
@@ -171,10 +184,10 @@ Future<Uint8List> renderReadingQuotePng({
       showKind ? (kindPainter!.height + kindGap) : 0.0;
   final cover = await _loadCover(coverUrl, pageUrl);
   final hasTitle = title.isNotEmpty;
-  final platformText = platform.trim();
-  final hasPlatform = platformText.isNotEmpty;
+  final hostText = sourceHost.trim();
+  final hasHost = hostText.isNotEmpty;
   // 二维码固定官网，不指向原文；页脚始终保留获客码。
-  final hasLeftMeta = hasTitle || hasPlatform;
+  final hasLeftMeta = hasTitle || hasHost;
   final reservedGaps = hasLeftMeta ? _qrGap : 0.0;
   final footerWidth = _cardWidth - _footerPadX * 2;
   final titleMaxWidth = math.max(
@@ -196,17 +209,17 @@ Future<Uint8List> renderReadingQuotePng({
       textDirection: TextDirection.ltr,
     )..layout(maxWidth: titleMaxWidth);
   }
-  TextPainter? platformPainter;
-  if (hasPlatform) {
-    platformPainter = TextPainter(
-      text: TextSpan(text: platformText, style: _platformStyle),
+  TextPainter? hostPainter;
+  if (hasHost) {
+    hostPainter = TextPainter(
+      text: TextSpan(text: hostText, style: _platformStyle),
       textDirection: TextDirection.ltr,
     )..layout(maxWidth: titleMaxWidth);
   }
   final leftMetaHeight = (titlePainter?.height ?? 0) +
-      (platformPainter == null
+      (hostPainter == null
           ? 0.0
-          : ((hasTitle ? _platformGap : 0.0) + platformPainter.height));
+          : ((hasTitle ? _platformGap : 0.0) + hostPainter.height));
   final footerHeight = math.max(leftMetaHeight, _qrSize);
 
   final annotation = note.trim();
@@ -348,15 +361,15 @@ Future<Uint8List> renderReadingQuotePng({
     );
     leftY += titlePainter.height;
   }
-  if (platformPainter != null) {
+  if (hostPainter != null) {
     if (hasTitle) leftY += _platformGap;
-    final glyphTop = platformPainter
+    final glyphTop = hostPainter
         .getBoxesForSelection(
           const TextSelection(baseOffset: 0, extentOffset: 1),
         )
         .firstOrNull
         ?.top;
-    platformPainter.paint(
+    hostPainter.paint(
       canvas,
       Offset(_footerPadX, leftY - (glyphTop ?? 0)),
     );
@@ -385,7 +398,7 @@ Future<Uint8List> renderReadingQuotePng({
   closeMark.dispose();
   kindPainter?.dispose();
   titlePainter?.dispose();
-  platformPainter?.dispose();
+  hostPainter?.dispose();
   for (final painter in annotationPainters) {
     painter.dispose();
   }

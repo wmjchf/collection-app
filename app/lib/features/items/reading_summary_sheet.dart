@@ -5,7 +5,6 @@ import 'package:super_collection/core/analytics/analytics.dart';
 import 'package:super_collection/core/network/api_client.dart';
 import 'package:super_collection/core/ui/app_bottom_sheet.dart';
 import 'package:super_collection/core/ui/app_toast.dart';
-import 'package:super_collection/features/home/home_format.dart';
 import 'package:super_collection/features/items/ai_meta_models.dart';
 import 'package:super_collection/features/items/ai_scholar_copy.dart';
 import 'package:super_collection/features/items/item_models.dart';
@@ -186,10 +185,7 @@ class _ReadingSummarySheetState extends State<_ReadingSummarySheet> {
         title: (_item.title ?? '').trim(),
         coverUrl: _item.shareCoverUrl,
         pageUrl: _item.sourcePageUrl,
-        platform: platformLabel(
-          _item.platform,
-          url: _item.canonicalUrl ?? _item.url,
-        ),
+        sourceHost: shareSourceHost(_item.canonicalUrl ?? _item.url),
         kind: ReadingShareKind.summary,
         sharePositionOrigin: origin,
         screenSize: MediaQuery.sizeOf(context),

@@ -33,7 +33,7 @@ Future<void> showItemTranscriptSheet(
   String? shareTitle,
   String? shareCoverUrl,
   String? sharePageUrl,
-  String? sharePlatform,
+  String? shareSourceHost,
 }) {
   return showAppBottomSheet<void>(
     context: context,
@@ -54,7 +54,7 @@ Future<void> showItemTranscriptSheet(
           shareTitle: shareTitle,
           shareCoverUrl: shareCoverUrl,
           sharePageUrl: sharePageUrl,
-          sharePlatform: sharePlatform,
+          shareSourceHost: shareSourceHost,
         ),
       );
     },
@@ -75,7 +75,7 @@ class ItemTranscriptPage extends StatefulWidget {
     this.shareTitle,
     this.shareCoverUrl,
     this.sharePageUrl,
-    this.sharePlatform,
+    this.shareSourceHost,
   });
 
   final String text;
@@ -91,7 +91,7 @@ class ItemTranscriptPage extends StatefulWidget {
   final String? shareTitle;
   final String? shareCoverUrl;
   final String? sharePageUrl;
-  final String? sharePlatform;
+  final String? shareSourceHost;
 
   @override
   State<ItemTranscriptPage> createState() => _ItemTranscriptPageState();
@@ -475,7 +475,7 @@ class _ItemTranscriptPageState extends State<ItemTranscriptPage> {
         title: (widget.shareTitle ?? '').trim(),
         coverUrl: widget.shareCoverUrl,
         pageUrl: widget.sharePageUrl,
-        platform: widget.sharePlatform,
+        sourceHost: widget.shareSourceHost,
         sharePositionOrigin: shareOrigin,
         screenSize: MediaQuery.sizeOf(context),
       );

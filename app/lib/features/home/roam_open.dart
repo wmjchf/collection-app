@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:super_collection/features/home/home_format.dart';
 import 'package:super_collection/features/home/roam_models.dart';
 import 'package:super_collection/features/items/item_reading_page.dart';
 import 'package:super_collection/features/items/item_transcript_page.dart';
 import 'package:super_collection/features/items/items_repository.dart';
 import 'package:super_collection/features/items/reading_item_notes_sheet.dart';
+import 'package:super_collection/features/items/reading_quote_share.dart';
 
 /// 漫游点开：文稿标注底部滑出文稿，其余进阅读页。
 Future<bool?> openRoamSnippet(
@@ -32,10 +32,7 @@ Future<bool?> openRoamSnippet(
         shareTitle: (item.title ?? '').trim(),
         shareCoverUrl: item.shareCoverUrl,
         sharePageUrl: item.sourcePageUrl,
-        sharePlatform: platformLabel(
-          item.platform,
-          url: item.canonicalUrl ?? item.url,
-        ),
+        shareSourceHost: shareSourceHost(item.canonicalUrl ?? item.url),
       );
       return null;
     }

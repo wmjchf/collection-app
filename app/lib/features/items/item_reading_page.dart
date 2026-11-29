@@ -1276,10 +1276,7 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
         title: (_item.title ?? '').trim(),
         coverUrl: _item.shareCoverUrl,
         pageUrl: _item.sourcePageUrl,
-        platform: platformLabel(
-          _item.platform,
-          url: _item.canonicalUrl ?? _item.url,
-        ),
+        sourceHost: shareSourceHost(_item.canonicalUrl ?? _item.url),
         sharePositionOrigin: shareOrigin,
         screenSize: MediaQuery.sizeOf(context),
       );
@@ -1302,10 +1299,7 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
         title: (_item.title ?? '').trim(),
         coverUrl: _item.shareCoverUrl,
         pageUrl: _item.sourcePageUrl,
-        platform: platformLabel(
-          _item.platform,
-          url: _item.canonicalUrl ?? _item.url,
-        ),
+        sourceHost: shareSourceHost(_item.canonicalUrl ?? _item.url),
         sharePositionOrigin: shareOrigin,
         screenSize: MediaQuery.sizeOf(context),
       );
@@ -1483,10 +1477,7 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
       shareTitle: (_item.title ?? '').trim(),
       shareCoverUrl: _item.shareCoverUrl,
       sharePageUrl: _item.sourcePageUrl,
-      sharePlatform: platformLabel(
-        _item.platform,
-        url: _item.canonicalUrl ?? _item.url,
-      ),
+      shareSourceHost: shareSourceHost(_item.canonicalUrl ?? _item.url),
     );
   }
 

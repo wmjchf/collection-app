@@ -1778,7 +1778,7 @@ class _AgentPageState extends State<AgentPage> {
         title: (item.title ?? cite.title).trim(),
         coverUrl: item.shareCoverUrl ?? cite.coverImageUrl,
         pageUrl: item.sourcePageUrl,
-        platform: platformLabel(item.platform, url: pageUrl),
+        sourceHost: shareSourceHost(pageUrl),
         sharePositionOrigin: shareOrigin,
         screenSize: MediaQuery.sizeOf(context),
       );
