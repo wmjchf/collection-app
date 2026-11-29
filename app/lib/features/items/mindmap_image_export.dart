@@ -4,12 +4,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:super_collection/core/config/app_brand.dart';
 import 'package:super_collection/features/items/ai_meta_models.dart';
 import 'package:super_collection/features/items/mindmap_render.dart';
-
-/// 分享 PNG 页脚与平铺水印共用 [AppBrand.mindmapShareLine]。
-const _shareBrandLine = AppBrand.mindmapShareLine;
 
 /// 微信等对体积/尺寸敏感：长边与文件大小上限。
 const _shareMaxLongSide = 3072.0;
@@ -51,10 +47,6 @@ Future<Uint8List> renderMindmapPngBytes({
   canvas.save();
   canvas.translate(hPad, vPad);
   MindmapPainter(layout: layout).paint(canvas, Size(layout.width, layout.height));
-  _paintBrandWatermark(
-    canvas,
-    Size(layout.width, layout.height),
-  );
   canvas.restore();
 
   if (footer != null) {
@@ -138,48 +130,11 @@ Future<Uint8List> renderMindmapPngBytesForShare({
   return bytes;
 }
 
-/// 脑图区域斜向平铺半透明品牌水印（不遮挡阅读）。
-void _paintBrandWatermark(Canvas canvas, Size size) {
-  const text = _shareBrandLine;
-  const style = TextStyle(
-    fontSize: 20,
-    fontWeight: FontWeight.w600,
-    letterSpacing: 1,
-    color: Color(0x0D1F242E),
-  );
-
-  canvas.save();
-  canvas.clipRect(Rect.fromLTWH(0, 0, size.width, size.height));
-  canvas.translate(size.width / 2, size.height / 2);
-  canvas.rotate(-math.pi / 6);
-
-  final tp = TextPainter(
-    text: const TextSpan(text: text, style: style),
-    textDirection: TextDirection.ltr,
-  )..layout();
-
-  const stepX = 360.0;
-  const stepY = 168.0;
-  final spanW = size.width + size.height;
-  final spanH = size.height + size.width;
-
-  for (var y = -spanH; y < spanH; y += stepY) {
-    for (var x = -spanW; x < spanW; x += stepX) {
-      tp.paint(
-        canvas,
-        Offset(x - tp.width / 2, y - tp.height / 2),
-      );
-    }
-  }
-  canvas.restore();
-}
-
+/// 有来源标题时仅作页脚标注；无品牌水印。
 String? _footerText(String? sourceTitle) {
   final title = sourceTitle?.trim();
-  if (title == null || title.isEmpty) {
-    return _shareBrandLine;
-  }
-  return '$title · $_shareBrandLine';
+  if (title == null || title.isEmpty) return null;
+  return title;
 }
 
 /// 导出完整脑图 PNG 并唤起系统分享面板（微信等）。

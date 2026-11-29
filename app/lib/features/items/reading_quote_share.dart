@@ -9,7 +9,6 @@ import 'package:share_plus/share_plus.dart';
 import 'package:super_collection/core/network/media_http_headers.dart';
 import 'package:super_collection/features/items/cover_image.dart';
 import 'package:super_collection/features/items/justified_text.dart';
-import 'package:super_collection/features/settings/usage_repository.dart';
 
 const _quoteStyle = TextStyle(
   color: Color(0xFF1F242E),
@@ -36,15 +35,6 @@ const _footerGap = 72.0;
 const _coverHeight = 180.0;
 const _qrSize = 64.0;
 const _qrGap = 32.0;
-const _watermarkGap = 10.0;
-const _watermarkText = '由奏折提供 · conflux.wobufang.com';
-const _watermarkStyle = TextStyle(
-  color: Color(0xFFC5CDD4),
-  fontSize: 11,
-  height: 1.2,
-  letterSpacing: 0.4,
-  fontWeight: FontWeight.w500,
-);
 
 /// 分享图的三种正文来源，卡片上用类型名区分。
 enum ReadingShareKind {
@@ -94,8 +84,6 @@ Future<void> shareReadingQuote({
   ReadingShareKind kind = ReadingShareKind.quote,
   Rect? sharePositionOrigin,
   Size? screenSize,
-  /// 为 null 时：感想不带水印；其它按会员档（免费带水印）。可强制覆盖。
-  bool? watermark,
 }) async {
   if (_quoteShareInFlight) return;
   _quoteShareInFlight = true;
@@ -113,10 +101,6 @@ Future<void> shareReadingQuote({
       pageUrl: pageUrl,
       kind: shareKind,
       note: annotation,
-      watermark: watermark ??
-          (shareKind == ReadingShareKind.note
-              ? false
-              : await _shareWatermark()),
     );
     loading.dismiss();
     final origin = _effectiveShareOrigin(sharePositionOrigin, screenSize);
@@ -146,7 +130,6 @@ Future<Uint8List> renderReadingQuotePng({
   String? pageUrl,
   ReadingShareKind kind = ReadingShareKind.quote,
   String note = '',
-  bool watermark = false,
   double pixelRatio = 3,
 }) async {
   final plain = _plainQuote(quote);
@@ -206,17 +189,6 @@ Future<Uint8List> renderReadingQuotePng({
       ? 0.0
       : math.max(titlePainter?.height ?? 0, hasQr ? _qrSize : 0);
 
-  TextPainter? watermarkPainter;
-  if (watermark) {
-    watermarkPainter = TextPainter(
-      text: const TextSpan(text: _watermarkText, style: _watermarkStyle),
-      textDirection: TextDirection.ltr,
-    )..layout();
-  }
-  final watermarkBlock = watermarkPainter == null
-      ? 0.0
-      : _watermarkGap + watermarkPainter.height;
-
   final annotation = note.trim();
   final annotationLines = annotation.isEmpty
       ? const <JustifiedLine>[]
@@ -253,7 +225,6 @@ Future<Uint8List> renderReadingQuotePng({
       quoteHeight +
       annotationBlock +
       (footerSlots == 0 ? 0.0 : _footerGap + footerHeight) +
-      watermarkBlock +
       _padBottom;
 
   final recorder = ui.PictureRecorder();
@@ -377,22 +348,11 @@ Future<Uint8List> renderReadingQuotePng({
     }
   }
 
-  if (watermarkPainter != null) {
-    watermarkPainter.paint(
-      canvas,
-      Offset(
-        contentW - _footerPadX - watermarkPainter.width,
-        contentH - _padBottom - watermarkPainter.height,
-      ),
-    );
-  }
-
   quotePainter.dispose();
   openMark.dispose();
   closeMark.dispose();
   kindPainter?.dispose();
   titlePainter?.dispose();
-  watermarkPainter?.dispose();
   for (final painter in annotationPainters) {
     painter.dispose();
   }
@@ -487,17 +447,6 @@ Future<ui.Image?> _loadCover(String? url, String? pageUrl) async {
   } catch (error) {
     debugPrint('quote cover load failed: $error');
     return null;
-  }
-}
-
-/// 免费档带水印；普通会员、太子、帝王不带。查不到档位时按免费处理。
-Future<bool> _shareWatermark() async {
-  try {
-    final usage = UsageRefresh.snapshot ?? await UsageRefresh.ensure();
-    return !usage.isPaid;
-  } catch (error) {
-    debugPrint('share watermark plan lookup failed: $error');
-    return true;
   }
 }
 
