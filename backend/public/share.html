@@ -166,7 +166,8 @@
       min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 12px var(--inset) 20px;
+      /* 留给底中悬浮下载胶囊 */
+      padding: 12px var(--inset) calc(88px + var(--safe-bottom));
     }
 
     .status {
@@ -370,32 +371,35 @@
 
     .card-host[hidden] { display: none !important; }
 
+    /* 参考小红书「App内打开」：底中悬浮胶囊，约半屏宽 */
     .download {
-      flex: 0 0 auto;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(22px + var(--safe-bottom));
+      z-index: 6;
       margin: 0;
-      padding: 14px var(--inset) calc(14px + var(--safe-bottom));
+      padding: 0;
       display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      background:
-        linear-gradient(180deg, transparent 0%, rgba(7, 11, 20, 0.55) 18%, var(--field) 42%);
-      border-top: 1px solid var(--line);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      justify-content: center;
+      pointer-events: none;
+      background: none;
+      border: none;
       opacity: 0;
       animation: rise 0.85s ease 0.28s forwards;
     }
 
     .cta {
-      width: 100%;
+      width: auto;
       display: flex;
       flex-direction: column;
-      gap: 0;
+      align-items: center;
+      pointer-events: auto;
     }
 
     .cta .btn {
-      width: 100%;
-      min-height: 50px;
+      width: min(220px, 58vw);
+      min-height: 48px;
       font-size: 16px;
     }
 
@@ -407,9 +411,9 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-height: 50px;
-      padding: 0 22px;
-      border-radius: var(--radius-btn);
+      min-height: 48px;
+      padding: 0 28px;
+      border-radius: 999px;
       font-size: 16px;
       font-weight: 600;
       text-decoration: none;
@@ -427,13 +431,15 @@
       color: #fff;
       box-shadow:
         0 1px 0 rgba(255, 255, 255, 0.18) inset,
-        0 8px 24px rgba(47, 111, 237, 0.35);
+        0 8px 28px rgba(47, 111, 237, 0.42),
+        0 2px 10px rgba(0, 0, 0, 0.28);
     }
 
     .btn-primary:hover {
       box-shadow:
         0 1px 0 rgba(255, 255, 255, 0.22) inset,
-        0 10px 28px rgba(47, 111, 237, 0.45);
+        0 10px 32px rgba(47, 111, 237, 0.5),
+        0 2px 12px rgba(0, 0, 0, 0.3);
     }
 
     .btn-ghost {
