@@ -57,6 +57,17 @@ abstract final class AnnotationNoteStyle {
         decorationColor: blue,
         decorationThickness: 1.6,
       );
+
+  /// 批注正文样式（与摘句同族默认字体，仅字号/行距区分）。
+  static TextStyle noteBodyStyle({
+    double fontSize = 15,
+    Color color = text,
+  }) =>
+      TextStyle(
+        fontSize: fontSize,
+        height: 1.65,
+        color: color,
+      );
 }
 
 /// 批注角标：蓝色圆底白字序号。

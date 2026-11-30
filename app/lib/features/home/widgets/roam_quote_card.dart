@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:super_collection/features/agent/agent_markdown.dart';
 import 'package:super_collection/features/home/home_format.dart';
 import 'package:super_collection/features/home/roam_models.dart';
+import 'package:super_collection/features/items/annotation_note_style.dart';
 
 class RoamQuoteCard extends StatelessWidget {
   const RoamQuoteCard({
@@ -436,9 +437,7 @@ class _RoamAnnotationNoteCardState extends State<_RoamAnnotationNoteCard> {
             maxLines: showFull ? null : widget.collapsedLines,
             overflow:
                 showFull ? TextOverflow.visible : TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 15,
-              height: 1.65,
+            style: AnnotationNoteStyle.noteBodyStyle(
               color: RoamQuoteCard._text,
             ),
           ),

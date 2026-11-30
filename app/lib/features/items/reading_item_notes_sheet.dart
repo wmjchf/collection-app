@@ -710,11 +710,7 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
             overflow: expanded || !canExpand
                 ? TextOverflow.visible
                 : TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 15,
-              height: 1.65,
-              color: _text,
-            ),
+            style: AnnotationNoteStyle.noteBodyStyle(color: _text),
           ),
           if (canExpand) ...[
             const SizedBox(height: 10),
