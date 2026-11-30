@@ -12,7 +12,6 @@ class RoamQuoteCard extends StatelessWidget {
     this.onTap,
     this.onMute,
     this.onDelete,
-    this.onShare,
     this.maxLines = 4,
     this.showMeta = true,
     this.elevation = 0,
@@ -28,9 +27,6 @@ class RoamQuoteCard extends StatelessWidget {
 
   /// 阅读页高亮/批注列表：元信息右侧「删除」
   final VoidCallback? onDelete;
-
-  /// 弹层：「不再回顾」上方单独一行的分享。传入按钮在屏幕上的位置。
-  final void Function(Rect? origin)? onShare;
 
   /// 正文最多行数；`null` 表示不省略、完整展示。
   final int? maxLines;
@@ -48,8 +44,7 @@ class RoamQuoteCard extends StatelessWidget {
   static const _note = Color(0xFF5C6370);
   static const _meta = Color(0xFF9AA0A8);
   static const _quote = Color(0xFF2F6FED);
-  static const _brandSoft = Color(0xFFE5EDFF);
-  static const _noteBg = Color(0xFFF5F7FA);
+  static const _noteCardBg = Color(0xFFEAF1FF);
   static const _bodySize = 16.0;
   static const _bodyHeight = 1.55;
 
@@ -103,12 +98,12 @@ class RoamQuoteCard extends StatelessWidget {
       final notePainter = TextPainter(
         text: TextSpan(
           text: snippet.text,
-          style: const TextStyle(fontSize: 14, height: 1.45),
+          style: const TextStyle(fontSize: 15, height: 1.65),
         ),
         textDirection: TextDirection.ltr,
-      )..layout(maxWidth: math.max(8.0, contentW - 16));
-      // 批注块：上间距 + 内边距 + 类型行约量 + 正文
-      h += 12 + 16 + 22 + notePainter.height;
+      )..layout(maxWidth: math.max(8.0, contentW - 32));
+      // 批注卡：上间距 + 内边距 + 标题行 + 正文 + 展开约量
+      h += 10 + 28 + 18 + 10 + notePainter.height + 28;
       notePainter.dispose();
     }
 
@@ -123,83 +118,37 @@ class RoamQuoteCard extends StatelessWidget {
     final expand = fillHeight || scrollBody;
     final unlimited = maxLines == null;
     final capped = maxLines ?? 4;
-    // 叠卡预览批注少行；列表给更多行；弹层滚动 / maxLines==null 则不限行
-    final noteLines = scrollBody || unlimited
-        ? null
-        : !hasQuote
-            ? 0
-            : fillHeight
-                ? 1
+    // 叠卡预览限 2 行省略；列表给更多行；弹层滚动 / maxLines==null 不限行
+    final noteLines = fillHeight
+        ? 2
+        : scrollBody || unlimited
+            ? null
+            : !hasQuote
+                ? 0
                 : (capped >= 10
                     ? 8
                     : (capped >= 6 ? 4 : 2));
     final quoteLines = scrollBody || unlimited
         ? null
-        : !hasQuote
+        : !hasQuote || fillHeight
             ? capped
-            : fillHeight
-                ? (capped - (noteLines ?? 1)).clamp(1, capped)
-                : (capped - (noteLines ?? 2)).clamp(2, capped);
+            : (capped - (noteLines ?? 2)).clamp(2, capped);
     final primary = hasQuote ? quote! : snippet.text;
     final timeStr = formatRelativeTime(snippet.createdAt);
     final titleStr = (snippet.itemTitle ?? '').trim();
     final entryTitleStr =
         snippet.isThought ? (snippet.entryTitle ?? '').trim() : '';
 
-    Widget? noteBlock({int? lines, bool stacked = false}) {
+    /// 批注块对齐笔记页：浅蓝底 +「我的批注 · N 字」+ 展开。
+    Widget? noteBlock({int? lines}) {
       if (!hasQuote || snippet.text.isEmpty) return null;
-      final label = Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        decoration: BoxDecoration(
-          color: _brandSoft,
-          borderRadius: BorderRadius.circular(4),
-        ),
-        child: Text(
-          snippet.kindLabel,
-          style: const TextStyle(
-            fontSize: 11,
-            height: 1.2,
-            fontWeight: FontWeight.w600,
-            color: _quote,
-          ),
-        ),
-      );
-      final body = Text(
-        snippet.text,
-        maxLines: lines,
-        overflow: lines == null ? TextOverflow.visible : TextOverflow.ellipsis,
-        style: const TextStyle(
-          fontSize: 13,
-          height: 1.45,
-          color: _note,
-        ),
-      );
+      if (lines != null && lines <= 0) return null;
       return Padding(
         padding: const EdgeInsets.only(top: 8),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(8, 8, 10, 8),
-          decoration: BoxDecoration(
-            color: _noteBg,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: stacked
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    label,
-                    const SizedBox(height: 8),
-                    body,
-                  ],
-                )
-              : Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    label,
-                    const SizedBox(width: 8),
-                    Expanded(child: body),
-                  ],
-                ),
+        child: _RoamAnnotationNoteCard(
+          note: snippet.text,
+          collapsedLines: lines ?? 5,
+          allowExpand: lines == null || lines >= 4,
         ),
       );
     }
@@ -285,44 +234,6 @@ class RoamQuoteCard extends StatelessWidget {
           )
         : null;
 
-    final shareBlock = scrollBody && onShare != null
-        ? Align(
-            alignment: Alignment.centerRight,
-            child: Builder(
-                builder: (buttonContext) => GestureDetector(
-                  onTap: () {
-                    final box = buttonContext.findRenderObject() as RenderBox?;
-                    final origin = box != null && box.hasSize && !box.size.isEmpty
-                        ? box.localToGlobal(Offset.zero) & box.size
-                        : null;
-                    onShare!(origin);
-                  },
-                  behavior: HitTestBehavior.opaque,
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.ios_share_rounded,
-                        size: 14,
-                        color: _quote,
-                      ),
-                      SizedBox(width: 2),
-                      Text(
-                        '分享',
-                        style: TextStyle(
-                          fontSize: 13,
-                          height: 1.4,
-                          fontWeight: FontWeight.w600,
-                          color: _quote,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-          )
-        : null;
-
     Widget bodyText({int? lines}) {
       const style = TextStyle(
         fontSize: _bodySize,
@@ -382,21 +293,11 @@ class RoamQuoteCard extends StatelessWidget {
 
     late final Widget body;
     if (scrollBody) {
-      final note = noteBlock(lines: null, stacked: true);
+      final note = noteBlock(lines: null);
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (shareBlock != null)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                quoteMark,
-                const Spacer(),
-                shareBlock,
-              ],
-            )
-          else
-            quoteMark,
+          quoteMark,
           const SizedBox(height: 4),
           Expanded(
             child: SingleChildScrollView(
@@ -415,6 +316,7 @@ class RoamQuoteCard extends StatelessWidget {
         ],
       );
     } else if (fillHeight) {
+      // 最外层叠卡：摘句占剩余高度省略；批注固定 2 行省略，不展开
       final note = noteBlock(lines: noteLines);
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -442,10 +344,7 @@ class RoamQuoteCard extends StatelessWidget {
         ],
       );
     } else {
-      final note = noteBlock(
-        lines: noteLines,
-        stacked: unlimited && hasQuote,
-      );
+      final note = noteBlock(lines: noteLines);
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -480,6 +379,86 @@ class RoamQuoteCard extends StatelessWidget {
           ),
           child: expand ? SizedBox.expand(child: body) : body,
         ),
+      ),
+    );
+  }
+}
+
+/// 与笔记页批注卡同形：浅蓝底 +「我的批注 · N 字」+ 展开。
+class _RoamAnnotationNoteCard extends StatefulWidget {
+  const _RoamAnnotationNoteCard({
+    required this.note,
+    this.collapsedLines = 5,
+    this.allowExpand = true,
+  });
+
+  final String note;
+  final int collapsedLines;
+  final bool allowExpand;
+
+  @override
+  State<_RoamAnnotationNoteCard> createState() =>
+      _RoamAnnotationNoteCardState();
+}
+
+class _RoamAnnotationNoteCardState extends State<_RoamAnnotationNoteCard> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final note = widget.note;
+    final charCount = note.characters.length;
+    final canExpand = widget.allowExpand && charCount > 90;
+    // allowExpand=false（叠卡预览）时强制按 collapsedLines 省略，勿把「不能展开」当成全文
+    final showFull = widget.allowExpand && (_expanded || !canExpand);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        color: RoamQuoteCard._noteCardBg,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '我的批注 · $charCount 字',
+            style: const TextStyle(
+              fontSize: 13,
+              height: 1.3,
+              fontWeight: FontWeight.w500,
+              color: RoamQuoteCard._quote,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            note,
+            maxLines: showFull ? null : widget.collapsedLines,
+            overflow:
+                showFull ? TextOverflow.visible : TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 15,
+              height: 1.65,
+              color: RoamQuoteCard._text,
+            ),
+          ),
+          if (canExpand) ...[
+            const SizedBox(height: 10),
+            GestureDetector(
+              onTap: () => setState(() => _expanded = !_expanded),
+              behavior: HitTestBehavior.opaque,
+              child: Text(
+                _expanded ? '收起' : '展开全文',
+                style: const TextStyle(
+                  fontSize: 14,
+                  height: 1.3,
+                  fontWeight: FontWeight.w600,
+                  color: RoamQuoteCard._quote,
+                ),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

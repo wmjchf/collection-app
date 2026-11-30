@@ -135,6 +135,7 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
   /// 侧栏点选后滚动定位到正文高亮（与入页 focusAnnotationId 分开）
   int? _locateAnnotationId;
   bool _noteSheetLaunched = false;
+  OverlayEntry? _highlightMenu;
 
   /// 停留满此时长才标已读，避免误点进阅读页就从「未读」消失。
   static const _markReadDelay = Duration(seconds: 5);
@@ -292,7 +293,13 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
     _scrollController.removeListener(_syncReadProgress);
     _scrollController.dispose();
     _pageAudio.dispose();
+    _dismissHighlightMenu();
     super.dispose();
+  }
+
+  void _dismissHighlightMenu() {
+    _highlightMenu?.remove();
+    _highlightMenu = null;
   }
 
   void _syncReadProgress() {
@@ -1314,35 +1321,30 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
   Future<void> _deleteAnnotation(
     ItemAnnotation ann, {
     required bool highlightOnly,
+    bool confirm = true,
   }) async {
     if (ann.id < 0) return;
-    final title = deleteAnnotationTitle(
-      isPro: _isPro,
-      highlightOnly: highlightOnly,
-    );
-    final message =
-        highlightOnly ? '取消后该处不再高亮。' : '删除后不可恢复。';
-    final confirmLabel = highlightOnly
-        ? '确定'
-        : deleteAnnotationLabel(
-            isPro: _isPro,
-            highlightOnly: false,
-          );
-    final ok = highlightOnly
-        ? await showAppConfirmBottomSheet(
-            context,
-            title: title,
-            message: message,
-            confirmLabel: confirmLabel,
-            dangerConfirm: true,
-          )
-        : await showAppConfirmDialog(
-            context,
-            title: title,
-            message: message,
-            confirmLabel: confirmLabel,
-          );
-    if (ok != true || !mounted) return;
+    if (confirm) {
+      final title = deleteAnnotationTitle(
+        isPro: _isPro,
+        highlightOnly: highlightOnly,
+      );
+      final message =
+          highlightOnly ? '取消后该处不再高亮。' : '删除后不可恢复。';
+      final confirmLabel = highlightOnly
+          ? '确定'
+          : deleteAnnotationLabel(
+              isPro: _isPro,
+              highlightOnly: false,
+            );
+      final ok = await showAppConfirmDialog(
+        context,
+        title: title,
+        message: message,
+        confirmLabel: confirmLabel,
+      );
+      if (ok != true || !mounted) return;
+    }
     try {
       await _repo.deleteAnnotation(_item.id, ann.id);
       if (!mounted) return;
@@ -1350,55 +1352,129 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
       if (mounted) {
         AppToast.show(
           context,
-          highlightOnly ? '已取消高亮' : '已删除',
+          highlightOnly
+              ? '已取消高亮'
+              : (_isPro ? '已取消朱批' : '已取消批注'),
         );
       }
     } on ApiException catch (e) {
       if (mounted) AppToast.show(context, e.message);
     } catch (_) {
-      if (mounted) {
-        AppToast.show(
-          context,
-          highlightOnly ? '取消失败' : '删除失败',
-        );
-      }
+      if (mounted) AppToast.show(context, '取消失败');
     }
   }
 
-  void _openAnnotation(ItemAnnotation ann) {
-    // 纯高亮：点按确认删除，不弹出「加批注」
-    if (!AnnotationNoteStyle.hasNote(ann)) {
-      unawaited(_deleteAnnotation(ann, highlightOnly: true));
-      return;
-    }
-    final segmentKey = ann.transcriptSegmentKey;
-    if (segmentKey != null) {
-      final seg = _item.segmentTranscript(segmentKey);
-      final text = (seg?.text ?? '').trim();
-      if (text.isNotEmpty) {
-        unawaited(
-          showItemTranscriptSheet(
-            context,
-            text: text,
-            cues: seg?.cues ?? const [],
-            fontSize: _bodyFontSize,
-            itemId: _item.id,
-            segmentKey: segmentKey,
-            focusAnnotationId: ann.id,
-            onShareQuote: _shareExistingQuote,
-          ),
+  void _showAnnotationActions(ItemAnnotation ann, Rect globalRect) {
+    _dismissHighlightMenu();
+    final quote = ann.selectedText.trim();
+    final note = (ann.note ?? '').trim();
+    final highlightOnly = !AnnotationNoteStyle.hasNote(ann);
+    final overlay = Overlay.maybeOf(context);
+    if (overlay == null) return;
+    late final OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (ctx) {
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: _dismissHighlightMenu,
+                onPanDown: (_) => _dismissHighlightMenu(),
+              ),
+            ),
+            TextSelectionToolbar(
+              anchorAbove: Offset(globalRect.center.dx, globalRect.top),
+              anchorBelow: Offset(globalRect.center.dx, globalRect.bottom),
+              toolbarBuilder: (context, child) {
+                return Material(
+                  color: const Color(0xFF1F242E),
+                  elevation: 6,
+                  shadowColor: Colors.black26,
+                  borderRadius: BorderRadius.circular(8),
+                  child: child,
+                );
+              },
+              children: [
+                _ToolbarAction(
+                  label: highlightOnly
+                      ? '取消高亮'
+                      : (_isPro ? '取消朱批' : '取消批注'),
+                  onTap: () {
+                    _dismissHighlightMenu();
+                    unawaited(
+                      _deleteAnnotation(
+                        ann,
+                        highlightOnly: highlightOnly,
+                        confirm: false,
+                      ),
+                    );
+                  },
+                ),
+                if (highlightOnly)
+                  _ToolbarAction(
+                    label: addAnnotationLabel(isPro: _isPro),
+                    onTap: () {
+                      _dismissHighlightMenu();
+                      showAnnotationDetailSheet(
+                        context,
+                        itemId: _item.id,
+                        annotation: ann,
+                        onChanged: () => unawaited(_loadAnnotations()),
+                        isPro: _isPro,
+                        onShare: _shareExistingQuote,
+                      );
+                    },
+                  ),
+                _ToolbarAction(
+                  label: '关联',
+                  onTap: () {
+                    _dismissHighlightMenu();
+                    if (quote.isEmpty) return;
+                    unawaited(
+                      showReadingWikiRelateSheet(
+                        context,
+                        selectedText: quote,
+                        excludeItemId: _item.id,
+                        repository: _repo,
+                      ),
+                    );
+                  },
+                ),
+                _ToolbarAction(
+                  label: '复制',
+                  onTap: () async {
+                    _dismissHighlightMenu();
+                    await Clipboard.setData(ClipboardData(text: quote));
+                    if (mounted) AppToast.show(context, '已复制');
+                  },
+                ),
+                _ToolbarAction(
+                  label: '分享',
+                  onTapWithOrigin: (origin) {
+                    _dismissHighlightMenu();
+                    unawaited(
+                      _shareExistingQuote(
+                        quote,
+                        origin,
+                        note: note.isEmpty ? null : note,
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ],
         );
-        return;
-      }
-    }
-    showAnnotationDetailSheet(
-      context,
-      itemId: _item.id,
-      annotation: ann,
-      onChanged: _loadAnnotations,
-      isPro: _isPro,
-      onShare: _shareExistingQuote,
+      },
     );
+    _highlightMenu = entry;
+    overlay.insert(entry);
+  }
+
+  void _openAnnotation(ItemAnnotation ann, Rect globalRect) {
+    // 高亮 / 批注：点按出操作栏，不再进编辑页
+    _showAnnotationActions(ann, globalRect);
   }
 
   Future<void> _onEditContent() async {
@@ -2398,7 +2474,7 @@ class _InlineArticleBody extends StatelessWidget {
   final List<({int start, int end, ItemAnnotation ann})> annotationRanges;
   final Map<int, int> noteIndexById;
   final EditableTextContextMenuBuilder Function(int baseOffset) toolbarAt;
-  final ValueChanged<ItemAnnotation> onTapAnnotation;
+  final void Function(ItemAnnotation ann, Rect globalRect) onTapAnnotation;
   final VoidCallback? onBodyTap;
   final ValueChanged<TextSelection>? onSelectionChanged;
   final int? focusAnnotationId;
@@ -3029,7 +3105,7 @@ class _AnnotatedBodyStack extends StatefulWidget {
   final List<({int start, int end, ItemAnnotation ann})> annotations;
   final Map<int, int> noteIndexById;
   final EditableTextContextMenuBuilder contextMenuBuilder;
-  final ValueChanged<ItemAnnotation> onTapAnnotation;
+  final void Function(ItemAnnotation ann, Rect globalRect) onTapAnnotation;
   final VoidCallback? onBodyTap;
   final ValueChanged<TextSelection>? onSelectionChanged;
   final TextStyle? textStyle;
@@ -3296,10 +3372,21 @@ class _AnnotatedBodyStackState extends State<_AnnotatedBodyStack> {
                 top: hit.rect.top,
                 width: hit.rect.width,
                 height: hit.rect.height,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => widget.onTapAnnotation(hit.ann),
-                  child: const ColoredBox(color: Color(0x00000000)),
+                child: Builder(
+                  builder: (hitContext) {
+                    return GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        final box =
+                            hitContext.findRenderObject() as RenderBox?;
+                        final global = box == null || !box.hasSize
+                            ? Rect.zero
+                            : box.localToGlobal(Offset.zero) & box.size;
+                        widget.onTapAnnotation(hit.ann, global);
+                      },
+                      child: const ColoredBox(color: Color(0x00000000)),
+                    );
+                  },
                 ),
               ),
             for (final hit in _hits)

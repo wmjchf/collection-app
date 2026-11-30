@@ -4,13 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:super_collection/core/network/api_client.dart';
 import 'package:super_collection/core/ui/app_bottom_sheet.dart';
+import 'package:super_collection/core/ui/app_confirm_dialog.dart';
 import 'package:super_collection/core/ui/app_orientation.dart';
 import 'package:super_collection/core/ui/app_toast.dart';
+import 'package:super_collection/core/ui/pro_copy.dart';
 import 'package:super_collection/features/agent/agent_markdown.dart';
 import 'package:super_collection/features/items/annotation_note_style.dart';
 import 'package:super_collection/features/items/item_models.dart';
 import 'package:super_collection/features/items/item_thoughts.dart';
 import 'package:super_collection/features/items/items_repository.dart';
+import 'package:super_collection/features/items/reading_quote_share.dart';
 import 'package:super_collection/features/items/reading_thought_edit_page.dart';
 import 'package:super_collection/features/items/reading_wiki_relate_sheet.dart';
 
@@ -96,22 +99,35 @@ class _ReadingItemNotesSheet extends StatefulWidget {
 class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
   static const _text = Color(0xFF1F242E);
   static const _muted = Color(0xFF737A85);
-  static const _blue = Color(0xFF2F6FED);
   static const _pageBg = Colors.white;
   static const _chipIdle = Color(0xFFF5F7FA);
-  static const _yellowBar = Color(0xFFE8B84A);
-  /// 想法竖线（区别于高亮黄 / 批注蓝）
-  static const _thoughtBar = Color(0xFF2FA88A);
-  static const _noteBubble = Color(0xFFEAF1FF);
   static const _handle = Color(0xFFE5E8ED);
+  static const _action = Color(0xFF2F6FED);
+  static const _danger = Color(0xFFD14343);
+  /// 批注卡：主题蓝浅底 + 标题/展开用主题色。
+  static const _noteCardBg = Color(0xFFEAF1FF);
+  static const _noteCollapsedLines = 5;
+
+  /// 与全部漫游 `RoamQuoteCard` 开引号一致。
+  static const _quoteMark = Text(
+    '“',
+    style: TextStyle(
+      fontSize: 28,
+      height: 0.85,
+      fontWeight: FontWeight.w600,
+      color: _action,
+    ),
+  );
 
   final _repo = ItemsRepository();
   late List<ItemAnnotation> _annotations;
   late List<ItemThought> _thoughts;
   late ReadingNotesFilter _filter;
   CollectionItem? _updatedItem;
+  CollectionItem? _itemMeta;
   bool _saving = false;
   bool _dirtyAnns = false;
+  final Set<int> _expandedNoteIds = {};
   /// iPad：想法嵌在本浮卡内，避免叠第二层弹框。
   ItemThought? _embeddedThought;
   bool _embeddedThoughtOpen = false;
@@ -297,31 +313,251 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
     setState(() => _filter = next);
   }
 
+  Future<CollectionItem?> _ensureItemMeta() async {
+    if (_updatedItem != null) return _updatedItem;
+    if (_itemMeta != null) return _itemMeta;
+    try {
+      final item = await _repo.getItem(widget.itemId);
+      if (!mounted) return item;
+      _itemMeta = item;
+      return item;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _shareQuote({
+    required String quote,
+    String? note,
+    String? entryTitle,
+    required ReadingShareKind kind,
+    Rect? origin,
+  }) async {
+    final item = await _ensureItemMeta();
+    if (!mounted) return;
+    try {
+      await shareReadingQuote(
+        context: context,
+        quote: quote,
+        note: note,
+        entryTitle: entryTitle,
+        kind: kind,
+        title: (item?.title ?? '').trim(),
+        coverUrl: item?.shareCoverUrl,
+        pageUrl: item?.sourcePageUrl,
+        sourceHost: shareSourceHost(item?.canonicalUrl ?? item?.url),
+        itemId: widget.itemId,
+        sharePositionOrigin: origin,
+        screenSize: MediaQuery.sizeOf(context),
+      );
+    } catch (error, stack) {
+      debugPrint('notes share failed: $error\n$stack');
+      if (mounted) AppToast.show(context, '分享失败，请稍后重试');
+    }
+  }
+
+  Future<void> _deleteAnnotation(ItemAnnotation ann) async {
+    if (ann.id < 0 || _saving) return;
+    final highlightOnly = !AnnotationNoteStyle.hasNote(ann);
+    final ok = await showAppConfirmDialog(
+      context,
+      title: deleteAnnotationTitle(
+        isPro: widget.isPro,
+        highlightOnly: highlightOnly,
+      ),
+      message: highlightOnly ? '取消后该处不再高亮。' : '删除后不可恢复。',
+      confirmLabel: highlightOnly
+          ? '确定'
+          : deleteAnnotationLabel(
+              isPro: widget.isPro,
+              highlightOnly: false,
+            ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _saving = true);
+    try {
+      await _repo.deleteAnnotation(widget.itemId, ann.id);
+      if (!mounted) return;
+      setState(() {
+        _annotations = _annotations.where((a) => a.id != ann.id).toList();
+        _dirtyAnns = true;
+        _saving = false;
+      });
+      AppToast.show(
+        context,
+        highlightOnly
+            ? '已取消高亮'
+            : (widget.isPro ? '已取消朱批' : '已取消批注'),
+      );
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      AppToast.show(context, e.message);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      AppToast.show(context, '删除失败');
+    }
+  }
+
+  Future<void> _deleteThought(ItemThought thought) async {
+    if (_saving) return;
+    final ok = await showAppConfirmDialog(
+      context,
+      title: thought.isArticle ? '删除文章？' : '删除想法？',
+      message: '删除后不可恢复。',
+      confirmLabel: '删除',
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _saving = true);
+    try {
+      final next = _thoughts.where((t) => t.id != thought.id).toList();
+      await _persistThoughts(next);
+      if (!mounted) return;
+      AppToast.show(context, '已删除');
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      AppToast.show(context, e.message);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      AppToast.show(context, '删除失败');
+    }
+  }
+
+  Widget _itemActions({
+    required VoidCallback onDelete,
+    required void Function(Rect? origin) onShare,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          Builder(
+            builder: (buttonContext) {
+              return TextButton(
+                onPressed: _saving
+                    ? null
+                    : () {
+                        final box =
+                            buttonContext.findRenderObject() as RenderBox?;
+                        final origin =
+                            box != null && box.hasSize && !box.size.isEmpty
+                                ? box.localToGlobal(Offset.zero) & box.size
+                                : null;
+                        onShare(origin);
+                      },
+                style: TextButton.styleFrom(
+                  foregroundColor: _action,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  visualDensity: VisualDensity.compact,
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.ios_share_rounded, size: 14),
+                    SizedBox(width: 3),
+                    Text(
+                      '分享',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+          const SizedBox(width: 4),
+          TextButton(
+            onPressed: _saving ? null : onDelete,
+            style: TextButton.styleFrom(
+              foregroundColor: _danger,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 8,
+                vertical: 4,
+              ),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              visualDensity: VisualDensity.compact,
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.delete_outline_rounded, size: 15),
+                SizedBox(width: 2),
+                Text(
+                  '删除',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _chip({
     required String label,
     int? count,
     required bool selected,
     required VoidCallback onTap,
   }) {
-    final text = count == null ? label : '$label $count';
     return GestureDetector(
       onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      behavior: HitTestBehavior.opaque,
+      child: DecoratedBox(
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFFE8F0FF) : Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: selected ? _blue.withValues(alpha: 0.35) : const Color(0xFFE6E8ED),
+          border: Border(
+            bottom: BorderSide(
+              color: selected ? _text : Colors.transparent,
+              width: 2,
+            ),
           ),
         ),
-        child: Text(
-          text,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-            color: selected ? _blue : _muted,
+        child: Padding(
+          padding: const EdgeInsets.only(top: 8, bottom: 10),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  color: selected ? _text : _muted,
+                  height: 1.2,
+                ),
+              ),
+              if (count != null) ...[
+                const SizedBox(width: 4),
+                Text(
+                  '$count',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: selected
+                        ? _muted
+                        : _muted.withValues(alpha: 0.75),
+                    height: 1.2,
+                  ),
+                ),
+              ],
+            ],
           ),
         ),
       ),
@@ -427,84 +663,79 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
     );
   }
 
-  /// 每条独立白卡（无分享 / 删除；划选工具条可关联、复制）。
-  Widget _itemCard({required Widget child}) {
+  /// 列表行：无卡片边框；默认底部分割线，末项可关。
+  Widget _itemCard({required Widget child, bool showDivider = true}) {
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      padding: const EdgeInsets.fromLTRB(4, 14, 4, 14),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE6E8EB)),
+        border: showDivider
+            ? const Border(
+                bottom: BorderSide(color: Color(0xFFE6E8EB), width: 1),
+              )
+            : null,
       ),
       child: child,
     );
   }
 
-  Widget _quoteRow({
-    required Color barColor,
-    required String text,
-    VoidCallback? onBarTap,
-  }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        GestureDetector(
-          onTap: onBarTap,
-          behavior: HitTestBehavior.opaque,
-          child: Container(
-            width: 3,
-            height: 18,
-            margin: const EdgeInsets.only(top: 3),
-            decoration: BoxDecoration(
-              color: barColor,
-              borderRadius: BorderRadius.circular(2),
+  Widget _annotationNoteCard(int annId, String note) {
+    final expanded = _expandedNoteIds.contains(annId);
+    final charCount = note.characters.length;
+    final canExpand = charCount > 90;
+    final title = widget.isPro ? '我的朱批' : '我的批注';
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        color: _noteCardBg,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '$title · $charCount 字',
+            style: const TextStyle(
+              fontSize: 13,
+              height: 1.3,
+              fontWeight: FontWeight.w500,
+              color: _action,
             ),
           ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _selectablePlain(
-            text,
+          const SizedBox(height: 10),
+          Text(
+            note,
+            maxLines: expanded || !canExpand ? null : _noteCollapsedLines,
+            overflow: expanded || !canExpand
+                ? TextOverflow.visible
+                : TextOverflow.ellipsis,
             style: const TextStyle(
               fontSize: 15,
-              height: 1.55,
+              height: 1.65,
               color: _text,
             ),
           ),
-        ),
-      ],
-    );
-  }
-
-  Widget _annotationBlock(ItemAnnotation ann) {
-    final quote = ann.selectedText.trim();
-    final note = (ann.note ?? '').trim();
-    return _itemCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _quoteRow(
-            barColor: _blue,
-            text: quote,
-            onBarTap: () => _pop(locate: ann),
-          ),
-          if (note.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-              decoration: BoxDecoration(
-                color: _noteBubble,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: _selectablePlain(
-                note,
+          if (canExpand) ...[
+            const SizedBox(height: 10),
+            GestureDetector(
+              onTap: () {
+                setState(() {
+                  if (expanded) {
+                    _expandedNoteIds.remove(annId);
+                  } else {
+                    _expandedNoteIds.add(annId);
+                  }
+                });
+              },
+              behavior: HitTestBehavior.opaque,
+              child: Text(
+                expanded ? '收起' : '展开全文',
                 style: const TextStyle(
                   fontSize: 14,
-                  height: 1.5,
-                  color: _text,
+                  height: 1.3,
+                  fontWeight: FontWeight.w600,
+                  color: _action,
                 ),
               ),
             ),
@@ -514,7 +745,64 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
     );
   }
 
-  Widget _thoughtBlock(ItemThought thought) {
+  Widget _quoteRow({
+    required String text,
+    VoidCallback? onTap,
+  }) {
+    final body = _selectablePlain(
+      text,
+      style: const TextStyle(
+        fontSize: 15,
+        height: 1.55,
+        color: _text,
+      ),
+    );
+    if (onTap == null) return body;
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: body,
+    );
+  }
+
+  Widget _annotationBlock(ItemAnnotation ann, {bool showDivider = true}) {
+    final quote = ann.selectedText.trim();
+    final note = (ann.note ?? '').trim();
+    final highlightOnly = note.isEmpty;
+    return _itemCard(
+      showDivider: showDivider,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _quoteMark,
+          const SizedBox(height: 6),
+          _quoteRow(
+            text: quote,
+            onTap: () => _pop(locate: ann),
+          ),
+          if (note.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            _annotationNoteCard(ann.id, note),
+          ],
+          _itemActions(
+            onDelete: () => unawaited(_deleteAnnotation(ann)),
+            onShare: (origin) => unawaited(
+              _shareQuote(
+                quote: quote,
+                note: note.isEmpty ? null : note,
+                kind: highlightOnly
+                    ? ReadingShareKind.quote
+                    : ReadingShareKind.annotation,
+                origin: origin,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _thoughtBlock(ItemThought thought, {bool showDivider = true}) {
     final Widget body;
     if (thought.isThought) {
       body = Column(
@@ -564,23 +852,32 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
             child: body,
           )
         : body;
-    final withBar = Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 3,
-          height: 18,
-          margin: const EdgeInsets.only(top: 3),
-          decoration: BoxDecoration(
-            color: _thoughtBar,
-            borderRadius: BorderRadius.circular(2),
+    final kind = thought.isArticle
+        ? ReadingShareKind.article
+        : ReadingShareKind.note;
+    final entry = thought.isThought ? thought.displayTitle.trim() : '';
+    return _itemCard(
+      showDivider: showDivider,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _quoteMark,
+          const SizedBox(height: 6),
+          content,
+          _itemActions(
+            onDelete: () => unawaited(_deleteThought(thought)),
+            onShare: (origin) => unawaited(
+              _shareQuote(
+                quote: thought.text,
+                entryTitle: entry.isEmpty ? null : entry,
+                kind: kind,
+                origin: origin,
+              ),
+            ),
           ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(child: content),
-      ],
+        ],
+      ),
     );
-    return _itemCard(child: withBar);
   }
 
   Widget _emptyState() {
@@ -617,32 +914,65 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
 
     final out = <Widget>[];
     if (showHi && _highlights.isNotEmpty) {
-      for (final a in _highlights) {
+      for (var i = 0; i < _highlights.length; i++) {
+        final a = _highlights[i];
         final text = a.selectedText.trim();
         out.add(
           _itemCard(
-            child: _quoteRow(
-              barColor: _yellowBar,
-              text: text,
-              onBarTap: () => _pop(locate: a),
+            showDivider: i < _highlights.length - 1,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _quoteMark,
+                const SizedBox(height: 6),
+                _quoteRow(
+                  text: text,
+                  onTap: () => _pop(locate: a),
+                ),
+                _itemActions(
+                  onDelete: () => unawaited(_deleteAnnotation(a)),
+                  onShare: (origin) => unawaited(
+                    _shareQuote(
+                      quote: text,
+                      kind: ReadingShareKind.quote,
+                      origin: origin,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         );
       }
     }
     if (showAnn && _notes.isNotEmpty) {
-      for (final a in _notes) {
-        out.add(_annotationBlock(a));
+      for (var i = 0; i < _notes.length; i++) {
+        out.add(
+          _annotationBlock(
+            _notes[i],
+            showDivider: i < _notes.length - 1,
+          ),
+        );
       }
     }
     if (showThought && _thoughtTabItems.isNotEmpty) {
-      for (final t in _thoughtTabItems) {
-        out.add(_thoughtBlock(t));
+      for (var i = 0; i < _thoughtTabItems.length; i++) {
+        out.add(
+          _thoughtBlock(
+            _thoughtTabItems[i],
+            showDivider: i < _thoughtTabItems.length - 1,
+          ),
+        );
       }
     }
     if (showArticle && _articles.isNotEmpty) {
-      for (final t in _articles) {
-        out.add(_thoughtBlock(t));
+      for (var i = 0; i < _articles.length; i++) {
+        out.add(
+          _thoughtBlock(
+            _articles[i],
+            showDivider: i < _articles.length - 1,
+          ),
+        );
       }
     }
 
@@ -686,41 +1016,48 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
   }
 
   Widget _filterChips() {
-    return SizedBox(
-      height: 36,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        children: [
-          _chip(
-            label: '高亮',
-            count: _highlights.length,
-            selected: _filter == ReadingNotesFilter.highlight,
-            onTap: () => _setFilter(ReadingNotesFilter.highlight),
-          ),
-          const SizedBox(width: 8),
-          _chip(
-            label: widget.isPro ? '朱批' : '批注',
-            count: _notes.length,
-            selected: _filter == ReadingNotesFilter.annotation,
-            onTap: () => _setFilter(ReadingNotesFilter.annotation),
-          ),
-          const SizedBox(width: 8),
-          _chip(
-            label: '想法',
-            count: _thoughtTabItems.length,
-            selected: _filter == ReadingNotesFilter.thought,
-            onTap: () => _setFilter(ReadingNotesFilter.thought),
-          ),
-          if (_showArticle) ...[
-            const SizedBox(width: 8),
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Color(0xFFE6E8ED), width: 1),
+        ),
+      ),
+      child: SizedBox(
+        height: 40,
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          children: [
             _chip(
-              label: '文章',
-              selected: _filter == ReadingNotesFilter.article,
-              onTap: () => _setFilter(ReadingNotesFilter.article),
+              label: '高亮',
+              count: _highlights.length,
+              selected: _filter == ReadingNotesFilter.highlight,
+              onTap: () => _setFilter(ReadingNotesFilter.highlight),
             ),
+            const SizedBox(width: 20),
+            _chip(
+              label: widget.isPro ? '朱批' : '批注',
+              count: _notes.length,
+              selected: _filter == ReadingNotesFilter.annotation,
+              onTap: () => _setFilter(ReadingNotesFilter.annotation),
+            ),
+            const SizedBox(width: 20),
+            _chip(
+              label: '想法',
+              count: _thoughtTabItems.length,
+              selected: _filter == ReadingNotesFilter.thought,
+              onTap: () => _setFilter(ReadingNotesFilter.thought),
+            ),
+            if (_showArticle) ...[
+              const SizedBox(width: 20),
+              _chip(
+                label: '文章',
+                selected: _filter == ReadingNotesFilter.article,
+                onTap: () => _setFilter(ReadingNotesFilter.article),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
