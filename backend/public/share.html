@@ -120,6 +120,8 @@
     .topbar-shell {
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 12px;
       max-width: 100%;
       padding: 10px 16px;
       background: rgba(8, 12, 22, 0.62);
@@ -165,7 +167,7 @@
       min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      /* 留给底中悬浮下载胶囊 */
+      /* 留给底中「在 App 内打开」 */
       padding: 12px var(--inset) calc(88px + var(--safe-bottom));
     }
 
@@ -300,62 +302,90 @@
     }
 
     .card-title {
-      display: inline-flex;
-      align-items: flex-start;
-      gap: 6px;
+      display: block;
       margin: 0;
       max-width: 100%;
-      color: var(--brand);
+      color: var(--text);
       font-size: 18px;
       font-weight: 600;
       line-height: 1.4;
+    }
+
+    .card-read-original {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin: 14px 0 0;
+      width: fit-content;
+      color: var(--brand);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      line-height: 1.3;
       text-decoration: none;
-      text-shadow: 0 0 24px rgba(47, 111, 237, 0.35);
       transition: color 0.2s ease;
     }
 
-    .card-title::after {
+    .card-read-original::after {
       content: "›";
-      flex-shrink: 0;
-      margin-top: 0.05em;
-      font-size: 1.15em;
+      font-size: 1.1em;
       font-weight: 500;
       color: var(--brand-soft);
-      line-height: 1.2;
+      line-height: 1;
     }
 
-    .card-title:hover {
+    .card-read-original:hover {
       color: #c5d4f8;
     }
 
-    .card-title:focus-visible {
+    .card-read-original:focus-visible {
       outline: 2px solid var(--brand-soft);
       outline-offset: 3px;
       border-radius: 4px;
     }
 
-    .card-title.is-static {
+    .card-read-original[hidden] { display: none !important; }
+
+    .topbar-download {
+      display: inline-flex;
+      align-items: center;
+      flex: 0 0 auto;
+      margin-left: auto;
+    }
+
+    .topbar-download .btn-dl {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-decoration: none;
       color: var(--text);
-      text-shadow: none;
-      cursor: default;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 0 0 1px rgba(155, 184, 245, 0.22);
+      transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .card-title.is-static::after {
-      display: none;
+    .topbar-download .btn-dl:hover {
+      background: rgba(47, 111, 237, 0.2);
+      color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(155, 184, 245, 0.4);
     }
 
-    .card-host {
-      margin: 8px 0 0;
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 500;
-      line-height: 1.25;
+    .topbar-download .btn-dl:focus-visible {
+      outline: 2px solid var(--brand-soft);
+      outline-offset: 2px;
     }
 
-    .card-host[hidden] { display: none !important; }
+    .topbar-download .btn-dl[hidden] {
+      display: none !important;
+    }
 
-    /* 参考小红书「App内打开」：底中悬浮胶囊，约半屏宽 */
-    .download {
+    .open-app {
       position: absolute;
       left: 0;
       right: 0;
@@ -364,78 +394,65 @@
       margin: 0;
       padding: 0;
       display: flex;
-      justify-content: center;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
       pointer-events: none;
-      background: none;
-      border: none;
       opacity: 0;
       animation: rise 0.85s ease 0.28s forwards;
     }
 
-    .cta {
-      width: auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      pointer-events: auto;
-    }
-
-    .cta .btn {
-      width: min(220px, 58vw);
-      min-height: 48px;
-      font-size: 16px;
-    }
-
-    .cta .btn[hidden] {
+    .open-app[hidden] {
       display: none !important;
     }
 
-    .btn {
+    .btn-open-app {
+      pointer-events: auto;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      width: min(220px, 58vw);
       min-height: 48px;
       padding: 0 28px;
+      border: none;
       border-radius: 999px;
       font-size: 16px;
       font-weight: 600;
-      text-decoration: none;
-      border: none;
-      transition: background 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
-    }
-
-    .btn:focus-visible {
-      outline: 2px solid var(--brand-soft);
-      outline-offset: 3px;
-    }
-
-    .btn-primary {
-      background: linear-gradient(180deg, #3d7af0 0%, var(--blue) 100%);
+      font-family: inherit;
       color: #fff;
+      cursor: pointer;
+      background: linear-gradient(180deg, #3d7af0 0%, var(--blue) 100%);
       box-shadow:
         0 1px 0 rgba(255, 255, 255, 0.18) inset,
         0 8px 28px rgba(47, 111, 237, 0.42),
         0 2px 10px rgba(0, 0, 0, 0.28);
+      transition: box-shadow 0.2s ease;
     }
 
-    .btn-primary:hover {
+    .btn-open-app:hover {
       box-shadow:
         0 1px 0 rgba(255, 255, 255, 0.22) inset,
         0 10px 32px rgba(47, 111, 237, 0.5),
         0 2px 12px rgba(0, 0, 0, 0.3);
     }
 
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      box-shadow: inset 0 0 0 1px rgba(155, 184, 245, 0.28);
+    .btn-open-app:focus-visible {
+      outline: 2px solid var(--brand-soft);
+      outline-offset: 3px;
     }
 
-    .btn-ghost:hover {
-      background: rgba(47, 111, 237, 0.12);
-      box-shadow: inset 0 0 0 1px rgba(155, 184, 245, 0.4);
+    .open-app-tip {
+      pointer-events: none;
+      margin: 0;
+      max-width: min(280px, 78vw);
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .open-app-tip[hidden] {
+      display: none !important;
     }
 
     .fallback-msg {
@@ -461,6 +478,20 @@
           <img src="/assets/icon.png" width="28" height="28" alt="" />
           奏折
         </a>
+        <div class="topbar-download" id="cta" aria-label="下载奏折">
+          <a
+            class="btn-dl"
+            id="btn-ios"
+            href="https://apps.apple.com/cn/app/%E5%A5%8F%E6%8A%98-%E6%94%B6%E8%97%8F%E4%BB%A5%E8%87%B4%E7%94%A8/id6802274266"
+          >下载 App</a>
+          <a
+            class="btn-dl"
+            id="btn-android"
+            href="/downloads/android"
+            rel="noopener"
+            hidden
+          >下载 App</a>
+        </div>
       </div>
     </header>
 
@@ -483,29 +514,26 @@
             <p class="card-note" id="note"></p>
           </div>
           <div class="card-footer">
-            <a class="card-title" id="title" href="#" target="_blank" rel="noopener noreferrer"></a>
-            <p class="card-host" id="host"></p>
+            <p class="card-title" id="title"></p>
+            <a
+              class="card-read-original"
+              id="read-original"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              hidden
+            >阅读原文</a>
           </div>
         </div>
       </article>
     </div>
 
-    <section class="download" aria-label="下载奏折">
-      <div class="cta" id="cta">
-        <a
-          class="btn btn-primary"
-          id="btn-ios"
-          href="https://apps.apple.com/cn/app/%E5%A5%8F%E6%8A%98-%E6%94%B6%E8%97%8F%E4%BB%A5%E8%87%B4%E7%94%A8/id6802274266"
-        >App Store 下载</a>
-        <a
-          class="btn btn-primary"
-          id="btn-android"
-          href="/downloads/android"
-          rel="noopener"
-          hidden
-        >Android 下载</a>
-      </div>
-    </section>
+    <div class="open-app" id="open-app" hidden>
+      <button type="button" class="btn-open-app" id="btn-open-app">在 App 内打开</button>
+      <p class="open-app-tip" id="open-app-tip" hidden>
+        微信内可能无法直接打开，请点右上角 ··· 选择「在浏览器打开」后再试
+      </p>
+    </div>
   </main>
 
   <script>
@@ -514,8 +542,13 @@
       var isAndroid = /Android/i.test(ua);
       var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
         (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      var isWeChat = /MicroMessenger/i.test(ua);
       var ios = document.getElementById("btn-ios");
       var android = document.getElementById("btn-android");
+      var openAppWrap = document.getElementById("open-app");
+      var openAppBtn = document.getElementById("btn-open-app");
+      var openAppTip = document.getElementById("open-app-tip");
+      var shareCode = "";
       // 只留一个下载按钮：Android → 安卓；其余（iOS/桌面）→ App Store
       if (isAndroid) {
         if (ios) ios.hidden = true;
@@ -523,6 +556,54 @@
       } else {
         if (ios) ios.hidden = false;
         if (android) android.hidden = true;
+      }
+
+      function storeHref() {
+        if (isAndroid && android) return android.getAttribute("href") || "/downloads/android";
+        if (ios) return ios.getAttribute("href") || "#";
+        return "#";
+      }
+
+      /** 进 App 内分享对照页（同落地内容 + 一键收藏），不是直接 save。 */
+      function deepLinkForShare(code) {
+        var q = "?code=" + encodeURIComponent(code || "");
+        if (isAndroid) {
+          return (
+            "intent://share" + q +
+            "#Intent;scheme=supercollection;package=com.bufang.supercollection;" +
+            "S.browser_fallback_url=" + encodeURIComponent(storeHref()) + ";end"
+          );
+        }
+        return "supercollection://share" + q;
+      }
+
+      function tryOpenApp(code) {
+        if (!code) return;
+        var deep = deepLinkForShare(code);
+        var store = storeHref();
+        if (isWeChat) {
+          if (openAppTip) openAppTip.hidden = false;
+        }
+        var jumped = false;
+        function markHidden() {
+          if (document.hidden) jumped = true;
+        }
+        document.addEventListener("visibilitychange", markHidden);
+        window.location.href = deep;
+        setTimeout(function () {
+          document.removeEventListener("visibilitychange", markHidden);
+          if (jumped || document.hidden) return;
+          // 仍停在页上：未安装或被拦，去商店（微信里仍提示用浏览器）
+          if (!isWeChat && store && store !== "#") {
+            window.location.href = store;
+          }
+        }, 1600);
+      }
+
+      if (openAppBtn) {
+        openAppBtn.addEventListener("click", function () {
+          tryOpenApp(shareCode);
+        });
       }
 
       function codeFromPath() {
@@ -539,6 +620,7 @@
       }
 
       var code = codeFromPath();
+      shareCode = code;
       if (!code) {
         location.replace("/get");
         return;
@@ -554,7 +636,6 @@
           var card = document.getElementById("card");
           var cover = document.getElementById("cover");
           var titleEl = document.getElementById("title");
-          var hostEl = document.getElementById("host");
           var quoteEl = document.getElementById("quote");
           var quoteBlock = document.getElementById("quote-block");
           var noteEl = document.getElementById("note");
@@ -565,27 +646,21 @@
           var openUrl = (item.url || "").trim();
           var title = (item.title || "").trim() || "未命名内容";
           var entryTitle = (item.entryTitle || "").trim();
+          if (title.charAt(0) !== "《" || title.charAt(title.length - 1) !== "》") {
+            title = "《" + title + "》";
+          }
           titleEl.textContent = title;
           document.title = (entryTitle || title) + " — 奏折";
+          var readEl = document.getElementById("read-original");
           if (openUrl) {
-            titleEl.href = openUrl;
-            titleEl.title = "打开原文";
-            titleEl.classList.remove("is-static");
+            readEl.href = openUrl;
+            readEl.hidden = false;
           } else {
-            titleEl.removeAttribute("href");
-            titleEl.removeAttribute("title");
-            titleEl.classList.add("is-static");
-            titleEl.setAttribute("role", "heading");
-            titleEl.setAttribute("aria-level", "2");
+            readEl.removeAttribute("href");
+            readEl.hidden = true;
           }
-
-          var host = (item.host || "").trim();
-          if (host) {
-            hostEl.textContent = host;
-            hostEl.hidden = false;
-          } else {
-            hostEl.hidden = true;
-          }
+          if (openAppWrap) openAppWrap.hidden = false;
+          if (openAppTip) openAppTip.hidden = !isWeChat;
 
           var coverUrl = (item.coverUrl || "").trim();
           if (coverUrl) {

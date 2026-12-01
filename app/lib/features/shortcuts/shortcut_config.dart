@@ -24,4 +24,8 @@ class ShortcutConfig {
 
   static String saveUrlUri(String url) =>
       'supercollection://save?url=${Uri.encodeComponent(url)}';
+
+  /// 打开 App 内分享对照页（与 `/s/{code}` 内容一致）。
+  static String shareLandingUri(String code) =>
+      'supercollection://share?code=${Uri.encodeComponent(code.trim())}';
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:super_collection/core/analytics/analytics.dart';
 import 'package:super_collection/core/network/api_client.dart';
@@ -7,10 +8,11 @@ import 'package:super_collection/core/utils/clipboard_utils.dart';
 import 'package:super_collection/core/utils/link_utils.dart';
 import 'package:super_collection/features/auth/auth_repository.dart';
 import 'package:super_collection/features/items/items_repository.dart';
+import 'package:super_collection/features/share/share_landing_page.dart';
 import 'package:super_collection/features/shortcuts/app_navigator.dart';
 
-/// 处理 `supercollection://save` / `supercollection://save?url=`
-/// 以及系统分享 / 快捷指令传入的 HTTP 链接。
+/// 处理 `supercollection://save` / `supercollection://save?url=` /
+/// `supercollection://share?code=`，以及系统分享 / 快捷指令传入的 HTTP 链接。
 class ShortcutInbound {
   ShortcutInbound._();
 
@@ -22,8 +24,24 @@ class ShortcutInbound {
     return ctx != null && ctx.mounted;
   }
 
+  static bool get _navReady => AppNavigator.key.currentState != null;
+
   static Future<void> handleUri(Uri uri, {String source = 'shortcut'}) async {
-    if (uri.scheme != 'supercollection') return;
+    if (uri.scheme != 'supercollection') {
+      // 若以后 Universal Link 打开 `/s/{code}`，可在此分流
+      return;
+    }
+
+    final isShare = uri.host == 'share' ||
+        uri.path == '/share' ||
+        uri.pathSegments.contains('share');
+    if (isShare) {
+      final code = (uri.queryParameters['code'] ?? '').trim();
+      if (code.isEmpty) return;
+      await openShareLanding(code);
+      return;
+    }
+
     final isSave = uri.host == 'save' ||
         uri.path == '/save' ||
         uri.pathSegments.contains('save');
@@ -44,6 +62,27 @@ class ShortcutInbound {
     }
 
     await _executeSave(uri, source: source);
+  }
+
+  /// 打开分享对照页；导航未就绪时挂起，等 [flushPending]。
+  static Future<void> openShareLanding(String code) async {
+    final c = code.trim();
+    if (c.isEmpty) return;
+    if (!_navReady) {
+      await _storePending(
+        Uri(scheme: 'supercollection', host: 'share', queryParameters: {
+          'code': c,
+        }),
+        source: 'share_landing',
+      );
+      return;
+    }
+    final nav = AppNavigator.key.currentState!;
+    await nav.push(
+      MaterialPageRoute<void>(
+        builder: (_) => ShareLandingPage(code: c),
+      ),
+    );
   }
 
   /// 系统分享等场景：直接保存 HTTP 链接（不读剪贴板、不清空剪贴板）。
