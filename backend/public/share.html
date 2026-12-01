@@ -671,14 +671,11 @@
         if (android) android.hidden = true;
       }
 
-      // 微信内：顶区指引（B 站式），底栏仍可尝试唤起
-      if (isWeChat && wechatGuide) {
-        if (wechatStep2) {
-          wechatStep2.textContent = isIOS
-            ? "2. 选择「Safari 浏览器」打开"
-            : "2. 选择「在浏览器打开」";
-        }
-        wechatGuide.hidden = false;
+      // 微信内点「在 App 内打开」再出顶区指引；进入页不抢先遮罩
+      if (isWeChat && wechatStep2) {
+        wechatStep2.textContent = isIOS
+          ? "2. 选择「Safari 浏览器」打开"
+          : "2. 选择「在浏览器打开」";
       }
 
       function storeHref() {
