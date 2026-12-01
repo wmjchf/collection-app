@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:super_collection/core/network/api_client.dart';
+import 'package:super_collection/core/network/media_http_headers.dart';
 import 'package:super_collection/core/config/app_brand.dart';
 import 'package:super_collection/features/auth/auth_repository.dart';
 import 'package:super_collection/features/shortcuts/app_navigator.dart';
 import 'package:super_collection/features/shortcuts/shortcut_inbound.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-/// App 内分享对照页：内容对齐 `/s/{code}` 落地页，底部一键收藏原文。
+/// App 内分享对照页：排版/内容对齐 `/s/{code}` HTML；背景用 App 纸白。
+/// 标题下「阅读原文」；底栏常驻「收藏原文」。
 class ShareLandingPage extends StatefulWidget {
   const ShareLandingPage({super.key, required this.code});
 
@@ -16,13 +19,13 @@ class ShareLandingPage extends StatefulWidget {
 }
 
 class _ShareLandingPageState extends State<ShareLandingPage> {
-  static const _field = Color(0xFF070B14);
-  static const _text = Color(0xFFEEF2F8);
-  static const _muted = Color(0x94EEF2F8);
-  static const _brand = Color(0xFF9BB8F5);
-  static const _kind = Color(0xFF8FA394);
-  static const _note = Color(0x9EEEF2F8);
+  static const _bg = Color(0xFFF7F7FA);
+  static const _text = Color(0xFF1F242E);
+  static const _muted = Color(0xFF9AA0A8);
   static const _blue = Color(0xFF2F6FED);
+  static const _kind = Color(0xFF8FA394);
+  static const _note = Color(0xFF5C6370);
+  static const _inset = 22.0;
 
   bool _loading = true;
   String? _error;
@@ -96,6 +99,30 @@ class _ShareLandingPageState extends State<ShareLandingPage> {
     }
   }
 
+  String _stripCornerQuotes(String raw) {
+    var q = raw.trim();
+    if (q.startsWith('「')) q = q.substring(1);
+    if (q.endsWith('」')) q = q.substring(0, q.length - 1);
+    return q.trim();
+  }
+
+  Future<void> _openOriginal() async {
+    final raw = (_snap?.url ?? '').trim();
+    if (raw.isEmpty) {
+      AppNavigator.showSnackBar('这篇分享没有原文链接');
+      return;
+    }
+    final uri = Uri.tryParse(raw);
+    if (uri == null) {
+      AppNavigator.showSnackBar('原文链接无效');
+      return;
+    }
+    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!ok && mounted) {
+      AppNavigator.showSnackBar('无法打开原文');
+    }
+  }
+
   Future<void> _collect() async {
     final url = (_snap?.url ?? '').trim();
     if (url.isEmpty) {
@@ -118,26 +145,25 @@ class _ShareLandingPageState extends State<ShareLandingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final showCollectBar = !_loading && _error == null;
+    final hasUrl = ((_snap?.url ?? '').trim()).isNotEmpty;
     return Scaffold(
-      backgroundColor: _field,
+      backgroundColor: _bg,
       appBar: AppBar(
-        backgroundColor: _field,
+        backgroundColor: _bg,
         foregroundColor: _text,
         elevation: 0,
-        title: Text(
+        title: const Text(
           AppBrand.name,
-          style: const TextStyle(
-            fontSize: 18,
+          style: TextStyle(
+            fontSize: 17,
             fontWeight: FontWeight.w600,
-            letterSpacing: 2.5,
-            color: _brand,
+            color: _text,
           ),
         ),
       ),
       body: _loading
-          ? const Center(
-              child: CircularProgressIndicator(color: _brand),
-            )
+          ? const Center(child: CircularProgressIndicator(color: _blue))
           : _error != null
               ? Center(
                   child: Padding(
@@ -150,24 +176,24 @@ class _ShareLandingPageState extends State<ShareLandingPage> {
                   ),
                 )
               : _buildBody(),
-      bottomNavigationBar: _snap == null || _error != null
-          ? null
-          : SafeArea(
+      bottomNavigationBar: showCollectBar
+          ? SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(22, 8, 22, 16),
                 child: FilledButton(
-                  onPressed: _saving ? null : _collect,
+                  onPressed: (_saving || !hasUrl) ? null : _collect,
                   style: FilledButton.styleFrom(
                     backgroundColor: _blue,
                     foregroundColor: Colors.white,
-                    disabledBackgroundColor: _blue.withValues(alpha: 0.5),
+                    disabledBackgroundColor: _blue.withValues(alpha: 0.35),
+                    disabledForegroundColor: Colors.white70,
                     minimumSize: const Size.fromHeight(48),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(999),
                     ),
                   ),
                   child: Text(
-                    _saving ? '收藏中…' : '一键收藏',
+                    _saving ? '收藏中…' : '收藏原文',
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -175,109 +201,164 @@ class _ShareLandingPageState extends State<ShareLandingPage> {
                   ),
                 ),
               ),
-            ),
+            )
+          : null,
     );
   }
 
   Widget _buildBody() {
     final snap = _snap!;
-    final quote = snap.quote.trim();
+    final quote = _stripCornerQuotes(snap.quote);
     final note = (snap.note ?? '').trim();
     final entry = (snap.entryTitle ?? '').trim();
     final kind = _kindLabel;
     final kindAboveNote = snap.kind == 'annotation' && note.isNotEmpty;
     final cover = (snap.coverUrl ?? '').trim();
+    final hasUrl = (snap.url ?? '').trim().isNotEmpty;
+    final showHeading = (!kindAboveNote && kind.isNotEmpty) || entry.isNotEmpty;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(22, 8, 22, 24),
+      padding: const EdgeInsets.fromLTRB(_inset, 12, _inset, 28),
       children: [
         if (cover.isNotEmpty) ...[
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: AspectRatio(
-              aspectRatio: 2,
+          AspectRatio(
+            aspectRatio: 2,
+            child: ColoredBox(
+              color: const Color(0xFFE8EBF0),
               child: Image.network(
-                cover,
+                resolveMediaUrl(cover),
                 fit: BoxFit.cover,
+                width: double.infinity,
+                headers: mediaHttpHeadersFor(
+                  resolveMediaUrl(cover),
+                  pageUrl: snap.url,
+                ),
+                gaplessPlayback: true,
+                filterQuality: FilterQuality.low,
                 errorBuilder: (context, error, stackTrace) =>
                     const SizedBox.shrink(),
               ),
             ),
           ),
-          const SizedBox(height: 28),
         ],
-        if ((!kindAboveNote && kind.isNotEmpty) || entry.isNotEmpty) ...[
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 10,
-            runSpacing: 6,
+        Padding(
+          padding: EdgeInsets.only(top: cover.isNotEmpty ? 28 : 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (!kindAboveNote && kind.isNotEmpty)
-                Text(
-                  kind,
-                  style: const TextStyle(
-                    color: _kind,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 1.2,
-                  ),
+              if (showHeading) ...[
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 10,
+                  runSpacing: 6,
+                  children: [
+                    if (!kindAboveNote && kind.isNotEmpty)
+                      Text(
+                        kind,
+                        style: const TextStyle(
+                          color: _kind,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 1.2,
+                          height: 1.2,
+                        ),
+                      ),
+                    if (entry.isNotEmpty)
+                      Text(
+                        entry,
+                        style: const TextStyle(
+                          color: _text,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          height: 1.3,
+                        ),
+                      ),
+                  ],
                 ),
-              if (entry.isNotEmpty)
+                const SizedBox(height: 12),
+              ],
+              if (quote.isNotEmpty)
                 Text(
-                  entry,
+                  quote,
                   style: const TextStyle(
                     color: _text,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    height: 1.3,
+                    fontSize: 16,
+                    height: 1.8,
+                    letterSpacing: 0.2,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
-            ],
-          ),
-          const SizedBox(height: 12),
-        ],
-        if (quote.isNotEmpty)
-          Text(
-            quote,
-            style: const TextStyle(
-              color: _text,
-              fontSize: 16,
-              height: 1.8,
-              fontWeight: FontWeight.w400,
-            ),
-          ),
-        if (note.isNotEmpty) ...[
-          const SizedBox(height: 20),
-          if (kindAboveNote)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 8),
-              child: Text(
-                '批注',
-                style: TextStyle(
-                  color: _kind,
-                  fontSize: 12,
+              if (note.isNotEmpty) ...[
+                const SizedBox(height: 20),
+                if (kindAboveNote)
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      '批注',
+                      style: TextStyle(
+                        color: _kind,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 1.2,
+                        height: 1.2,
+                      ),
+                    ),
+                  ),
+                Text(
+                  note,
+                  style: const TextStyle(
+                    color: _note,
+                    fontSize: 14,
+                    height: 1.7,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 36),
+              Text(
+                _displayTitle,
+                style: const TextStyle(
+                  color: _text,
+                  fontSize: 18,
                   fontWeight: FontWeight.w600,
-                  letterSpacing: 1.2,
+                  height: 1.4,
                 ),
               ),
-            ),
-          Text(
-            note,
-            style: const TextStyle(
-              color: _note,
-              fontSize: 14,
-              height: 1.7,
-            ),
-          ),
-        ],
-        const SizedBox(height: 36),
-        Text(
-          _displayTitle,
-          style: const TextStyle(
-            color: _text,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            height: 1.4,
+              if (hasUrl) ...[
+                const SizedBox(height: 14),
+                GestureDetector(
+                  onTap: _openOriginal,
+                  behavior: HitTestBehavior.opaque,
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '阅读原文',
+                        style: TextStyle(
+                          color: _blue,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.56,
+                          height: 1.3,
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.only(left: 4),
+                        child: Text(
+                          '›',
+                          style: TextStyle(
+                            color: Color(0xFF7AA0EF),
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                            height: 1,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
           ),
         ),
       ],

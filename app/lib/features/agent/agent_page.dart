@@ -1780,6 +1780,8 @@ class _AgentPageState extends State<AgentPage> {
         pageUrl: item.sourcePageUrl,
         sourceHost: shareSourceHost(pageUrl),
         itemId: item.id,
+        // 助手划选不是条目高亮，不标「高亮」
+        kind: ReadingShareKind.note,
         sharePositionOrigin: shareOrigin,
         screenSize: MediaQuery.sizeOf(context),
       );

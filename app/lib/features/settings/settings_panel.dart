@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:super_collection/features/auth/auth_repository.dart';
 import 'package:super_collection/features/auth/login_page.dart';
@@ -9,6 +10,7 @@ import 'package:super_collection/features/settings/how_to_add_link_page.dart';
 import 'package:super_collection/features/settings/legal_docs.dart';
 import 'package:super_collection/features/settings/logout_confirm_dialog.dart';
 import 'package:super_collection/features/settings/settings_modal.dart';
+import 'package:super_collection/features/settings/share_landing_debug_page.dart';
 import 'package:super_collection/features/settings/simple_doc_page.dart';
 
 /// 设置内容（设置页 / 账户抽屉共用）
@@ -120,6 +122,12 @@ class _SettingsPanelState extends State<SettingsPanel> {
                       style: TextStyle(fontSize: 14, color: Color(0xFF737A85)),
                     ),
                   ),
+                  if (kDebugMode)
+                    _SettingsRow(
+                      title: '分享落地页调试',
+                      showChevron: true,
+                      onTap: () => _open(const ShareLandingDebugPage()),
+                    ),
                 ],
               ),
             ],

@@ -455,6 +455,26 @@
       display: none !important;
     }
 
+    .open-app-store-fallback {
+      pointer-events: auto;
+      margin: 0;
+      max-width: min(280px, 78vw);
+      text-align: center;
+      color: var(--brand);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.4;
+      text-decoration: none;
+    }
+
+    .open-app-store-fallback:hover {
+      color: #c5d4f8;
+    }
+
+    .open-app-store-fallback[hidden] {
+      display: none !important;
+    }
+
     .fallback-msg {
       margin: 22px 0 0;
       text-align: center;
@@ -533,6 +553,8 @@
       <p class="open-app-tip" id="open-app-tip" hidden>
         微信内可能无法直接打开，请点右上角 ··· 选择「在浏览器打开」后再试
       </p>
+      <a class="open-app-store-fallback" id="open-app-store-fallback" href="#" hidden
+        >没有安装？去下载</a>
     </div>
   </main>
 
@@ -548,6 +570,7 @@
       var openAppWrap = document.getElementById("open-app");
       var openAppBtn = document.getElementById("btn-open-app");
       var openAppTip = document.getElementById("open-app-tip");
+      var storeFallback = document.getElementById("open-app-store-fallback");
       var shareCode = "";
       // 只留一个下载按钮：Android → 安卓；其余（iOS/桌面）→ App Store
       if (isAndroid) {
@@ -564,14 +587,24 @@
         return "#";
       }
 
+      function syncStoreFallbackHref() {
+        if (!storeFallback) return;
+        var href = storeHref();
+        if (href && href !== "#") {
+          storeFallback.href = href;
+          if (isAndroid) storeFallback.setAttribute("rel", "noopener");
+        }
+      }
+      syncStoreFallbackHref();
+
       /** 进 App 内分享对照页（同落地内容 + 一键收藏），不是直接 save。 */
       function deepLinkForShare(code) {
         var q = "?code=" + encodeURIComponent(code || "");
+        // 不带商店 fallback，避免已安装时被连带打开 App Store
         if (isAndroid) {
           return (
             "intent://share" + q +
-            "#Intent;scheme=supercollection;package=com.bufang.supercollection;" +
-            "S.browser_fallback_url=" + encodeURIComponent(storeHref()) + ";end"
+            "#Intent;scheme=supercollection;package=com.bufang.supercollection;end"
           );
         }
         return "supercollection://share" + q;
@@ -580,24 +613,29 @@
       function tryOpenApp(code) {
         if (!code) return;
         var deep = deepLinkForShare(code);
-        var store = storeHref();
         if (isWeChat) {
           if (openAppTip) openAppTip.hidden = false;
         }
+        if (storeFallback) storeFallback.hidden = true;
         var jumped = false;
-        function markHidden() {
-          if (document.hidden) jumped = true;
+        function markLeft() {
+          jumped = true;
         }
-        document.addEventListener("visibilitychange", markHidden);
+        function onVis() {
+          if (document.hidden) markLeft();
+        }
+        document.addEventListener("visibilitychange", onVis);
+        window.addEventListener("pagehide", markLeft);
+        window.addEventListener("blur", markLeft);
         window.location.href = deep;
+        // 仍停在页上：不自动跳商店，只露出「没有安装？去下载」
         setTimeout(function () {
-          document.removeEventListener("visibilitychange", markHidden);
+          document.removeEventListener("visibilitychange", onVis);
+          window.removeEventListener("pagehide", markLeft);
+          window.removeEventListener("blur", markLeft);
           if (jumped || document.hidden) return;
-          // 仍停在页上：未安装或被拦，去商店（微信里仍提示用浏览器）
-          if (!isWeChat && store && store !== "#") {
-            window.location.href = store;
-          }
-        }, 1600);
+          if (storeFallback) storeFallback.hidden = false;
+        }, 1800);
       }
 
       if (openAppBtn) {
