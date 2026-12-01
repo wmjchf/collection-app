@@ -441,18 +441,81 @@
       outline-offset: 3px;
     }
 
-    .open-app-tip {
+    /* 微信内：仿常见「点右上角浏览器打开」指引（深蓝场，非弹幕风） */
+    .wechat-guide {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
       pointer-events: none;
-      margin: 0;
-      max-width: min(280px, 78vw);
-      text-align: center;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.45;
     }
 
-    .open-app-tip[hidden] {
+    .wechat-guide[hidden] {
       display: none !important;
+    }
+
+    .wechat-guide-scrim {
+      position: absolute;
+      inset: 0;
+      background: rgba(4, 7, 15, 0.52);
+    }
+
+    .wechat-guide-panel {
+      position: absolute;
+      top: calc(10px + var(--safe-top));
+      left: max(var(--inset), calc(50% - 190px));
+      right: 78px;
+      max-width: 280px;
+      padding: 16px 18px 14px;
+      border-radius: 16px;
+      background: rgba(8, 12, 22, 0.92);
+      border: 1px solid rgba(155, 184, 245, 0.18);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      animation: rise 0.55s ease 0.08s forwards;
+    }
+
+    .wechat-guide-title {
+      margin: 0 0 10px;
+      font-size: 16px;
+      font-weight: 650;
+      color: var(--text);
+      letter-spacing: 0.02em;
+    }
+
+    .wechat-guide-steps {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .wechat-guide-steps li + li {
+      margin-top: 6px;
+    }
+
+    .wechat-guide-steps strong {
+      color: var(--brand);
+      font-weight: 650;
+    }
+
+    .wechat-guide-arrow {
+      position: absolute;
+      top: calc(2px + var(--safe-top));
+      right: 10px;
+      width: 64px;
+      height: 86px;
+      color: var(--brand);
+      opacity: 0;
+      animation: rise 0.55s ease 0.16s forwards;
+    }
+
+    .wechat-guide-arrow svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
     }
 
     .open-app-store-fallback {
@@ -491,6 +554,35 @@
   </style>
 </head>
 <body>
+  <div class="wechat-guide" id="wechat-guide" hidden>
+    <div class="wechat-guide-scrim" aria-hidden="true"></div>
+    <div class="wechat-guide-panel" role="note">
+      <p class="wechat-guide-title">已经安装了奏折？</p>
+      <ol class="wechat-guide-steps">
+        <li>1. 点击右上角 <strong>···</strong></li>
+        <li id="wechat-guide-step2">2. 选择「在浏览器打开」</li>
+      </ol>
+    </div>
+    <div class="wechat-guide-arrow" aria-hidden="true">
+      <svg viewBox="0 0 64 86" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path
+          d="M8 78 C 18 52, 28 28, 48 14"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-dasharray="5 5"
+          stroke-linecap="round"
+        />
+        <path
+          d="M40 8 L52 12 L44 22"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </div>
+  </div>
+
   <main class="stage">
     <header class="topbar">
       <div class="topbar-shell">
@@ -550,9 +642,6 @@
 
     <div class="open-app" id="open-app" hidden>
       <button type="button" class="btn-open-app" id="btn-open-app">在 App 内打开</button>
-      <p class="open-app-tip" id="open-app-tip" hidden>
-        微信内可能无法直接打开，请点右上角 ··· 选择「在浏览器打开」后再试
-      </p>
       <a class="open-app-store-fallback" id="open-app-store-fallback" href="#" hidden
         >没有安装？去下载</a>
     </div>
@@ -569,8 +658,9 @@
       var android = document.getElementById("btn-android");
       var openAppWrap = document.getElementById("open-app");
       var openAppBtn = document.getElementById("btn-open-app");
-      var openAppTip = document.getElementById("open-app-tip");
       var storeFallback = document.getElementById("open-app-store-fallback");
+      var wechatGuide = document.getElementById("wechat-guide");
+      var wechatStep2 = document.getElementById("wechat-guide-step2");
       var shareCode = "";
       // 只留一个下载按钮：Android → 安卓；其余（iOS/桌面）→ App Store
       if (isAndroid) {
@@ -579,6 +669,16 @@
       } else {
         if (ios) ios.hidden = false;
         if (android) android.hidden = true;
+      }
+
+      // 微信内：顶区指引（B 站式），底栏仍可尝试唤起
+      if (isWeChat && wechatGuide) {
+        if (wechatStep2) {
+          wechatStep2.textContent = isIOS
+            ? "2. 选择「Safari 浏览器」打开"
+            : "2. 选择「在浏览器打开」";
+        }
+        wechatGuide.hidden = false;
       }
 
       function storeHref() {
@@ -612,10 +712,9 @@
 
       function tryOpenApp(code) {
         if (!code) return;
+        // 微信内优先看顶区指引；仍允许点按钮尝试唤起
+        if (isWeChat && wechatGuide) wechatGuide.hidden = false;
         var deep = deepLinkForShare(code);
-        if (isWeChat) {
-          if (openAppTip) openAppTip.hidden = false;
-        }
         if (storeFallback) storeFallback.hidden = true;
         var jumped = false;
         function markLeft() {
@@ -698,7 +797,6 @@
             readEl.hidden = true;
           }
           if (openAppWrap) openAppWrap.hidden = false;
-          if (openAppTip) openAppTip.hidden = !isWeChat;
 
           var coverUrl = (item.coverUrl || "").trim();
           if (coverUrl) {

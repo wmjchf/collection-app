@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:super_collection/core/network/api_client.dart';
 import 'package:super_collection/core/network/media_http_headers.dart';
-import 'package:super_collection/core/config/app_brand.dart';
+import 'package:super_collection/core/ui/app_subpage_app_bar.dart';
 import 'package:super_collection/features/auth/auth_repository.dart';
 import 'package:super_collection/features/shortcuts/app_navigator.dart';
 import 'package:super_collection/features/shortcuts/shortcut_inbound.dart';
@@ -149,19 +149,7 @@ class _ShareLandingPageState extends State<ShareLandingPage> {
     final hasUrl = ((_snap?.url ?? '').trim()).isNotEmpty;
     return Scaffold(
       backgroundColor: _bg,
-      appBar: AppBar(
-        backgroundColor: _bg,
-        foregroundColor: _text,
-        elevation: 0,
-        title: const Text(
-          AppBrand.name,
-          style: TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.w600,
-            color: _text,
-          ),
-        ),
-      ),
+      appBar: const AppSubpageAppBar(title: '分享'),
       body: _loading
           ? const Center(child: CircularProgressIndicator(color: _blue))
           : _error != null
