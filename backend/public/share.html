@@ -816,11 +816,11 @@
             cover.alt = "";
           }
 
-          // 想法：类型标「想法」；有标题则「想法 · 标题」同字号。批注类型压在批注正文上方。
+          // 写点什么吧：有标题则「写点什么吧 · 标题」同字号。批注类型压在批注正文上方。
           var kindLabels = {
             quote: "高亮",
             summary: "AI 总结",
-            note: "想法",
+            note: "写点什么吧",
             article: "文章",
             annotation: "批注",
           };
@@ -831,7 +831,7 @@
           var kindAboveNote = item.kind === "annotation" && !!note;
           var foldThought = item.kind === "note";
           if (foldThought) {
-            kindText = entryTitle ? ("想法 · " + entryTitle) : "想法";
+            kindText = entryTitle ? ("写点什么吧 · " + entryTitle) : "写点什么吧";
           }
 
           if (kindAboveNote) {

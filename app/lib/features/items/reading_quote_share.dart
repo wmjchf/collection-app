@@ -50,7 +50,7 @@ enum ReadingShareKind {
   String get label => switch (this) {
         ReadingShareKind.quote => '高亮',
         ReadingShareKind.summary => 'AI 总结',
-        ReadingShareKind.note => '想法',
+        ReadingShareKind.note => '写点什么吧',
         ReadingShareKind.article => '文章',
         ReadingShareKind.annotation => '批注',
       };
@@ -200,7 +200,7 @@ Future<Uint8List> renderReadingQuotePng({
   final quoteWidth = _cardWidth - _quotePadX * 2;
   final entryText = entryTitle.trim();
   final hasEntryTitle = entryText.isNotEmpty;
-  // 想法：类型与标题合成一行、同类型标字号（对齐漫游「想法 · 标题」）。
+  // 写点什么吧：类型与标题合成一行、同类型标字号（对齐漫游）。
   final foldThoughtTitle = kind == ReadingShareKind.note && hasEntryTitle;
   final kindLabel = foldThoughtTitle
       ? '${kind.label} · $entryText'

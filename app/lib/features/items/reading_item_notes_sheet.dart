@@ -1039,7 +1039,7 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
             ),
             const SizedBox(width: 20),
             _chip(
-              label: '想法',
+              label: '写点什么吧',
               count: _thoughtTabItems.length,
               selected: _filter == ReadingNotesFilter.thought,
               onTap: () => _setFilter(ReadingNotesFilter.thought),

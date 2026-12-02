@@ -181,7 +181,7 @@ class _RoamListPageState extends State<RoamListPage> with ScreenDwellMixin {
                         return const Padding(
                           padding: EdgeInsets.only(top: 80),
                           child: Text(
-                            '读的时候划重点、写批注或想法，就会出现在这里',
+                            '读的时候划重点、写批注或写点什么吧，就会出现在这里',
                             textAlign: TextAlign.center,
                             style: TextStyle(fontSize: 14, color: _muted),
                           ),

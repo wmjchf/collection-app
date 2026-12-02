@@ -91,7 +91,7 @@ class _ShareLandingPageState extends State<ShareLandingPage> {
       case 'summary':
         return 'AI 总结';
       case 'note':
-        return '想法';
+        return '写点什么吧';
       case 'article':
         return '文章';
       case 'annotation':
@@ -202,10 +202,10 @@ class _ShareLandingPageState extends State<ShareLandingPage> {
     final note = (snap.note ?? '').trim();
     final entry = (snap.entryTitle ?? '').trim();
     final kindAboveNote = snap.kind == 'annotation' && note.isNotEmpty;
-    // 想法：类型与标题合成一行（同类型标字号），对齐海报/漫游
+    // 写点什么吧：类型与标题合成一行（同类型标字号），对齐海报/漫游
     final foldThought = snap.kind == 'note';
     final kind = foldThought
-        ? (entry.isEmpty ? '想法' : '想法 · $entry')
+        ? (entry.isEmpty ? '写点什么吧' : '写点什么吧 · $entry')
         : _kindLabel;
     final showEntrySeparate = entry.isNotEmpty && !foldThought;
     final cover = (snap.coverUrl ?? '').trim();

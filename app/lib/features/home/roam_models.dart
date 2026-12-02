@@ -36,7 +36,7 @@ class RoamSnippet {
 
   String get kindLabel {
     if (isArticle) return '文章';
-    if (isThought) return '想法';
+    if (isThought) return '写点什么吧';
     if (isNote) return '批注';
     return '高亮';
   }

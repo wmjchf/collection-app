@@ -62,7 +62,7 @@ class RoamQuoteCard extends StatelessWidget {
     if (snippet.isNote) return '批注';
     if (snippet.isThought) {
       final t = (snippet.entryTitle ?? '').trim();
-      return t.isEmpty ? '想法' : '想法 · $t';
+      return t.isEmpty ? '写点什么吧' : '写点什么吧 · $t';
     }
     if (snippet.isArticle) return '文章';
     return '高亮';
