@@ -7,6 +7,7 @@ class AppSubpageAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.title,
     this.titleTrailing,
     this.actions,
+    this.onLeadingPressed,
   });
 
   final String title;
@@ -15,6 +16,9 @@ class AppSubpageAppBar extends StatelessWidget implements PreferredSizeWidget {
   final Widget? titleTrailing;
 
   final List<Widget>? actions;
+
+  /// 默认 [Navigator.maybePop]；嵌入页等可改走自定义关闭。
+  final VoidCallback? onLeadingPressed;
 
   static const _text = Color(0xFF1F242E);
   static const _side = 88.0;
@@ -51,7 +55,8 @@ class AppSubpageAppBar extends StatelessWidget implements PreferredSizeWidget {
       centerTitle: true,
       leadingWidth: _side,
       leading: TextButton.icon(
-        onPressed: () => Navigator.of(context).maybePop(),
+        onPressed: onLeadingPressed ??
+            () => Navigator.of(context).maybePop(),
         style: TextButton.styleFrom(
           foregroundColor: _text,
           padding: const EdgeInsets.symmetric(horizontal: 8),

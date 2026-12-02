@@ -236,9 +236,6 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
         initialTitle: thought?.title ?? '',
         initialText: thought?.text ?? '',
         initialFormat: thought?.format ?? ItemNoteFormat.plain,
-        initialMode: thought == null
-            ? ThoughtPageMode.editing
-            : ThoughtPageMode.reading,
         relateItemId: widget.itemId,
         repository: _repo,
         canDelete: thought != null,
@@ -295,7 +292,7 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
       setState(() => _filter = ReadingNotesFilter.thought);
       AppToast.show(
         context,
-        thought == null ? '想法已保存' : '想法已更新',
+        thought == null ? '已保存' : '已更新',
       );
     } on ApiException catch (e) {
       if (!mounted) return;
@@ -404,7 +401,7 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
     if (_saving) return;
     final ok = await showAppConfirmDialog(
       context,
-      title: thought.isArticle ? '删除文章？' : '删除想法？',
+      title: thought.isArticle ? '删除文章？' : '删除写点什么吧？',
       message: '删除后不可恢复。',
       confirmLabel: '删除',
     );
@@ -996,7 +993,7 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  '写下你的想法…',
+                  '写点什么吧…',
                   style: TextStyle(
                     color: _muted,
                     fontSize: 14,
@@ -1098,7 +1095,7 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
                       ),
                       SizedBox(height: 4),
                       Text(
-                        '划线、批注与整理文章，也可写想法',
+                        '划线、批注与整理文章，也可写点什么吧',
                         style: TextStyle(
                           fontSize: 13,
                           height: 1.35,
@@ -1123,7 +1120,7 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
             child: Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                '划线、批注与整理文章，也可写想法',
+                '划线、批注与整理文章，也可写点什么吧',
                 style: TextStyle(
                   fontSize: 13,
                   height: 1.35,
@@ -1212,9 +1209,6 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
                     initialTitle: thought?.title ?? '',
                     initialText: thought?.text ?? '',
                     initialFormat: thought?.format ?? ItemNoteFormat.plain,
-                    initialMode: thought == null
-                        ? ThoughtPageMode.editing
-                        : ThoughtPageMode.reading,
                     relateItemId: widget.itemId,
                     repository: _repo,
                     canDelete: thought != null,

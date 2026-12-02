@@ -1589,7 +1589,7 @@ class _AgentPageState extends State<AgentPage> {
     };
   }
 
-  /// 划选工具条：复制 / 写想法（纯文本）。
+  /// 划选工具条：复制 / 写点什么吧（纯文本）。
   Widget _agentSelectionToolbar({
     required BuildContext context,
     required TextSelectionToolbarAnchors anchors,
@@ -1619,7 +1619,7 @@ class _AgentPageState extends State<AgentPage> {
           },
         ),
         _AgentToolbarAction(
-          label: '写想法',
+          label: '写点什么吧',
           onTap: () {
             clearToolbar();
             unawaited(
@@ -1646,7 +1646,7 @@ class _AgentPageState extends State<AgentPage> {
     final cite = await _resolveShareCitation(citations);
     if (!mounted) return;
     if (cite == null) {
-      AppToast.show(context, '请先打开某篇或点选出处，再写想法');
+      AppToast.show(context, '请先打开某篇或点选出处，再写点什么吧');
       return;
     }
 
@@ -1674,7 +1674,7 @@ class _AgentPageState extends State<AgentPage> {
       if (_focusItem?.id == cite.itemId) {
         setState(() => _focusItem = updated);
       }
-      AppToast.show(context, '想法已保存');
+      AppToast.show(context, '已保存');
     } on ApiException catch (e) {
       if (mounted) AppToast.show(context, e.message);
     } catch (error, stack) {

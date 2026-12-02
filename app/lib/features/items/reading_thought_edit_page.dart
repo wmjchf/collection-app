@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:super_collection/core/ui/app_confirm_dialog.dart';
 import 'package:super_collection/core/ui/app_orientation.dart';
+import 'package:super_collection/core/ui/app_subpage_app_bar.dart';
 import 'package:super_collection/core/ui/app_toast.dart';
 import 'package:super_collection/features/items/item_thoughts.dart';
 import 'package:super_collection/features/items/items_repository.dart';
@@ -32,28 +33,28 @@ class ThoughtEditResult {
   final bool deleted;
 }
 
+/// 兼容旧调用；页内始终可编辑，该枚举不再区分态。
 enum ThoughtPageMode { reading, editing }
 
-/// 想法页：阅读态 / 编辑态；正文均为纯文本。
+/// 「写点什么吧」页：始终编辑，返回时自动保存（有正文则回写）。
 /// 手机全屏 push；平板居中浮卡（对齐设置子页）。
 Future<ThoughtEditResult?> showReadingThoughtEditPage(
   BuildContext context, {
   String? initialTitle,
   String? initialText,
   ItemNoteFormat initialFormat = ItemNoteFormat.plain,
-  /// 已有想法默认阅读；新建 / 助手划选默认编辑。
+  /// 已废弃：始终编辑；保留参数以免旧调用报错。
   ThoughtPageMode initialMode = ThoughtPageMode.editing,
-  /// 阅读态划选「关联」时排除当前收藏；来自笔记页时传入。
+  /// 划选「关联」时排除当前收藏；来自笔记页时传入。
   int? relateItemId,
   ItemsRepository? repository,
-  /// 右上角显示删除（已有想法）；新建不展示。
+  /// 右上角显示删除（已有条目）；新建不展示。
   bool canDelete = false,
 }) {
   final page = ReadingThoughtEditPage(
     initialTitle: initialTitle ?? '',
     initialText: initialText ?? '',
     initialFormat: initialFormat,
-    initialMode: initialMode,
     relateItemId: relateItemId,
     repository: repository,
     canDelete: canDelete,
@@ -71,7 +72,6 @@ Future<ThoughtEditResult?> showReadingThoughtEditPage(
 
   return showGeneralDialog<ThoughtEditResult>(
     context: context,
-    // 须走页内关闭以确认放弃修改 / 带回已保存结果
     barrierDismissible: false,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: Colors.black.withValues(alpha: 0.36),
@@ -128,6 +128,7 @@ class ReadingThoughtEditPage extends StatefulWidget {
     required this.initialTitle,
     required this.initialText,
     this.initialFormat = ItemNoteFormat.plain,
+    /// 已废弃：始终编辑。
     this.initialMode = ThoughtPageMode.editing,
     /// 嵌入笔记浮卡等场景：关闭时回调而不 [Navigator.pop]。
     this.onClose,
@@ -151,23 +152,14 @@ class ReadingThoughtEditPage extends StatefulWidget {
 
 class _ReadingThoughtEditPageState extends State<ReadingThoughtEditPage> {
   static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
   static const _blue = Color(0xFF2F6FED);
 
   late final TextEditingController _title;
   late final TextEditingController _body;
   late final FocusNode _titleFocus;
   late final FocusNode _bodyFocus;
-  late ThoughtPageMode _mode;
-  late String _baselineTitle;
-  late String _baselineText;
-  /// 本会话内点开书提交过的版本；关闭时带回给外层写库。
-  ThoughtEditResult? _sessionSaved;
-  bool _dirty = false;
   /// 与阅读页正文同字号（ReadingFontPrefs）。
   double _bodyFontSize = ReadingFontPrefs.defaultSize;
-
-  bool get _isReading => _mode == ThoughtPageMode.reading;
 
   TextStyle get _bodyTextStyle => TextStyle(
         fontSize: _bodyFontSize,
@@ -176,12 +168,6 @@ class _ReadingThoughtEditPageState extends State<ReadingThoughtEditPage> {
         color: _text,
         fontWeight: FontWeight.w400,
       );
-
-  bool get _canCommit {
-    final title = _title.text.trim();
-    final text = _body.text.trim();
-    return title.isNotEmpty && text.isNotEmpty;
-  }
 
   Future<void> _loadBodyFontSize() async {
     final size = await ReadingFontPrefs.load();
@@ -192,33 +178,20 @@ class _ReadingThoughtEditPageState extends State<ReadingThoughtEditPage> {
   @override
   void initState() {
     super.initState();
-    _mode = widget.initialMode;
-    _baselineTitle = widget.initialTitle;
-    _baselineText = widget.initialText;
     unawaited(_loadBodyFontSize());
     _title = TextEditingController(text: widget.initialTitle);
     _body = TextEditingController(text: widget.initialText);
     _titleFocus = FocusNode();
     _bodyFocus = FocusNode();
-    void markDirty() {
-      final dirty =
-          _title.text != _baselineTitle || _body.text != _baselineText;
-      if (dirty != _dirty) setState(() => _dirty = dirty);
-    }
-
-    _title.addListener(markDirty);
-    _body.addListener(markDirty);
-    if (!_isReading) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        if (widget.initialText.trim().isEmpty &&
-            widget.initialTitle.trim().isEmpty) {
-          _titleFocus.requestFocus();
-        } else {
-          _bodyFocus.requestFocus();
-        }
-      });
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (widget.initialText.trim().isEmpty &&
+          widget.initialTitle.trim().isEmpty) {
+        _titleFocus.requestFocus();
+      } else {
+        _bodyFocus.requestFocus();
+      }
+    });
   }
 
   @override
@@ -230,26 +203,23 @@ class _ReadingThoughtEditPageState extends State<ReadingThoughtEditPage> {
     super.dispose();
   }
 
-  Future<bool> _confirmDiscard() async {
-    if (!_dirty) return true;
-    final ok = await showAppConfirmDialog(
-      context,
-      title: '放弃修改？',
-      message: '当前编辑尚未保存。',
-      cancelLabel: '继续编辑',
-      confirmLabel: '放弃',
+  /// 有正文则带回结果（自动保存）；无正文则视为未保存。
+  ThoughtEditResult? _resultFromEditors() {
+    final text = _body.text.trim();
+    if (text.isEmpty) return null;
+    return ThoughtEditResult(
+      title: _title.text.trim(),
+      text: text,
+      format: ItemNoteFormat.plain,
     );
-    return ok == true;
   }
 
   Future<void> _close() async {
-    if (!await _confirmDiscard() || !mounted) return;
-    // 仅当本会话点过开书提交时才回写；纯阅读关闭不触达写库。
-    final result = _sessionSaved;
+    final result = _resultFromEditors();
     final onClose = widget.onClose;
     if (onClose != null) {
       onClose(result);
-    } else {
+    } else if (mounted) {
       Navigator.pop(context, result);
     }
   }
@@ -257,7 +227,7 @@ class _ReadingThoughtEditPageState extends State<ReadingThoughtEditPage> {
   Future<void> _onDelete() async {
     final ok = await showAppConfirmDialog(
       context,
-      title: '删除想法？',
+      title: '删除写点什么吧？',
       message: '删除后不可恢复。',
       confirmLabel: '删除',
     );
@@ -269,34 +239,6 @@ class _ReadingThoughtEditPageState extends State<ReadingThoughtEditPage> {
     } else {
       Navigator.pop(context, result);
     }
-  }
-
-  void _enterReading() {
-    _titleFocus.unfocus();
-    _bodyFocus.unfocus();
-    setState(() => _mode = ThoughtPageMode.reading);
-  }
-
-  void _enterEditing() {
-    setState(() => _mode = ThoughtPageMode.editing);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _bodyFocus.requestFocus();
-    });
-  }
-
-  /// 对勾：可提交则记为已保存并进阅读；否则仅预览阅读态。
-  void _onBookTap() {
-    if (_canCommit) {
-      _sessionSaved = ThoughtEditResult(
-        title: _title.text.trim(),
-        text: _body.text.trim(),
-        format: ItemNoteFormat.plain,
-      );
-      _baselineTitle = _title.text;
-      _baselineText = _body.text;
-      _dirty = false;
-    }
-    _enterReading();
   }
 
   Future<void> _onWikiRelate(String text, VoidCallback clearSelection) async {
@@ -311,7 +253,7 @@ class _ReadingThoughtEditPageState extends State<ReadingThoughtEditPage> {
     );
   }
 
-  Widget _readingSelectionToolbar({
+  Widget _selectionToolbar({
     required TextSelectionToolbarAnchors anchors,
     required String selected,
     required VoidCallback clearSelection,
@@ -345,7 +287,7 @@ class _ReadingThoughtEditPageState extends State<ReadingThoughtEditPage> {
     );
   }
 
-  EditableTextContextMenuBuilder get _readingContextMenu {
+  EditableTextContextMenuBuilder get _contextMenu {
     return (context, state) {
       final value = state.textEditingValue;
       final sel = value.selection;
@@ -356,7 +298,7 @@ class _ReadingThoughtEditPageState extends State<ReadingThoughtEditPage> {
       if (selected.trim().isEmpty) {
         return const SizedBox.shrink();
       }
-      return _readingSelectionToolbar(
+      return _selectionToolbar(
         anchors: state.contextMenuAnchors,
         selected: selected,
         clearSelection: () {
@@ -373,100 +315,6 @@ class _ReadingThoughtEditPageState extends State<ReadingThoughtEditPage> {
     };
   }
 
-  Widget _readingBody() {
-    final title = _title.text.trim();
-    final body = _body.text.trim();
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(22, 8, 22, 40),
-      children: [
-        SelectableText(
-          title.isEmpty ? '未命名' : title,
-          style: TextStyle(
-            fontSize: 28,
-            fontWeight: FontWeight.w700,
-            color: title.isEmpty ? const Color(0xFFC5CAD3) : _text,
-            height: 1.25,
-            letterSpacing: -0.3,
-          ),
-          contextMenuBuilder: title.isEmpty ? null : _readingContextMenu,
-        ),
-        const SizedBox(height: 14),
-        if (body.isEmpty)
-          Text(
-            '暂无正文',
-            style: _bodyTextStyle.copyWith(color: const Color(0xFFC5CAD3)),
-          )
-        else
-          SelectableText(
-            body,
-            style: _bodyTextStyle,
-            contextMenuBuilder: _readingContextMenu,
-          ),
-      ],
-    );
-  }
-
-  Widget _editingBody() {
-    return GestureDetector(
-      onTap: () => _bodyFocus.requestFocus(),
-      behavior: HitTestBehavior.opaque,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(22, 8, 22, 40),
-        children: [
-          TextField(
-            controller: _title,
-            focusNode: _titleFocus,
-            maxLines: null,
-            maxLength: 80,
-            textInputAction: TextInputAction.next,
-            onSubmitted: (_) => _bodyFocus.requestFocus(),
-            onChanged: (_) => setState(() {}),
-            style: const TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w700,
-              color: _text,
-              height: 1.25,
-              letterSpacing: -0.3,
-            ),
-            cursorColor: _blue,
-            decoration: const InputDecoration(
-              isDense: true,
-              border: InputBorder.none,
-              counterText: '',
-              hintText: '标题',
-              hintStyle: TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFFC5CAD3),
-                height: 1.25,
-                letterSpacing: -0.3,
-              ),
-              contentPadding: EdgeInsets.zero,
-            ),
-          ),
-          const SizedBox(height: 14),
-          TextField(
-            controller: _body,
-            focusNode: _bodyFocus,
-            maxLines: null,
-            minLines: 12,
-            maxLength: 2000,
-            textAlignVertical: TextAlignVertical.top,
-            onChanged: (_) => setState(() {}),
-            style: _bodyTextStyle,
-            cursorColor: _blue,
-            decoration: const InputDecoration(
-              isDense: true,
-              border: InputBorder.none,
-              counterText: '',
-              contentPadding: EdgeInsets.zero,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -477,53 +325,81 @@ class _ReadingThoughtEditPageState extends State<ReadingThoughtEditPage> {
       },
       child: Scaffold(
         backgroundColor: Colors.white,
-        appBar: AppBar(
-          backgroundColor: Colors.white,
-          foregroundColor: _text,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.close_rounded),
-            onPressed: () => unawaited(_close()),
-          ),
-          title: const Text(
-            '想法',
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w600,
-              color: _text,
-            ),
-          ),
-          actions: [
-            if (widget.canDelete)
-              IconButton(
-                tooltip: '删除',
-                onPressed: () => unawaited(_onDelete()),
-                icon: const Icon(
-                  Icons.delete_outline_rounded,
-                  size: 22,
-                  color: Color(0xFFE34D59),
-                ),
-              ),
-            if (_isReading)
-              IconButton(
-                tooltip: '编辑',
-                onPressed: _enterEditing,
-                icon: const Icon(Icons.edit_outlined, size: 22),
-              )
-            else
-              IconButton(
-                tooltip: _canCommit ? '保存并阅读' : '阅读',
-                onPressed: _onBookTap,
-                icon: Icon(
-                  Icons.check_rounded,
-                  size: 22,
-                  color: _canCommit ? _text : _muted,
-                ),
-              ),
-          ],
+        appBar: AppSubpageAppBar(
+          title: '写点什么吧',
+          onLeadingPressed: () => unawaited(_close()),
+          actions: widget.canDelete
+              ? [
+                  IconButton(
+                    tooltip: '删除',
+                    onPressed: () => unawaited(_onDelete()),
+                    icon: const Icon(
+                      Icons.delete_outline_rounded,
+                      size: 22,
+                      color: Color(0xFFE34D59),
+                    ),
+                  ),
+                ]
+              : null,
         ),
-        body: _isReading ? _readingBody() : _editingBody(),
+        body: GestureDetector(
+          onTap: () => _bodyFocus.requestFocus(),
+          behavior: HitTestBehavior.opaque,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(22, 8, 22, 40),
+            children: [
+              TextField(
+                controller: _title,
+                focusNode: _titleFocus,
+                maxLines: null,
+                maxLength: 80,
+                textInputAction: TextInputAction.next,
+                onSubmitted: (_) => _bodyFocus.requestFocus(),
+                contextMenuBuilder: _contextMenu,
+                style: const TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.w700,
+                  color: _text,
+                  height: 1.25,
+                  letterSpacing: -0.3,
+                ),
+                cursorColor: _blue,
+                decoration: const InputDecoration(
+                  isDense: true,
+                  border: InputBorder.none,
+                  counterText: '',
+                  hintText: '标题',
+                  hintStyle: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFFC5CAD3),
+                    height: 1.25,
+                    letterSpacing: -0.3,
+                  ),
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: _body,
+                focusNode: _bodyFocus,
+                maxLines: null,
+                minLines: 12,
+                maxLength: 2000,
+                textAlignVertical: TextAlignVertical.top,
+                contextMenuBuilder: _contextMenu,
+                style: _bodyTextStyle,
+                cursorColor: _blue,
+                decoration: const InputDecoration(
+                  isDense: true,
+                  border: InputBorder.none,
+                  counterText: '',
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
