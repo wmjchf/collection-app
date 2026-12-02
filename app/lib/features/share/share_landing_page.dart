@@ -90,6 +90,8 @@ class _ShareLandingPageState extends State<ShareLandingPage> {
         return '高亮';
       case 'summary':
         return 'AI 总结';
+      case 'note':
+        return '想法';
       case 'article':
         return '文章';
       case 'annotation':
@@ -199,11 +201,17 @@ class _ShareLandingPageState extends State<ShareLandingPage> {
     final quote = _stripCornerQuotes(snap.quote);
     final note = (snap.note ?? '').trim();
     final entry = (snap.entryTitle ?? '').trim();
-    final kind = _kindLabel;
     final kindAboveNote = snap.kind == 'annotation' && note.isNotEmpty;
+    // 想法：类型与标题合成一行（同类型标字号），对齐海报/漫游
+    final foldThought = snap.kind == 'note';
+    final kind = foldThought
+        ? (entry.isEmpty ? '想法' : '想法 · $entry')
+        : _kindLabel;
+    final showEntrySeparate = entry.isNotEmpty && !foldThought;
     final cover = (snap.coverUrl ?? '').trim();
     final hasUrl = (snap.url ?? '').trim().isNotEmpty;
-    final showHeading = (!kindAboveNote && kind.isNotEmpty) || entry.isNotEmpty;
+    final showHeading =
+        (!kindAboveNote && kind.isNotEmpty) || showEntrySeparate;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(_inset, 12, _inset, 28),
@@ -251,7 +259,7 @@ class _ShareLandingPageState extends State<ShareLandingPage> {
                           height: 1.2,
                         ),
                       ),
-                    if (entry.isNotEmpty)
+                    if (showEntrySeparate)
                       Text(
                         entry,
                         style: const TextStyle(

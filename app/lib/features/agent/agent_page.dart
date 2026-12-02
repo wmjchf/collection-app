@@ -24,7 +24,6 @@ import 'package:super_collection/features/items/item_models.dart';
 import 'package:super_collection/features/items/item_reading_page.dart';
 import 'package:super_collection/features/items/item_thoughts.dart';
 import 'package:super_collection/features/items/items_repository.dart';
-import 'package:super_collection/features/items/reading_quote_share.dart';
 import 'package:super_collection/features/items/reading_thought_edit_page.dart';
 import 'package:super_collection/features/items/item_transcript_refresh.dart';
 import 'package:super_collection/features/items/transcript_models.dart';
@@ -1590,7 +1589,7 @@ class _AgentPageState extends State<AgentPage> {
     };
   }
 
-  /// 划选工具条：复制 / 写想法（纯文本）/ 分享。
+  /// 划选工具条：复制 / 写想法（纯文本）。
   Widget _agentSelectionToolbar({
     required BuildContext context,
     required TextSelectionToolbarAnchors anchors,
@@ -1627,19 +1626,6 @@ class _AgentPageState extends State<AgentPage> {
               _writeThoughtFromSelection(
                 quote: selected,
                 citations: citations,
-              ),
-            );
-          },
-        ),
-        _AgentToolbarAction(
-          label: '分享',
-          onTapWithOrigin: (origin) {
-            clearToolbar();
-            unawaited(
-              _shareQuotePoster(
-                quote: selected,
-                citations: citations,
-                shareOrigin: origin,
               ),
             );
           },
@@ -1749,48 +1735,7 @@ class _AgentPageState extends State<AgentPage> {
     }
   }
 
-  /// 海报需要篇目封面/链接：单篇直接用；多篇先选；阅读锚定优先当前篇。
-  Future<void> _shareQuotePoster({
-    required String quote,
-    required List<AgentCitation> citations,
-    Rect? shareOrigin,
-  }) async {
-    if (!mounted) return;
-    final body = quote.trim();
-    if (body.isEmpty) return;
-
-    final cite = await _resolveShareCitation(citations);
-    if (!mounted) return;
-    if (cite == null) {
-      AppToast.show(context, '请先选一篇出处再分享海报');
-      return;
-    }
-
-    try {
-      final item = await _itemsRepo.getItem(cite.itemId);
-      if (!mounted) return;
-      final pageUrl = (item.canonicalUrl?.trim().isNotEmpty == true)
-          ? item.canonicalUrl!
-          : item.url;
-      await shareReadingQuote(
-        context: context,
-        quote: body,
-        title: (item.title ?? cite.title).trim(),
-        coverUrl: item.shareCoverUrl ?? cite.coverImageUrl,
-        pageUrl: item.sourcePageUrl,
-        sourceHost: shareSourceHost(pageUrl),
-        itemId: item.id,
-        // 助手划选不是条目高亮，不标「高亮」
-        kind: ReadingShareKind.note,
-        sharePositionOrigin: shareOrigin,
-        screenSize: MediaQuery.sizeOf(context),
-      );
-    } catch (error, stack) {
-      debugPrint('agent quote share failed: $error\n$stack');
-      if (mounted) AppToast.show(context, '分享失败，请稍后重试');
-    }
-  }
-
+  /// 写想法 / 存成文：单篇直接用；多篇先选；阅读锚定优先当前篇。
   Future<AgentCitation?> _resolveShareCitation(
     List<AgentCitation> citations,
   ) async {
@@ -1817,7 +1762,7 @@ class _AgentPageState extends State<AgentPage> {
         padding: EdgeInsets.zero,
         includeSafeArea: false,
         isScrollControlled: false,
-        builder: (ctx) => _ShareCitationPickerSheet(citations: citations),
+        builder: (ctx) => _CitationPickerSheet(citations: citations),
       );
     }
     // 无出处时：若输入区已勾选篇目，用勾选的
@@ -1830,7 +1775,7 @@ class _AgentPageState extends State<AgentPage> {
         padding: EdgeInsets.zero,
         includeSafeArea: false,
         isScrollControlled: false,
-        builder: (ctx) => _ShareCitationPickerSheet(citations: picked),
+        builder: (ctx) => _CitationPickerSheet(citations: picked),
       );
     }
     return null;
@@ -2259,31 +2204,16 @@ class _Dot extends StatelessWidget {
 class _AgentToolbarAction extends StatelessWidget {
   const _AgentToolbarAction({
     required this.label,
-    this.onTap,
-    this.onTapWithOrigin,
-  }) : assert(onTap != null || onTapWithOrigin != null);
+    required this.onTap,
+  });
 
   final String label;
-  final VoidCallback? onTap;
-  final void Function(Rect? origin)? onTapWithOrigin;
-
-  Rect? _origin(BuildContext context) {
-    final box = context.findRenderObject() as RenderBox?;
-    if (box == null || !box.hasSize || box.size.isEmpty) return null;
-    return box.localToGlobal(Offset.zero) & box.size;
-  }
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () {
-        final report = onTapWithOrigin;
-        if (report != null) {
-          report(_origin(context));
-          return;
-        }
-        onTap?.call();
-      },
+      onTap: onTap,
       borderRadius: BorderRadius.circular(6),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -2300,8 +2230,8 @@ class _AgentToolbarAction extends StatelessWidget {
   }
 }
 
-class _ShareCitationPickerSheet extends StatelessWidget {
-  const _ShareCitationPickerSheet({required this.citations});
+class _CitationPickerSheet extends StatelessWidget {
+  const _CitationPickerSheet({required this.citations});
 
   final List<AgentCitation> citations;
 
@@ -2332,7 +2262,7 @@ class _ShareCitationPickerSheet extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               const Text(
-                '海报用哪一篇？',
+                '用哪一篇？',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -2341,17 +2271,17 @@ class _ShareCitationPickerSheet extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               const Text(
-                '分享图需要封面和链接，请选一篇出处',
+                '请选一篇出处再继续',
                 style: TextStyle(fontSize: 13, color: _muted, height: 1.35),
               ),
               const SizedBox(height: 12),
               for (final c in citations) ...[
                 ItemListTile(
                   title: c.title,
-                  subtitle: c.snippet.isNotEmpty ? c.snippet : '用作海报出处',
+                  subtitle: c.snippet.isNotEmpty ? c.snippet : '用作出处',
                   coverUrl: c.coverImageUrl,
                   pageUrl: c.pageUrl,
-                  coverKey: ValueKey('share-pick-${c.itemId}'),
+                  coverKey: ValueKey('cite-pick-${c.itemId}'),
                   tags: [
                     for (var i = 0; i < c.tagNames.length; i++)
                       ItemTagBrief(id: i + 1, name: c.tagNames[i]),

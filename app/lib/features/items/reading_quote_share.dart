@@ -47,11 +47,10 @@ enum ReadingShareKind {
   article,
   annotation;
 
-  /// 空串表示海报上不画类型行（想法不标类型，只留标题或正文）。
   String get label => switch (this) {
         ReadingShareKind.quote => '高亮',
         ReadingShareKind.summary => 'AI 总结',
-        ReadingShareKind.note => '',
+        ReadingShareKind.note => '想法',
         ReadingShareKind.article => '文章',
         ReadingShareKind.annotation => '批注',
       };
@@ -199,10 +198,14 @@ Future<Uint8List> renderReadingQuotePng({
       quotePainter.height > _quoteMaxHeight + 1;
   final quoteHeight = overflows ? _quoteMaxHeight : quotePainter.height;
   final quoteWidth = _cardWidth - _quotePadX * 2;
-  final kindLabel = kind.label;
-  final showKind = kindLabel.isNotEmpty;
   final entryText = entryTitle.trim();
   final hasEntryTitle = entryText.isNotEmpty;
+  // 想法：类型与标题合成一行、同类型标字号（对齐漫游「想法 · 标题」）。
+  final foldThoughtTitle = kind == ReadingShareKind.note && hasEntryTitle;
+  final kindLabel = foldThoughtTitle
+      ? '${kind.label} · $entryText'
+      : kind.label;
+  final showKind = kindLabel.isNotEmpty;
   final contentInnerW = _cardWidth - _quotePadX * 2;
   const kindGap = 12.0;
   const kindInlineGap = 10.0;
@@ -210,8 +213,9 @@ Future<Uint8List> renderReadingQuotePng({
   final kindAboveAnnotation =
       kind == ReadingShareKind.annotation && note.trim().isNotEmpty;
   final showKindInHeader = showKind && !kindAboveAnnotation;
-  // 有想法/文章标题时：类型标与标题同一行，类型在前。
-  final inlineKindWithTitle = showKindInHeader && hasEntryTitle;
+  // 文章等：类型标与标题同一行、标题用更大字重；想法已 fold，不再拆行。
+  final inlineKindWithTitle =
+      showKindInHeader && hasEntryTitle && !foldThoughtTitle;
   TextPainter? kindPainter;
   if (showKind) {
     kindPainter = TextPainter(
@@ -220,7 +224,7 @@ Future<Uint8List> renderReadingQuotePng({
     )..layout(maxWidth: contentInnerW);
   }
   TextPainter? entryPainter;
-  if (hasEntryTitle) {
+  if (hasEntryTitle && !foldThoughtTitle) {
     final entryMax = inlineKindWithTitle
         ? math.max(
             0.0,
@@ -238,8 +242,8 @@ Future<Uint8List> renderReadingQuotePng({
         math.max(kindPainter!.height, entryPainter!.height) + _entryTitleGap;
   } else if (showKindInHeader) {
     headerBlock = kindPainter!.height + kindGap;
-  } else if (hasEntryTitle) {
-    headerBlock = entryPainter!.height + _entryTitleGap;
+  } else if (entryPainter != null) {
+    headerBlock = entryPainter.height + _entryTitleGap;
   } else {
     headerBlock = 0.0;
   }
