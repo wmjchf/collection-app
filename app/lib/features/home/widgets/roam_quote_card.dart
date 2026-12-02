@@ -45,9 +45,28 @@ class RoamQuoteCard extends StatelessWidget {
   static const _note = Color(0xFF5C6370);
   static const _meta = Color(0xFF9AA0A8);
   static const _quote = Color(0xFF2F6FED);
+  static const _kind = Color(0xFF8FA394);
   static const _noteCardBg = Color(0xFFEAF1FF);
   static const _bodySize = 16.0;
   static const _bodyHeight = 1.55;
+  static const _kindStyle = TextStyle(
+    color: _kind,
+    fontSize: 12,
+    height: 1.2,
+    letterSpacing: 1.2,
+    fontWeight: FontWeight.w600,
+  );
+
+  /// 与分享海报同位：摘句上方类型标；批注仍保留下方「我的批注」卡。
+  static String? headerKindText(RoamSnippet snippet) {
+    if (snippet.isNote) return '批注';
+    if (snippet.isThought) {
+      final t = (snippet.entryTitle ?? '').trim();
+      return t.isEmpty ? '想法' : '想法 · $t';
+    }
+    if (snippet.isArticle) return '文章';
+    return '高亮';
+  }
 
   /// 弹层卡理想高度（含内边距）；调用方再与上下限 clamp。
   static double estimatePopupHeight(RoamSnippet snippet, double width) {
@@ -59,24 +78,16 @@ class RoamQuoteCard extends StatelessWidget {
     final contentW = math.max(8.0, width - padH);
     var h = padV + headerH + gap;
 
-    final entry = snippet.isThought ? (snippet.entryTitle ?? '').trim() : '';
-    if (entry.isNotEmpty) {
-      final titlePainter = TextPainter(
-        text: TextSpan(
-          text: entry,
-          style: const TextStyle(
-            fontSize: 18,
-            height: 1.3,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.2,
-          ),
-        ),
-        maxLines: 3,
+    final kindText = headerKindText(snippet);
+    if (kindText != null && kindText.isNotEmpty) {
+      final kindPainter = TextPainter(
+        text: TextSpan(text: kindText, style: _kindStyle),
+        maxLines: 2,
         ellipsis: '…',
         textDirection: TextDirection.ltr,
       )..layout(maxWidth: contentW);
-      h += titlePainter.height + 10;
-      titlePainter.dispose();
+      h += kindPainter.height + 10;
+      kindPainter.dispose();
     }
 
     final quote = snippet.quote;
@@ -137,8 +148,7 @@ class RoamQuoteCard extends StatelessWidget {
     final primary = hasQuote ? quote! : snippet.text;
     final timeStr = formatRelativeTime(snippet.createdAt);
     final titleStr = (snippet.itemTitle ?? '').trim();
-    final entryTitleStr =
-        snippet.isThought ? (snippet.entryTitle ?? '').trim() : '';
+    final kindText = headerKindText(snippet);
 
     /// 批注块对齐笔记页：浅蓝底 +「我的批注 · N 字」+ 展开。
     Widget? noteBlock({int? lines}) {
@@ -155,7 +165,6 @@ class RoamQuoteCard extends StatelessWidget {
     }
 
     final metaParts = [
-      if (!hasQuote) snippet.kindLabel,
       timeStr,
       if (titleStr.isNotEmpty) titleStr,
     ];
@@ -264,6 +273,18 @@ class RoamQuoteCard extends StatelessWidget {
       );
     }
 
+    final kindHeader = kindText == null
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text(
+              kindText,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: _kindStyle,
+            ),
+          );
+
     final quoteMark = Text(
       '“',
       style: TextStyle(
@@ -274,30 +295,13 @@ class RoamQuoteCard extends StatelessWidget {
       ),
     );
 
-    final entryTitleBlock = entryTitleStr.isEmpty
-        ? null
-        : Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Text(
-              entryTitleStr,
-              maxLines: scrollBody ? 3 : 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 18,
-                height: 1.3,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.2,
-                color: _text,
-              ),
-            ),
-          );
-
     late final Widget body;
     if (scrollBody) {
       final note = noteBlock(lines: null);
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (kindHeader != null) kindHeader,
           quoteMark,
           const SizedBox(height: 4),
           Expanded(
@@ -306,7 +310,6 @@ class RoamQuoteCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (entryTitleBlock != null) entryTitleBlock,
                   bodyText(lines: null),
                   if (note != null) note,
                 ],
@@ -322,9 +325,9 @@ class RoamQuoteCard extends StatelessWidget {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (kindHeader != null) kindHeader,
           quoteMark,
           const SizedBox(height: 4),
-          if (entryTitleBlock != null) entryTitleBlock,
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -350,9 +353,9 @@ class RoamQuoteCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (kindHeader != null) kindHeader,
           quoteMark,
           const SizedBox(height: 6),
-          if (entryTitleBlock != null) entryTitleBlock,
           bodyText(lines: quoteLines),
           if (note != null) note,
           if (metaBlock != null) metaBlock,
