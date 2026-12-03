@@ -109,15 +109,16 @@
       </div>
     </section>
 
-    <!-- 旅程：收藏 → 阅读 → 找回 -->
+    <!-- 旅程：收藏 → 阅读 → 分享 → 找回 -->
     <section class="section" id="journey">
       <div class="section-head">
         <p class="eyebrow">从心动，到收藏</p>
         <h2>喜欢的，都在这里。</h2>
-        <p class="section-desc">从随手保存，到静心阅读，再到找回需要的内容。</p>
+        <p class="section-desc">从随手保存，到静心阅读、分享出去，再到找回需要的内容。</p>
         <div class="journey-tabs" role="tablist" aria-label="使用旅程">
           <button type="button" class="journey-tab is-active" role="tab" aria-selected="true" data-panel="collect">收藏</button>
           <button type="button" class="journey-tab" role="tab" aria-selected="false" data-panel="read">阅读</button>
+          <button type="button" class="journey-tab" role="tab" aria-selected="false" data-panel="share">分享</button>
           <button type="button" class="journey-tab" role="tab" aria-selected="false" data-panel="find">找回</button>
         </div>
       </div>
@@ -147,7 +148,7 @@
             <div class="copy">
               <p class="step-num">02</p>
               <h3>像读奏折一样，慢慢看。</h3>
-              <p>纸白阅读页排开正文与插图；可高亮、批注与感想。需要时再问 AI Agent，或把音视频转成文稿。</p>
+              <p>纸白阅读页排开正文与插图；可高亮、批注，也可写点什么吧。需要时再问 AI Agent，或把音视频转成文稿。</p>
             </div>
             <figure class="phone">
               <span class="phone-btn silent" aria-hidden="true"></span>
@@ -155,7 +156,26 @@
               <span class="phone-btn vol-down" aria-hidden="true"></span>
               <span class="phone-btn power" aria-hidden="true"></span>
               <div class="phone-screen">
-                <img src="/assets/reading.png" width="470" height="1024" alt="阅读页正文" loading="lazy" />
+                <img src="/assets/reading.png" width="472" height="1024" alt="阅读页：划选高亮与批注" loading="lazy" />
+              </div>
+            </figure>
+          </div>
+        </article>
+
+        <article class="journey-panel" id="panel-share" data-panel="share" hidden>
+          <div class="inner">
+            <div class="copy">
+              <p class="step-num">03</p>
+              <h3>好内容，一键分享出去。</h3>
+              <p>高亮、批注或写点什么吧可出摘句海报，可阅读原文或一键收藏。</p>
+            </div>
+            <figure class="phone">
+              <span class="phone-btn silent" aria-hidden="true"></span>
+              <span class="phone-btn vol-up" aria-hidden="true"></span>
+              <span class="phone-btn vol-down" aria-hidden="true"></span>
+              <span class="phone-btn power" aria-hidden="true"></span>
+              <div class="phone-screen">
+                <img src="/assets/share.png" width="472" height="1024" alt="分享对照页" loading="lazy" />
               </div>
             </figure>
           </div>
@@ -164,7 +184,7 @@
         <article class="journey-panel" id="panel-find" data-panel="find" hidden>
           <div class="inner">
             <div class="copy">
-              <p class="step-num">03</p>
+              <p class="step-num">04</p>
               <h3>想看的时候，翻得出来。</h3>
               <p>可手动打标签、用层级整理；也可搜索标题、正文、感想与文稿。收藏夹不再是黑洞。</p>
             </div>
