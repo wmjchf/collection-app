@@ -295,7 +295,7 @@ class _CollectionPageState extends State<CollectionPage> {
       case _stepCreate:
         targetKey = _createModuleKey;
         title = '添加标签';
-        message = '点右上角「+」在当前层新建标签；先点进某层，再点「+」就会挂在那一层。';
+        message = '点右上角「+」在当前层新建标签。';
         confirm = '下一步';
         holeRadius = 18;
         inflate = 4;
@@ -308,7 +308,7 @@ class _CollectionPageState extends State<CollectionPage> {
       case _stepSelect:
         targetKey = _sampleTagKey;
         title = '点标签';
-        message = '单击看列表；双击进入子层（没有子也可进，方便加子）；有下级的圆点更大。';
+        message = '单击看列表；双击进入子层；有下级的圆点更大。';
         confirm = '下一步';
         holeRadius = 14;
         inflate = 10;
