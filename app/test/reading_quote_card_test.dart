@@ -12,4 +12,13 @@ void main() {
     expect(bytes[0], 0x89);
     expect(bytes[1], 0x50);
   });
+
+  test('dark theme png encodes', () async {
+    final bytes = await renderReadingQuotePng(
+      quote: '把以后再看变成随时能看。',
+      theme: SharePosterTheme.dark,
+    );
+    expect(bytes.length, greaterThan(100));
+    expect(bytes[0], 0x89);
+  });
 }

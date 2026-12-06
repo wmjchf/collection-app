@@ -8,18 +8,12 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:super_collection/core/config/app_brand.dart';
 import 'package:super_collection/core/network/media_http_headers.dart';
+import 'package:super_collection/core/ui/app_bottom_sheet.dart';
+import 'package:super_collection/core/ui/app_orientation.dart';
 import 'package:super_collection/features/items/article_markdown.dart';
 import 'package:super_collection/features/items/cover_image.dart';
 import 'package:super_collection/features/items/items_repository.dart';
 import 'package:super_collection/features/items/justified_text.dart';
-
-const _quoteStyle = TextStyle(
-  color: Color(0xFF1F242E),
-  fontSize: 16,
-  height: 1.8,
-  letterSpacing: 0.2,
-  fontWeight: FontWeight.w400,
-);
 
 const _cardWidth = 360.0;
 const _quotePadX = 32.0;
@@ -32,12 +26,6 @@ const _coverHeight = 180.0;
 const _qrSize = 64.0;
 const _qrGap = 32.0;
 const _platformGap = 4.0;
-const _platformStyle = TextStyle(
-  color: Color(0xFF9AA0A8),
-  fontSize: 12,
-  height: 1.25,
-  fontWeight: FontWeight.w500,
-);
 
 /// 分享图正文来源，卡片上用类型名区分。
 enum ReadingShareKind {
@@ -56,29 +44,131 @@ enum ReadingShareKind {
       };
 }
 
-const _annotationStyle = TextStyle(
-  color: Color(0xFF5C6370),
-  fontSize: 14,
-  height: 1.7,
-  fontWeight: FontWeight.w400,
-);
+/// 分享海报视觉模版（目前仅经典；后续可再扩展枚举与出图路径）。
+enum SharePosterTemplate {
+  classic;
+
+  String get label => switch (this) {
+        SharePosterTemplate.classic => '经典',
+      };
+}
+
+/// 分享海报深浅主题（对所有模版生效）。
+enum SharePosterTheme {
+  light,
+  dark;
+
+  String get label => switch (this) {
+        SharePosterTheme.light => '浅色',
+        SharePosterTheme.dark => '深色',
+      };
+}
+
+/// 模版 + 主题一次选定。
+class SharePosterStyleChoice {
+  const SharePosterStyleChoice({
+    required this.template,
+    required this.theme,
+  });
+
+  final SharePosterTemplate template;
+  final SharePosterTheme theme;
+}
+
+class _SharePosterPalette {
+  const _SharePosterPalette({
+    required this.background,
+    required this.quote,
+    required this.kind,
+    required this.entry,
+    required this.annotation,
+    required this.title,
+    required this.host,
+    required this.qr,
+    required this.coverContainFill,
+  });
+
+  final Color background;
+  final Color quote;
+  final Color kind;
+  final Color entry;
+  final Color annotation;
+  final Color title;
+  final Color host;
+  final Color qr;
+  final Color coverContainFill;
+
+  factory _SharePosterPalette.of(SharePosterTheme theme) => switch (theme) {
+        SharePosterTheme.light => const _SharePosterPalette(
+            background: Color(0xFFFFFFFF),
+            quote: Color(0xFF1F242E),
+            kind: Color(0xFF8FA394),
+            entry: Color(0xFF1F242E),
+            annotation: Color(0xFF5C6370),
+            title: Color(0xFF1F242E),
+            host: Color(0xFF9AA0A8),
+            qr: Color(0xFF1F242E),
+            coverContainFill: Color(0xFFFFFFFF),
+          ),
+        SharePosterTheme.dark => const _SharePosterPalette(
+            background: Color(0xFF070B14),
+            quote: Color(0xFFEDF2EE),
+            kind: Color(0xFFC8D9CC),
+            entry: Color(0xFFE6ECE7),
+            annotation: Color(0xFFA8B0A9),
+            title: Color(0xFFE6ECE7),
+            host: Color(0xFF8C968F),
+            qr: Color(0xFFC8D9CC),
+            coverContainFill: Color(0xFF070B14),
+          ),
+      };
+
+  TextStyle get quoteStyle => TextStyle(
+        color: quote,
+        fontSize: 16,
+        height: 1.8,
+        letterSpacing: 0.2,
+        fontWeight: FontWeight.w400,
+      );
+
+  TextStyle get kindStyle => TextStyle(
+        color: kind,
+        fontSize: 12,
+        height: 1.2,
+        letterSpacing: 1.2,
+        fontWeight: FontWeight.w600,
+      );
+
+  TextStyle get entryStyle => TextStyle(
+        color: entry,
+        fontSize: 15,
+        height: 1.3,
+        fontWeight: FontWeight.w600,
+      );
+
+  TextStyle get annotationStyle => TextStyle(
+        color: annotation,
+        fontSize: 14,
+        height: 1.7,
+        fontWeight: FontWeight.w400,
+      );
+
+  TextStyle get hostStyle => TextStyle(
+        color: host,
+        fontSize: 12,
+        height: 1.25,
+        fontWeight: FontWeight.w500,
+      );
+
+  TextStyle titleStyle({double fontSize = 15}) => TextStyle(
+        color: title,
+        fontSize: fontSize,
+        height: 1.4,
+        fontWeight: FontWeight.w600,
+      );
+}
 
 const _annotationGap = 20.0;
-
-const _kindStyle = TextStyle(
-  color: Color(0xFF8FA394),
-  fontSize: 12,
-  height: 1.2,
-  letterSpacing: 1.2,
-  fontWeight: FontWeight.w600,
-);
-
-const _entryTitleStyle = TextStyle(
-  color: Color(0xFF1F242E),
-  fontSize: 15,
-  height: 1.3,
-  fontWeight: FontWeight.w600,
-);
 
 const _entryTitleGap = 12.0;
 
@@ -98,7 +188,7 @@ String? shareSourceHost(String? url) {
 }
 
 /// 后台绘摘句图并唤起系统分享面板（与思维导图分享同一条路径）。
-/// 出图完成前在屏幕中央转圈，系统面板弹出前关掉。
+/// 先选深浅主题（顶部真实预览）；出图完成前在屏幕中央转圈，系统面板弹出前关掉。
 Future<void> shareReadingQuote({
   required BuildContext context,
   required String quote,
@@ -113,23 +203,54 @@ Future<void> shareReadingQuote({
   /// 有值时出图前创建短码快照，二维码指向 `/s/{code}`。
   int? itemId,
   ReadingShareKind kind = ReadingShareKind.quote,
+  /// 与 [theme] 同时指定则跳过样式选择。
+  SharePosterTemplate? template,
+  SharePosterTheme? theme,
   Rect? sharePositionOrigin,
   Size? screenSize,
 }) async {
   if (_quoteShareInFlight) return;
+  if (!context.mounted) return;
+
+  final annotation = note?.trim() ?? '';
+  final shareKind = annotation.isNotEmpty && kind == ReadingShareKind.quote
+      ? ReadingShareKind.annotation
+      : kind;
+  // 文章存的是 MD；海报/快照只展示剥掉标记后的纯文字。
+  final rawQuote = quote.trim();
+  final plainQuote = shareKind == ReadingShareKind.article
+      ? ArticleMarkdown.visiblePlain(rawQuote)
+      : rawQuote;
+  final entry = entryTitle?.trim() ?? '';
+  final titleText = title?.trim() ?? '';
+  final hostText = sourceHost?.trim() ?? '';
+
+  late final SharePosterTemplate chosenTemplate;
+  late final SharePosterTheme chosenTheme;
+  if (template != null && theme != null) {
+    chosenTemplate = SharePosterTemplate.classic;
+    chosenTheme = theme;
+  } else {
+    final picked = await showSharePosterStyleSheet(
+      context,
+      initialTheme: theme ?? SharePosterTheme.light,
+      quote: plainQuote,
+      title: titleText,
+      coverUrl: coverUrl,
+      pageUrl: pageUrl,
+      sourceHost: hostText,
+      entryTitle: entry,
+      kind: shareKind,
+      note: annotation,
+    );
+    if (picked == null || !context.mounted) return;
+    chosenTemplate = SharePosterTemplate.classic;
+    chosenTheme = picked.theme;
+  }
+
   _quoteShareInFlight = true;
   final loading = _QuoteShareLoading.show(context);
   try {
-    final annotation = note?.trim() ?? '';
-    final shareKind = annotation.isNotEmpty && kind == ReadingShareKind.quote
-        ? ReadingShareKind.annotation
-        : kind;
-    // 文章存的是 MD；海报/快照只展示剥掉标记后的纯文字。
-    final rawQuote = quote.trim();
-    final plainQuote = shareKind == ReadingShareKind.article
-        ? ArticleMarkdown.visiblePlain(rawQuote)
-        : rawQuote;
-    final entry = entryTitle?.trim() ?? '';
     var qrUrl = AppBrand.siteUrl;
     if (itemId != null && itemId > 0 && plainQuote.isNotEmpty) {
       try {
@@ -147,14 +268,16 @@ Future<void> shareReadingQuote({
     }
     final bytes = await renderReadingQuotePng(
       quote: plainQuote,
-      title: title?.trim() ?? '',
+      title: titleText,
       coverUrl: coverUrl,
       pageUrl: pageUrl,
-      sourceHost: sourceHost?.trim() ?? '',
+      sourceHost: hostText,
       entryTitle: entry,
       qrUrl: qrUrl,
       kind: shareKind,
       note: annotation,
+      template: chosenTemplate,
+      theme: chosenTheme,
     );
     loading.dismiss();
     final origin = _effectiveShareOrigin(sharePositionOrigin, screenSize);
@@ -187,11 +310,16 @@ Future<Uint8List> renderReadingQuotePng({
   String? qrUrl,
   ReadingShareKind kind = ReadingShareKind.quote,
   String note = '',
+  SharePosterTemplate template = SharePosterTemplate.classic,
+  SharePosterTheme theme = SharePosterTheme.light,
   double pixelRatio = 3,
 }) async {
   final plain = _plainQuote(quote);
+  final palette = _SharePosterPalette.of(theme);
+  final cover = await _loadCover(coverUrl, pageUrl);
+
   final quotePainter = TextPainter(
-    text: TextSpan(text: plain, style: _quoteStyle),
+    text: TextSpan(text: plain, style: palette.quoteStyle),
     textDirection: TextDirection.ltr,
   )..layout(maxWidth: _cardWidth - _quotePadX * 2);
   final overflows = kind != ReadingShareKind.summary &&
@@ -219,7 +347,7 @@ Future<Uint8List> renderReadingQuotePng({
   TextPainter? kindPainter;
   if (showKind) {
     kindPainter = TextPainter(
-      text: TextSpan(text: kindLabel, style: _kindStyle),
+      text: TextSpan(text: kindLabel, style: palette.kindStyle),
       textDirection: TextDirection.ltr,
     )..layout(maxWidth: contentInnerW);
   }
@@ -232,7 +360,7 @@ Future<Uint8List> renderReadingQuotePng({
           )
         : contentInnerW;
     entryPainter = TextPainter(
-      text: TextSpan(text: entryText, style: _entryTitleStyle),
+      text: TextSpan(text: entryText, style: palette.entryStyle),
       textDirection: TextDirection.ltr,
     )..layout(maxWidth: entryMax);
   }
@@ -247,7 +375,6 @@ Future<Uint8List> renderReadingQuotePng({
   } else {
     headerBlock = 0.0;
   }
-  final cover = await _loadCover(coverUrl, pageUrl);
   final hasTitle = title.isNotEmpty;
   final hostText = sourceHost.trim();
   final hasHost = hostText.isNotEmpty;
@@ -262,22 +389,14 @@ Future<Uint8List> renderReadingQuotePng({
   TextPainter? titlePainter;
   if (hasTitle) {
     titlePainter = TextPainter(
-      text: TextSpan(
-        text: title,
-        style: const TextStyle(
-          color: Color(0xFF1F242E),
-          fontSize: 15,
-          height: 1.4,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
+      text: TextSpan(text: title, style: palette.titleStyle()),
       textDirection: TextDirection.ltr,
     )..layout(maxWidth: titleMaxWidth);
   }
   TextPainter? hostPainter;
   if (hasHost) {
     hostPainter = TextPainter(
-      text: TextSpan(text: hostText, style: _platformStyle),
+      text: TextSpan(text: hostText, style: palette.hostStyle),
       textDirection: TextDirection.ltr,
     )..layout(maxWidth: titleMaxWidth);
   }
@@ -292,7 +411,7 @@ Future<Uint8List> renderReadingQuotePng({
       ? const <JustifiedLine>[]
       : layoutJustifiedLines(
           annotation,
-          _annotationStyle,
+          palette.annotationStyle,
           _cardWidth - _quotePadX * 2,
         );
   final annotationPainters = <TextPainter>[
@@ -301,8 +420,8 @@ Future<Uint8List> renderReadingQuotePng({
         text: TextSpan(
           text: line.text.isEmpty ? ' ' : line.text,
           style: line.spacing == 0
-              ? _annotationStyle
-              : _annotationStyle.copyWith(letterSpacing: line.spacing),
+              ? palette.annotationStyle
+              : palette.annotationStyle.copyWith(letterSpacing: line.spacing),
         ),
         textDirection: TextDirection.ltr,
         maxLines: 1,
@@ -335,7 +454,7 @@ Future<Uint8List> renderReadingQuotePng({
   canvas.scale(pixelRatio);
   canvas.drawRect(
     Rect.fromLTWH(0, 0, contentW, contentH),
-    Paint()..color = Colors.white,
+    Paint()..color = palette.background,
   );
 
   if (cover != null) {
@@ -344,6 +463,7 @@ Future<Uint8List> renderReadingQuotePng({
       cover,
       Rect.fromLTWH(0, 0, contentW, _coverHeight),
       contain: CoverImage.isBrandIconUrl(coverUrl),
+      containFill: palette.coverContainFill,
       circular: false,
     );
     cover.dispose();
@@ -393,6 +513,7 @@ Future<Uint8List> renderReadingQuotePng({
     _paintEdgeFade(
       canvas,
       Rect.fromLTWH(_quotePadX, quoteTop, quoteWidth, quoteHeight),
+      edgeColor: palette.background,
     );
   }
   if (annotationPainters.isNotEmpty) {
@@ -446,13 +567,13 @@ Future<Uint8List> renderReadingQuotePng({
   QrPainter(
     data: (qrUrl?.trim().isNotEmpty == true) ? qrUrl!.trim() : AppBrand.siteUrl,
     version: QrVersions.auto,
-    eyeStyle: const QrEyeStyle(
+    eyeStyle: QrEyeStyle(
       eyeShape: QrEyeShape.circle,
-      color: Color(0xFF1F242E),
+      color: palette.qr,
     ),
-    dataModuleStyle: const QrDataModuleStyle(
+    dataModuleStyle: QrDataModuleStyle(
       dataModuleShape: QrDataModuleShape.circle,
-      color: Color(0xFF1F242E),
+      color: palette.qr,
     ),
   ).paint(canvas, const Size(_qrSize, _qrSize));
   canvas.restore();
@@ -477,11 +598,382 @@ Future<Uint8List> renderReadingQuotePng({
   return data.buffer.asUint8List();
 }
 
+/// 选择海报深浅主题；顶部真实预览；取消返回 null。
+Future<SharePosterStyleChoice?> showSharePosterStyleSheet(
+  BuildContext context, {
+  required String quote,
+  required ReadingShareKind kind,
+  SharePosterTheme initialTheme = SharePosterTheme.light,
+  String title = '',
+  String? coverUrl,
+  String? pageUrl,
+  String sourceHost = '',
+  String entryTitle = '',
+  String note = '',
+}) {
+  return showAppBottomSheet<SharePosterStyleChoice>(
+    context: context,
+    barrierColor: const Color(0x66000000),
+    padding: EdgeInsets.zero,
+    includeSafeArea: false,
+    builder: (context) => _SharePosterStyleSheet(
+      initialTheme: initialTheme,
+      quote: quote,
+      title: title,
+      coverUrl: coverUrl,
+      pageUrl: pageUrl,
+      sourceHost: sourceHost,
+      entryTitle: entryTitle,
+      kind: kind,
+      note: note,
+    ),
+  );
+}
+
+class _SharePosterStyleSheet extends StatefulWidget {
+  const _SharePosterStyleSheet({
+    required this.initialTheme,
+    required this.quote,
+    required this.kind,
+    this.title = '',
+    this.coverUrl,
+    this.pageUrl,
+    this.sourceHost = '',
+    this.entryTitle = '',
+    this.note = '',
+  });
+
+  final SharePosterTheme initialTheme;
+  final String quote;
+  final String title;
+  final String? coverUrl;
+  final String? pageUrl;
+  final String sourceHost;
+  final String entryTitle;
+  final ReadingShareKind kind;
+  final String note;
+
+  @override
+  State<_SharePosterStyleSheet> createState() => _SharePosterStyleSheetState();
+}
+
+class _SharePosterStyleSheetState extends State<_SharePosterStyleSheet> {
+  static const _text = Color(0xFF1F242E);
+  static const _muted = Color(0xFF737A85);
+  static const _handle = Color(0xFFEBEDF0);
+  static const _surface = Color(0xFFF7F8FA);
+  static const _border = Color(0xFFEBEDF0);
+  static const _brand = Color(0xFF2F6FED);
+  static const _livePreviewHeight = 280.0;
+
+  late SharePosterTheme _theme;
+  Uint8List? _previewBytes;
+  var _previewSeq = 0;
+  var _previewLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _theme = widget.initialTheme;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(_refreshPreview());
+    });
+  }
+
+  void _selectTheme(SharePosterTheme theme) {
+    if (_theme == theme) return;
+    setState(() => _theme = theme);
+    unawaited(_refreshPreview());
+  }
+
+  Future<void> _refreshPreview() async {
+    final seq = ++_previewSeq;
+    setState(() => _previewLoading = true);
+    try {
+      final bytes = await renderReadingQuotePng(
+        quote: widget.quote,
+        title: widget.title,
+        coverUrl: widget.coverUrl,
+        pageUrl: widget.pageUrl,
+        sourceHost: widget.sourceHost,
+        entryTitle: widget.entryTitle,
+        qrUrl: AppBrand.siteUrl,
+        kind: widget.kind,
+        note: widget.note,
+        template: SharePosterTemplate.classic,
+        theme: _theme,
+        pixelRatio: 2,
+      );
+      if (!mounted || seq != _previewSeq) return;
+      setState(() {
+        _previewBytes = bytes;
+        _previewLoading = false;
+      });
+    } catch (error, stack) {
+      debugPrint('poster preview failed: $error\n$stack');
+      if (!mounted || seq != _previewSeq) return;
+      setState(() => _previewLoading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tablet = AppOrientation.isTablet(context);
+    final radius = tablet
+        ? BorderRadius.circular(16)
+        : const BorderRadius.vertical(top: Radius.circular(16));
+    final maxSheetH = MediaQuery.sizeOf(context).height * 0.9;
+
+    return Material(
+      color: Colors.white,
+      borderRadius: radius,
+      clipBehavior: Clip.antiAlias,
+      child: SafeArea(
+        top: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxSheetH),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: _handle,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    const Text(
+                      '选择海报样式',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: _text,
+                      ),
+                    ),
+                    const Spacer(),
+                    GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      child: const Text(
+                        '取消',
+                        style: TextStyle(fontSize: 14, color: _muted),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Container(
+                          height: _livePreviewHeight,
+                          decoration: BoxDecoration(
+                            color: _surface,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: _border),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          alignment: Alignment.center,
+                          child: _previewBytes == null
+                              ? const SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: _brand,
+                                  ),
+                                )
+                              : Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.all(10),
+                                      child: Image.memory(
+                                        _previewBytes!,
+                                        fit: BoxFit.contain,
+                                        gaplessPlayback: true,
+                                      ),
+                                    ),
+                                    if (_previewLoading)
+                                      const ColoredBox(
+                                        color: Color(0x66FFFFFF),
+                                        child: Center(
+                                          child: SizedBox(
+                                            width: 22,
+                                            height: 22,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: _brand,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                        ),
+                        const SizedBox(height: 16),
+                        const Text(
+                          '主题',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: _muted,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            for (final theme in SharePosterTheme.values) ...[
+                              if (theme != SharePosterTheme.values.first)
+                                const SizedBox(width: 10),
+                              Expanded(
+                                child: _StyleOptionTile(
+                                  selected: _theme == theme,
+                                  title: theme.label,
+                                  leading: _ThemeThumb(theme: theme),
+                                  onTap: () => _selectTheme(theme),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  height: 44,
+                  child: FilledButton(
+                    onPressed: () => Navigator.pop(
+                      context,
+                      SharePosterStyleChoice(
+                        template: SharePosterTemplate.classic,
+                        theme: _theme,
+                      ),
+                    ),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: _brand,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    child: const Text('生成海报'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StyleOptionTile extends StatelessWidget {
+  const _StyleOptionTile({
+    required this.selected,
+    required this.title,
+    required this.leading,
+    required this.onTap,
+  });
+
+  final bool selected;
+  final String title;
+  final Widget leading;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected
+          ? const Color(0xFFE8F0FF)
+          : _SharePosterStyleSheetState._surface,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: selected
+                  ? _SharePosterStyleSheetState._brand
+                  : _SharePosterStyleSheetState._border,
+            ),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          child: Row(
+            children: [
+              leading,
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: _SharePosterStyleSheetState._text,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ThemeThumb extends StatelessWidget {
+  const _ThemeThumb({required this.theme});
+
+  final SharePosterTheme theme;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = theme == SharePosterTheme.dark;
+    return Container(
+      width: 28,
+      height: 28,
+      decoration: BoxDecoration(
+        color: dark ? const Color(0xFF070B14) : Colors.white,
+        borderRadius: BorderRadius.circular(7),
+        border: Border.all(color: _SharePosterStyleSheetState._border),
+      ),
+      alignment: Alignment.center,
+      child: Container(
+        width: 12,
+        height: 3,
+        decoration: BoxDecoration(
+          color: dark
+              ? const Color(0xFFC8D9CC)
+              : _SharePosterStyleSheetState._text,
+          borderRadius: BorderRadius.circular(1),
+        ),
+      ),
+    );
+  }
+}
+
 void _paintCover(
   Canvas canvas,
   ui.Image image,
   Rect dest, {
   required bool contain,
+  Color containFill = Colors.white,
   bool circular = false,
 }) {
   canvas.save();
@@ -491,7 +983,7 @@ void _paintCover(
     canvas.clipRect(dest);
   }
   if (contain) {
-    canvas.drawRect(dest, Paint()..color = Colors.white);
+    canvas.drawRect(dest, Paint()..color = containFill);
     final scale = math.min(dest.width / image.width, dest.height / image.height);
     final w = image.width * scale;
     final h = image.height * scale;
@@ -566,23 +1058,31 @@ String _plainQuote(String quote) {
   return text;
 }
 
-void _paintEdgeFade(Canvas canvas, Rect quoteRect) {
+void _paintEdgeFade(
+  Canvas canvas,
+  Rect quoteRect, {
+  Color edgeColor = Colors.white,
+}) {
   const edge = 28.0;
+  final opaque = edgeColor;
+  final clear = edgeColor.withValues(alpha: 0);
   final top = Paint()
-    ..shader = const LinearGradient(
+    ..shader = LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
-      colors: [Colors.white, Color(0x00FFFFFF)],
-    ).createShader(Rect.fromLTWH(quoteRect.left, quoteRect.top, quoteRect.width, edge));
+      colors: [opaque, clear],
+    ).createShader(
+      Rect.fromLTWH(quoteRect.left, quoteRect.top, quoteRect.width, edge),
+    );
   canvas.drawRect(
     Rect.fromLTWH(quoteRect.left, quoteRect.top, quoteRect.width, edge),
     top,
   );
   final bottom = Paint()
-    ..shader = const LinearGradient(
+    ..shader = LinearGradient(
       begin: Alignment.bottomCenter,
       end: Alignment.topCenter,
-      colors: [Colors.white, Color(0x00FFFFFF)],
+      colors: [opaque, clear],
     ).createShader(
       Rect.fromLTWH(
         quoteRect.left,
