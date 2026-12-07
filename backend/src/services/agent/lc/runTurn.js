@@ -380,7 +380,6 @@ async function runUserTurn({
 }
 
 function buildTagConfirmContent(pendingAction) {
-  const title = String(pendingAction?.title || '这篇').trim() || '这篇';
   const after = Array.isArray(pendingAction?.after)
     ? pendingAction.after.map((n) => String(n || '').trim()).filter(Boolean)
     : [];
@@ -401,30 +400,29 @@ function buildTagConfirmContent(pendingAction) {
     parentByNew.set(name, parentName);
   }
 
-  const lines = ['准备调整本篇标签。', '', `**${title}**`, ''];
+  const lines = [];
 
   if (after.length) {
-    lines.push('**调整后**');
+    lines.push('准备调整本篇标签。调整后');
     for (const name of after) {
       if (createSet.has(name)) {
         const parent = parentByNew.get(name);
-        lines.push(
-          parent
-            ? `- ${parent} › ${name}（新建）`
-            : `- ${name}（新建）`,
-        );
+        const label = parent
+          ? `${parent} › ${name}（新建）`
+          : `${name}（新建）`;
+        lines.push(`- **${label}**`);
       } else {
-        lines.push(`- ${name}`);
+        lines.push(`- **${name}**`);
       }
     }
   } else {
-    lines.push('确认后将清空该篇用户标签。');
+    lines.push('准备调整本篇标签。确认后将清空该篇用户标签。');
   }
 
   if (remove.length) {
     lines.push('', '**拟去掉**');
     for (const name of remove) {
-      lines.push(`- ${name}`);
+      lines.push(`- **${name}**`);
     }
   }
 
