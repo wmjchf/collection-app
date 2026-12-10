@@ -27,7 +27,7 @@ class SettingsPanel extends StatefulWidget {
 class _SettingsPanelState extends State<SettingsPanel> {
   final _auth = AuthRepository();
 
-  static const _version = 'v1.8.7';
+  static const _version = 'v1.8.8';
 
   Future<void> _logout() async {
     final ok = await showLogoutConfirmDialog(context);

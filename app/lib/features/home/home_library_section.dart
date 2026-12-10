@@ -14,7 +14,7 @@ import 'package:super_collection/features/items/items_layout_prefs.dart';
 import 'package:super_collection/features/items/items_layout_toggle_button.dart';
 import 'package:super_collection/features/items/items_repository.dart';
 
-/// 首页整库：全部收藏 + 文章/图集/视频筛选，可滚动分页。
+/// 首页整库：全部收藏 + 今天/本周/本月时间筛选，可滚动分页。
 class HomeLibrarySection extends StatefulWidget {
   const HomeLibrarySection({
     super.key,
@@ -30,11 +30,11 @@ class HomeLibrarySection extends StatefulWidget {
 }
 
 class _HomeLibrarySectionState extends State<HomeLibrarySection> {
-  static const _mediaKinds = <({String? code, String label})>[
+  static const _timeRanges = <({String? code, String label})>[
     (code: null, label: '全部'),
-    (code: 'article', label: '文章'),
-    (code: 'gallery', label: '图集'),
-    (code: 'video', label: '视频'),
+    (code: 'today', label: '今天'),
+    (code: 'week', label: '本周'),
+    (code: 'month', label: '本月'),
   ];
 
   final _filtersRepo = SystemFiltersRepository();
@@ -49,6 +49,8 @@ class _HomeLibrarySectionState extends State<HomeLibrarySection> {
   String? _error;
 
   bool get _hasMore => _items.length < _total;
+
+  String get _filterCode => _prefs.timeRange ?? 'all';
 
   @override
   void initState() {
@@ -79,7 +81,7 @@ class _HomeLibrarySectionState extends State<HomeLibrarySection> {
   }
 
   void _onPrefs() {
-    // mediaKind 由本页切换写入 prefs；库开关变化由父级卸载本组件
+    // timeRange 由本页切换写入 prefs；库开关变化由父级卸载本组件
     if (mounted) setState(() {});
   }
 
@@ -87,8 +89,8 @@ class _HomeLibrarySectionState extends State<HomeLibrarySection> {
     if (shouldLoadMore(_scroll)) unawaited(_loadMore());
   }
 
-  Future<void> _selectMediaKind(String? kind) async {
-    await _prefs.setMediaKind(kind);
+  Future<void> _selectTimeRange(String? range) async {
+    await _prefs.setTimeRange(range);
     await _load(reset: true);
   }
 
@@ -101,8 +103,7 @@ class _HomeLibrarySectionState extends State<HomeLibrarySection> {
     }
     try {
       final result = await _filtersRepo.listItems(
-        filter: 'all',
-        mediaKind: _prefs.mediaKind,
+        filter: _filterCode,
         limit: kItemsPageSize,
         offset: 0,
       );
@@ -133,8 +134,7 @@ class _HomeLibrarySectionState extends State<HomeLibrarySection> {
     setState(() => _loadingMore = true);
     try {
       final result = await _filtersRepo.listItems(
-        filter: 'all',
-        mediaKind: _prefs.mediaKind,
+        filter: _filterCode,
         limit: kItemsPageSize,
         offset: _items.length,
       );
@@ -238,10 +238,10 @@ class _HomeLibrarySectionState extends State<HomeLibrarySection> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _MediaKindBar(
-                kinds: _mediaKinds,
-                selected: _prefs.mediaKind,
-                onSelect: (k) => unawaited(_selectMediaKind(k)),
+              _TimeRangeBar(
+                ranges: _timeRanges,
+                selected: _prefs.timeRange,
+                onSelect: (r) => unawaited(_selectTimeRange(r)),
               ),
               const SizedBox(height: 12),
               ItemsFeedCountRow(
@@ -272,14 +272,14 @@ class _HomeLibrarySectionState extends State<HomeLibrarySection> {
   }
 }
 
-class _MediaKindBar extends StatelessWidget {
-  const _MediaKindBar({
-    required this.kinds,
+class _TimeRangeBar extends StatelessWidget {
+  const _TimeRangeBar({
+    required this.ranges,
     required this.selected,
     required this.onSelect,
   });
 
-  final List<({String? code, String label})> kinds;
+  final List<({String? code, String label})> ranges;
   final String? selected;
   final ValueChanged<String?> onSelect;
 
@@ -294,24 +294,24 @@ class _MediaKindBar extends StatelessWidget {
       spacing: 8,
       runSpacing: 8,
       children: [
-        for (final k in kinds)
+        for (final r in ranges)
           GestureDetector(
-            onTap: () => onSelect(k.code),
+            onTap: () => onSelect(r.code),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 160),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
               decoration: BoxDecoration(
-                color: selected == k.code ? _onFill : _fill,
+                color: selected == r.code ? _onFill : _fill,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
-                k.label,
+                r.label,
                 style: TextStyle(
                   fontSize: 13,
                   height: 1.2,
                   fontWeight:
-                      selected == k.code ? FontWeight.w600 : FontWeight.w500,
-                  color: selected == k.code
+                      selected == r.code ? FontWeight.w600 : FontWeight.w500,
+                  color: selected == r.code
                       ? _onInk
                       : _ink.withValues(alpha: 0.78),
                 ),

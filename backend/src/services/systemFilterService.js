@@ -12,10 +12,18 @@ const SYSTEM_CODES = [
 /** 内容形态筛选（收藏页「内容类型」分区） */
 const MEDIA_CODES = ['article', 'gallery', 'video'];
 
+/** 时间窗筛选（首页整库；不进系统导航瓷砖） */
+const TIME_CODES = ['week', 'month'];
+
 /** 「其他」分区（一期已不在导航展示；保留 archived 等 DB 行供 API） */
 const OTHER_CODES = [];
 
-const ALL_FILTER_CODES = [...SYSTEM_CODES, ...MEDIA_CODES, ...OTHER_CODES];
+const ALL_FILTER_CODES = [
+  ...SYSTEM_CODES,
+  ...MEDIA_CODES,
+  ...TIME_CODES,
+  ...OTHER_CODES,
+];
 
 /** 活跃条目：未删除、未归档 */
 function baseWhere() {
@@ -24,7 +32,7 @@ function baseWhere() {
 
 /**
  * @param {string} code
- * @param {{ dayStart?: Date, dayEnd?: Date }} [range]
+ * @param {{ dayStart?: Date, dayEnd?: Date, weekStart?: Date, monthStart?: Date }} [range]
  * @param {string|null} [mediaKind] article|gallery|video；与状态筛选叠加
  */
 function filterClause(code, range = {}, mediaKind = null) {
@@ -37,6 +45,8 @@ function filterClause(code, range = {}, mediaKind = null) {
       where = baseWhere();
       break;
     case 'today':
+    case 'week':
+    case 'month':
       where = `${baseWhere()} AND i.created_at >= :dayStart AND i.created_at < :dayEnd`;
       break;
     case 'untagged':
@@ -82,7 +92,7 @@ function orderClause(code) {
 }
 
 /**
- * 按客户端时区偏移计算「今天」起止（本地日界）
+ * 按客户端时区偏移计算本地日界 / 本周（周一）/ 本月
  * @param {number} tzOffsetMinutes 如东八区为 480
  */
 function todayRange(tzOffsetMinutes = 480) {
@@ -92,11 +102,17 @@ function todayRange(tzOffsetMinutes = 480) {
   const y = local.getUTCFullYear();
   const m = local.getUTCMonth();
   const d = local.getUTCDate();
+  const dow = local.getUTCDay(); // 0=周日
+  const mondayOffset = dow === 0 ? -6 : 1 - dow;
   const dayStartUtc = Date.UTC(y, m, d) - offsetMs;
   const dayEndUtc = dayStartUtc + 24 * 60 * 60 * 1000;
+  const weekStartUtc = Date.UTC(y, m, d + mondayOffset) - offsetMs;
+  const monthStartUtc = Date.UTC(y, m, 1) - offsetMs;
   return {
     dayStart: new Date(dayStartUtc),
     dayEnd: new Date(dayEndUtc),
+    weekStart: new Date(weekStartUtc),
+    monthStart: new Date(monthStartUtc),
     /** 滚动近 7 天（用于 recent_read） */
     recentReadSince: new Date(now - 7 * 24 * 60 * 60 * 1000),
   };
@@ -108,10 +124,16 @@ function resolveMediaKind(code, mediaKind) {
   return null;
 }
 
+function periodStartFor(code, range) {
+  if (code === 'week') return range.weekStart;
+  if (code === 'month') return range.monthStart;
+  return range.dayStart;
+}
+
 function bindFilterParams(code, range, userId, mediaKind = null) {
   const params = { userId };
-  if (code === 'today') {
-    params.dayStart = range.dayStart;
+  if (code === 'today' || code === 'week' || code === 'month') {
+    params.dayStart = periodStartFor(code, range);
     params.dayEnd = range.dayEnd;
   }
   if (code === 'recent_read') {
@@ -261,6 +283,7 @@ async function listItemsBySystemFilter(
 module.exports = {
   SYSTEM_CODES,
   MEDIA_CODES,
+  TIME_CODES,
   OTHER_CODES,
   ALL_FILTER_CODES,
   listSystemFilters,

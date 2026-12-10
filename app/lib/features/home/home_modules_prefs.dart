@@ -28,7 +28,7 @@ extension HomeLayoutModeX on HomeLayoutMode {
   }
 }
 
-/// 首页布局 + 整库类型筛选（本地记住）。
+/// 首页布局 + 整库时间筛选（本地记住）。
 class HomeModulesPrefs extends ChangeNotifier {
   HomeModulesPrefs._();
 
@@ -38,10 +38,12 @@ class HomeModulesPrefs extends ChangeNotifier {
   static const _keyLibraryLegacy = 'home_module_library';
   static const _keyUnreadLegacy = 'home_module_unread';
   static const _keyRoamLegacy = 'home_module_roam';
-  static const _keyMediaKind = 'home_module_media_kind';
+  static const _keyTimeRange = 'home_module_time_range';
+  static const _keyMediaKindLegacy = 'home_module_media_kind';
+  static const _timeCodes = {'today', 'week', 'month'};
 
   HomeLayoutMode _mode = HomeLayoutMode.unreadAndRoam;
-  String? _mediaKind;
+  String? _timeRange;
   bool _loaded = false;
   Future<void>? _loading;
 
@@ -49,8 +51,8 @@ class HomeModulesPrefs extends ChangeNotifier {
   bool get showLibrary => _mode.isLibrary;
   bool get showUnreadAndRoam => _mode.isUnreadAndRoam;
 
-  /// null = 全部；article / gallery / video（仅整库模式）
-  String? get mediaKind => _mediaKind;
+  /// null = 全部；today / week / month（仅整库模式）
+  String? get timeRange => _timeRange;
   bool get loaded => _loaded;
 
   /// 收藏页系统分类顺序（固定；不随首页形态互补）
@@ -74,11 +76,19 @@ class HomeModulesPrefs extends ChangeNotifier {
             ? HomeLayoutMode.library
             : HomeLayoutMode.unreadAndRoam;
       }
-      final kind = prefs.getString(_keyMediaKind);
-      _mediaKind = (kind == null || kind.isEmpty || kind == 'all') ? null : kind;
+      final raw = prefs.getString(_keyTimeRange);
+      if (raw != null && _timeCodes.contains(raw)) {
+        _timeRange = raw;
+      } else {
+        _timeRange = null;
+      }
+      // 清掉旧「文章/图集/视频」记忆，避免误当成时间筛
+      if (prefs.containsKey(_keyMediaKindLegacy)) {
+        await prefs.remove(_keyMediaKindLegacy);
+      }
     } catch (_) {
       _mode = HomeLayoutMode.unreadAndRoam;
-      _mediaKind = null;
+      _timeRange = null;
     }
     _loaded = true;
     _loading = null;
@@ -97,18 +107,18 @@ class HomeModulesPrefs extends ChangeNotifier {
     } catch (_) {}
   }
 
-  Future<void> setMediaKind(String? kind) async {
-    final next = (kind == null || kind.isEmpty) ? null : kind;
-    if (_mediaKind == next && _loaded) return;
-    _mediaKind = next;
+  Future<void> setTimeRange(String? range) async {
+    final next = (range != null && _timeCodes.contains(range)) ? range : null;
+    if (_timeRange == next && _loaded) return;
+    _timeRange = next;
     _loaded = true;
     notifyListeners();
     try {
       final prefs = await SharedPreferences.getInstance();
       if (next == null) {
-        await prefs.remove(_keyMediaKind);
+        await prefs.remove(_keyTimeRange);
       } else {
-        await prefs.setString(_keyMediaKind, next);
+        await prefs.setString(_keyTimeRange, next);
       }
     } catch (_) {}
   }

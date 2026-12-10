@@ -14,10 +14,13 @@ import 'package:super_collection/core/ui/app_toast.dart';
 import 'package:super_collection/core/ui/parse_progress_tracker.dart';
 import 'package:super_collection/core/ui/pro_copy.dart';
 import 'package:super_collection/features/agent/agent_host.dart';
+import 'package:super_collection/features/auth/auth_repository.dart';
 import 'package:super_collection/features/collection/items_browse_page.dart';
 import 'package:super_collection/features/collection/tag_models.dart';
 import 'package:super_collection/features/collection/tags_repository.dart';
 import 'package:super_collection/features/home/home_format.dart';
+import 'package:super_collection/features/onboarding/home_coach_overlay.dart';
+import 'package:super_collection/features/onboarding/reading_select_coach_prefs.dart';
 import 'package:super_collection/features/items/ai_meta_models.dart';
 import 'package:super_collection/features/items/article_body_text.dart';
 import 'package:super_collection/features/items/article_content_blocks.dart';
@@ -137,14 +140,30 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
   bool _noteSheetLaunched = false;
   OverlayEntry? _highlightMenu;
 
+  /// 选中文字 → 笔记：两步新手引导
+  final GlobalKey _notesActionKey = GlobalKey();
+  Timer? _selectCoachTimer;
+  bool _selectCoachScheduled = false;
+  bool _selectCoachChecking = false;
+  bool _selectCoachConsumed = false;
+  bool _selectCoachVisible = false;
+  /// 1=选中文字弹框；2=笔记镂空
+  int _selectCoachStep = 1;
+  Rect? _selectCoachHole;
+  double? _selectCoachTipTop;
+  double? _selectCoachTipLeft;
+  int? _selectCoachUserId;
+
   /// 停留满此时长才标已读，避免误点进阅读页就从「未读」消失。
   static const _markReadDelay = Duration(seconds: 5);
+  static const _selectCoachDelay = Duration(milliseconds: 2500);
 
   @override
   void initState() {
     super.initState();
     _openedAt = DateTime.now();
     _scrollController.addListener(_syncReadProgress);
+    _scrollController.addListener(_onScrollForSelectCoach);
     ItemTranscriptRefresh.version.addListener(_onExternalTranscriptRefresh);
     unawaited(_loadPro());
     unawaited(_loadBodyFontSize());
@@ -287,10 +306,12 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
     unawaited(Analytics.instance.flush());
     ItemTranscriptRefresh.version.removeListener(_onExternalTranscriptRefresh);
     _markReadTimer?.cancel();
+    _selectCoachTimer?.cancel();
     _itemPollTimer?.cancel();
     _summaryPollGen++;
     _mindmapPollGen++;
     _scrollController.removeListener(_syncReadProgress);
+    _scrollController.removeListener(_onScrollForSelectCoach);
     _scrollController.dispose();
     _pageAudio.dispose();
     _dismissHighlightMenu();
@@ -381,6 +402,143 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
     unawaited(ReadingMediaController.ensureAudioSession());
     _ensureBackgroundPolling(item);
     _precacheShareCover(item);
+    _scheduleSelectCoach();
+  }
+
+  bool get _canShowSelectCoach {
+    if (_selectCoachConsumed || _selectCoachVisible) return false;
+    if (!_item.isSuccess) return false;
+    if ((_item.platform ?? '').toLowerCase() == 'guide') return false;
+    if (_rawBody.isEmpty) return false;
+    if (widget.openNoteOnLaunch) return false;
+    return true;
+  }
+
+  void _scheduleSelectCoach() {
+    if (_selectCoachScheduled || !_canShowSelectCoach) return;
+    _selectCoachScheduled = true;
+    _selectCoachTimer?.cancel();
+    _selectCoachTimer = Timer(_selectCoachDelay, () {
+      unawaited(_maybeShowSelectCoach());
+    });
+  }
+
+  void _onScrollForSelectCoach() {
+    if (!_canShowSelectCoach) return;
+    if (!_scrollController.hasClients) return;
+    if (_scrollController.offset < 12) return;
+    _selectCoachTimer?.cancel();
+    unawaited(_maybeShowSelectCoach());
+  }
+
+  Future<void> _maybeShowSelectCoach() async {
+    if (!mounted || _selectCoachChecking || !_canShowSelectCoach) return;
+    _selectCoachChecking = true;
+    try {
+      final session = await AuthRepository().readSession();
+      _selectCoachUserId = session?.userId;
+      final seen = await ReadingSelectCoachPrefs.isSeen(
+        userId: _selectCoachUserId,
+      );
+      if (!mounted || seen || !_canShowSelectCoach) {
+        if (seen) _selectCoachConsumed = true;
+        return;
+      }
+      setState(() {
+        _selectCoachStep = 1;
+        _selectCoachVisible = true;
+        _selectCoachHole = null;
+      });
+    } finally {
+      _selectCoachChecking = false;
+    }
+  }
+
+  Future<void> _goSelectCoachStep2() async {
+    if (!mounted || _selectCoachConsumed) return;
+    // 先留在第一步，量好「笔记」镂空再一次性切到第二步，避免先闪居中弹框
+    final needChrome = !_chromeVisible;
+    if (needChrome) {
+      setState(() => _chromeVisible = true);
+      await Future<void>.delayed(
+        _chromeAnim + const Duration(milliseconds: 40),
+      );
+    } else {
+      await Future<void>.delayed(const Duration(milliseconds: 32));
+    }
+    if (!mounted || _selectCoachConsumed) return;
+
+    final mq = MediaQuery.of(context);
+    final size = mq.size;
+    var raw = rectForKey(_notesActionKey);
+    if (raw == null) {
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      if (!mounted || _selectCoachConsumed) return;
+      raw = rectForKey(_notesActionKey);
+    }
+
+    Rect? hole;
+    double? tipTop;
+    double? tipLeft;
+    if (raw != null) {
+      // 小框贴操作栏垂直居中；略放大避免「笔记」贴边被挡
+      const holeH = 46.0;
+      final holeW = (raw.width - 4).clamp(56.0, 78.0);
+      hole = Rect.fromCenter(
+        center: raw.center,
+        width: holeW,
+        height: holeH,
+      );
+      const tipW = 300.0;
+      const tipH = 200.0;
+      const tipGap = 16.0;
+      tipLeft =
+          ((size.width - tipW) / 2).clamp(16.0, size.width - tipW - 16);
+      final tipMin = mq.padding.top + 52.0;
+      tipTop = (hole.top - tipH - tipGap).clamp(tipMin, size.height);
+    }
+
+    if (!mounted || _selectCoachConsumed) return;
+    setState(() {
+      _selectCoachStep = 2;
+      _selectCoachVisible = true;
+      _selectCoachHole = hole;
+      _selectCoachTipTop = tipTop;
+      _selectCoachTipLeft = tipLeft;
+    });
+  }
+
+  Future<void> _dismissSelectCoach({bool openNotes = false}) async {
+    _selectCoachTimer?.cancel();
+    _selectCoachConsumed = true;
+    if (_selectCoachVisible && mounted) {
+      setState(() {
+        _selectCoachVisible = false;
+        _selectCoachHole = null;
+      });
+    } else {
+      _selectCoachVisible = false;
+      _selectCoachHole = null;
+    }
+    await ReadingSelectCoachPrefs.markSeen(userId: _selectCoachUserId);
+    if (openNotes && mounted) {
+      await _onNote();
+    }
+  }
+
+  /// 用户已自己划选出工具条：第一步则进笔记步，否则结束。
+  /// 工具条在 build 中构建，须延后到帧末，避免 setState during build。
+  void _onUserDiscoveredSelectionToolbar() {
+    if (_selectCoachConsumed && !_selectCoachVisible) return;
+    _selectCoachTimer?.cancel();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_selectCoachVisible && _selectCoachStep == 1) {
+        unawaited(_goSelectCoachStep2());
+        return;
+      }
+      unawaited(_dismissSelectCoach());
+    });
   }
 
   /// 转写 / AI 进行中时拉起轮询（重进阅读页也要补上，否则步骤条停在旧态或不刷新）
@@ -689,33 +847,31 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
         ),
       ];
     }
+    final Widget bodyChild;
     if (!gallery && ArticleContentBlocks.hasRichMarkup(_rawBody)) {
       final ranges = _annotationRanges(body);
-      return [
-        _InlineArticleBody(
-          blocks: _bodyBlocks,
-          plainText: body,
-          fontSize: _bodyFontSize,
-          annotationRanges: ranges,
-          noteIndexById: AnnotationNoteStyle.noteIndexById(ranges),
-          toolbarAt: _toolbarAt,
-          onTapAnnotation: _openAnnotation,
-          focusAnnotationId:
-              _locateAnnotationId ?? widget.focusAnnotationId,
-          onFocusAnnotationRect: _onFocusAnnotationRect,
-          itemId: _item.id,
-          pageUrl: _item.sourcePageUrl,
-          platform: _item.platform,
-          pageAudio: _pageAudio,
-          onRefreshInlineVideo:
-              _platformNeedsVideoRefresh ? _refreshInlineVideo : null,
-        ),
-      ];
-    }
-    // 图集正文原样展示（含 #标签，不做高亮/剔除）
-    final ranges = _annotationRanges(body);
-    return [
-      _AnnotatedBodyStack(
+      bodyChild = _InlineArticleBody(
+        blocks: _bodyBlocks,
+        plainText: body,
+        fontSize: _bodyFontSize,
+        annotationRanges: ranges,
+        noteIndexById: AnnotationNoteStyle.noteIndexById(ranges),
+        toolbarAt: _toolbarAt,
+        onTapAnnotation: _openAnnotation,
+        focusAnnotationId:
+            _locateAnnotationId ?? widget.focusAnnotationId,
+        onFocusAnnotationRect: _onFocusAnnotationRect,
+        itemId: _item.id,
+        pageUrl: _item.sourcePageUrl,
+        platform: _item.platform,
+        pageAudio: _pageAudio,
+        onRefreshInlineVideo:
+            _platformNeedsVideoRefresh ? _refreshInlineVideo : null,
+      );
+    } else {
+      // 图集正文原样展示（含 #标签，不做高亮/剔除）
+      final ranges = _annotationRanges(body);
+      bodyChild = _AnnotatedBodyStack(
         text: body,
         spans: _bodySpans(body),
         annotations: ranges,
@@ -726,8 +882,9 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
         focusAnnotationId:
             _locateAnnotationId ?? widget.focusAnnotationId,
         onFocusAnnotationRect: _onFocusAnnotationRect,
-      ),
-    ];
+      );
+    }
+    return [bodyChild];
   }
 
   List<Widget> _buildGalleryReadingChildren({
@@ -1960,6 +2117,7 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
     if (selected.trim().isEmpty) {
       return const SizedBox.shrink();
     }
+    _onUserDiscoveredSelectionToolbar();
     final anchors = editableTextState.contextMenuAnchors;
     final start = sel.start + baseOffset;
     final end = sel.end + baseOffset;
@@ -2322,6 +2480,7 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
                                       onTap: _openTagsSheet,
                                     ),
                                     _ActionItem(
+                                      key: _notesActionKey,
                                       icon: Icons.edit_note_outlined,
                                       label: '笔记',
                                       onTap: () => unawaited(_onNote()),
@@ -2386,6 +2545,45 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
                   if (velocity > 200) unawaited(_handleBack());
                 },
               ),
+            ),
+          if (_selectCoachVisible)
+            Positioned.fill(
+              child: _selectCoachStep == 1
+                  ? CoachHoleOverlay(
+                      onBarrierTap: () =>
+                          unawaited(_dismissSelectCoach()),
+                      tooltip: CoachTooltipCard(
+                        stepLabel: '1 / 2',
+                        title: '选中文字',
+                        message: '长按并拖选一段，会出现高亮、批注、分享等工具。',
+                        skipLabel: '跳过',
+                        confirmLabel: '下一步',
+                        onSkip: () => unawaited(_dismissSelectCoach()),
+                        onConfirm: () => unawaited(_goSelectCoachStep2()),
+                      ),
+                    )
+                  : CoachHoleOverlay(
+                      hole: _selectCoachHole,
+                      holeRadius: 16,
+                      tooltipTop: _selectCoachTipTop,
+                      tooltipLeft: _selectCoachTipLeft,
+                      onHoleTap: () => unawaited(
+                        _dismissSelectCoach(openNotes: true),
+                      ),
+                      onBarrierTap: () =>
+                          unawaited(_dismissSelectCoach()),
+                      tooltip: CoachTooltipCard(
+                        stepLabel: '2 / 2',
+                        title: '笔记',
+                        message: '高亮、批注、想法都在这里，点开就能看到。',
+                        skipLabel: '跳过',
+                        confirmLabel: '试一下',
+                        onSkip: () => unawaited(_dismissSelectCoach()),
+                        onConfirm: () => unawaited(
+                          _dismissSelectCoach(openNotes: true),
+                        ),
+                      ),
+                    ),
             ),
         ],
       ),
@@ -3916,6 +4114,7 @@ class _AgentActionItem extends StatelessWidget {
 
 class _ActionItem extends StatelessWidget {
   const _ActionItem({
+    super.key,
     this.icon,
     this.iconWidget,
     required this.label,

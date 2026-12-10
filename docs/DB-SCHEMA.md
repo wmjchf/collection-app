@@ -296,7 +296,7 @@ append-only：`op`=`ingest`/`lint` 等，便于排障（不进 App）。
 | 接口 | 说明 |
 | --- | --- |
 | `GET /api/system-filters` | 未读/所有/今天/无标签/批注/最近阅读 + 数量；`tzOffsetMinutes` 可选（默认 480） |
-| `GET /api/items?filter=` | 按系统筛选列条目；`filter` 同上；支持 `limit`/`offset`/`tzOffsetMinutes`；条目含 `tags:[{id,name}]` |
+| `GET /api/items?filter=` | 按系统筛选列条目；`filter` 同上，另支持 `week`/`month`（日历本周/本月，不进 categories）；可选 `mediaKind`；`limit`/`offset`/`tzOffsetMinutes`；条目含 `tags:[{id,name}]` |
 | `GET /api/home` | 首页：未读（最多 3 条）+ `recentRead`（最多 3 条）+ 漫游摘录 `roam`（标注/批注/感想，最多 8 条） |
 | `GET /api/home/roam` | 漫游摘录分页（`limit`/`offset`） |
 | `GET /api/items/:id` | 单条详情；含 `tags` |

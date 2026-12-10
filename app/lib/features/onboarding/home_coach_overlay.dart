@@ -11,6 +11,7 @@ class CoachHoleOverlay extends StatelessWidget {
     this.tooltipLeft,
     this.onHoleTap,
     this.onHoleLongPress,
+    this.onBarrierTap,
   });
 
   /// 为空则全屏遮罩（完成步）
@@ -24,6 +25,8 @@ class CoachHoleOverlay extends StatelessWidget {
   final double? tooltipLeft;
   final VoidCallback? onHoleTap;
   final VoidCallback? onHoleLongPress;
+  /// 点遮罩暗部（非镂空）时；阅读引导用来避免洞出屏后无法关闭
+  final VoidCallback? onBarrierTap;
 
   static const _dim = Color(0x8C000000);
   static const _tooltipWidth = 300.0;
@@ -48,14 +51,26 @@ class CoachHoleOverlay extends StatelessWidget {
               ),
             ),
           ),
-          if (hole != null) ...[
+          if (hole == null)
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onBarrierTap,
+                child: const ColoredBox(color: Color(0x00000000)),
+              ),
+            )
+          else ...[
             ..._barrierRects(size, hole).map(
               (r) => Positioned(
                 left: r.left,
                 top: r.top,
                 width: r.width,
                 height: r.height,
-                child: const ColoredBox(color: Color(0x00000000)),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onBarrierTap,
+                  child: const ColoredBox(color: Color(0x00000000)),
+                ),
               ),
             ),
             Positioned(

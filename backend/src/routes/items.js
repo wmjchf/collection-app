@@ -25,8 +25,9 @@ router.post('/', async (req, res, next) => {
 });
 
 /**
- * GET /api/items?filter=unread|all|today|untagged|annotated|recent_read|archived|article|gallery|video
+ * GET /api/items?filter=unread|all|today|week|month|untagged|annotated|recent_read|archived|article|gallery|video
  * Query: tzOffsetMinutes, limit, offset, mediaKind（可选 article|gallery|video，与状态筛选叠加）
+ * today/week/month：按客户端时区，今天 / 本周一至今 / 本月 1 日至今（created_at）
  */
 router.get('/', async (req, res, next) => {
   try {
