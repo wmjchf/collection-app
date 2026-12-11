@@ -16,6 +16,19 @@ String markAsUnreadLabel({required bool isPro}) =>
 String markedAsUnreadToast({required bool isPro}) =>
     isPro ? '已标为待阅' : '已标为未读';
 
+String markAsReadLabel({required bool isPro}) =>
+    isPro ? '标为已阅' : '标为已读';
+
+/// 底栏短标签
+String markAsReadShortLabel({required bool isPro}) =>
+    isPro ? '已阅' : '已读';
+
+String markAsUnreadShortLabel({required bool isPro}) =>
+    isPro ? '待阅' : '未读';
+
+String markedAsReadToast({required bool isPro}) =>
+    isPro ? '已标为已阅' : '已标为已读';
+
 String roamSectionTitle({required bool isPro}) => '漫游';
 
 String roamEmptyText({required bool isPro}) =>

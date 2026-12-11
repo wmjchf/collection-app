@@ -20,6 +20,7 @@ import 'package:super_collection/features/collection/tag_models.dart';
 import 'package:super_collection/features/collection/tags_repository.dart';
 import 'package:super_collection/features/home/home_format.dart';
 import 'package:super_collection/features/onboarding/home_coach_overlay.dart';
+import 'package:super_collection/features/onboarding/reading_read_toggle_coach_prefs.dart';
 import 'package:super_collection/features/onboarding/reading_select_coach_prefs.dart';
 import 'package:super_collection/features/items/ai_meta_models.dart';
 import 'package:super_collection/features/items/article_body_text.dart';
@@ -35,7 +36,6 @@ import 'package:super_collection/features/items/reading_annotation_sheet.dart';
 import 'package:super_collection/features/items/reading_delete_confirm_dialog.dart';
 import 'package:super_collection/features/items/reading_font_prefs.dart';
 import 'package:super_collection/features/items/reading_font_size_sheet.dart';
-import 'package:super_collection/features/items/reading_more_sheet.dart';
 import 'package:super_collection/features/items/reading_content_edit_page.dart';
 import 'package:super_collection/features/items/reading_mindmap_sheet.dart';
 import 'package:super_collection/features/items/reading_item_notes_sheet.dart';
@@ -50,8 +50,8 @@ import 'package:super_collection/features/items/transcript_models.dart';
 import 'package:super_collection/features/items/item_transcript_page.dart';
 import 'package:super_collection/features/items/item_transcript_refresh.dart';
 
-/// 本地阅读页：标题 + 可读正文（含标注高亮）；底栏 助手 / 标签 / 笔记 / 更多（思维导图）。
-/// 单篇解读 / 转写改走助手；不再单独挂 AI 解读与「更多」转写入口。
+/// 本地阅读页：标题 + 可读正文（含标注高亮）；底栏 助手 / 标签 / 笔记 / 已读↔未读。
+/// 思维导图在顶栏 ⋯；单篇解读 / 转写走助手。
 class ItemReadingPage extends StatefulWidget {
   const ItemReadingPage({
     super.key,
@@ -121,10 +121,8 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
   double _readProgress = 0;
   late final ReadingMediaController _pageAudio = ReadingMediaController();
   Timer? _itemPollTimer;
-  Timer? _markReadTimer;
   bool _pageLoading = false;
   String? _pageError;
-  bool _markedRead = false;
   bool _handlingBack = false;
   bool _tagLeaveNudgeDone = false;
   bool _isPro = false;
@@ -154,9 +152,23 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
   double? _selectCoachTipLeft;
   int? _selectCoachUserId;
 
-  /// 停留满此时长才标已读，避免误点进阅读页就从「未读」消失。
-  static const _markReadDelay = Duration(seconds: 5);
   static const _selectCoachDelay = Duration(milliseconds: 2500);
+
+  /// 底栏已读↔未读：一步镂空引导（等选区引导让路后再出）
+  final GlobalKey _readToggleActionKey = GlobalKey();
+  Timer? _readToggleCoachTimer;
+  bool _readToggleCoachScheduled = false;
+  bool _readToggleCoachChecking = false;
+  bool _readToggleCoachConsumed = false;
+  bool _readToggleCoachVisible = false;
+  /// 从选区引导第二步「下一步」接过来时，步标显示 3 / 3
+  bool _readToggleCoachChained = false;
+  Rect? _readToggleCoachHole;
+  double? _readToggleCoachTipTop;
+  double? _readToggleCoachTipLeft;
+  int? _readToggleCoachUserId;
+
+  static const _readToggleCoachDelay = Duration(milliseconds: 1500);
 
   @override
   void initState() {
@@ -183,7 +195,6 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
     if (initial != null) {
       _syncItemPolling(initial);
       if (initial.isSuccess) {
-        _scheduleMarkReadIfNeeded();
         _onItemReadyForReading(initial);
       }
       _scheduleOpenNoteOnLaunch();
@@ -305,8 +316,8 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
     }
     unawaited(Analytics.instance.flush());
     ItemTranscriptRefresh.version.removeListener(_onExternalTranscriptRefresh);
-    _markReadTimer?.cancel();
     _selectCoachTimer?.cancel();
+    _readToggleCoachTimer?.cancel();
     _itemPollTimer?.cancel();
     _summaryPollGen++;
     _mindmapPollGen++;
@@ -347,7 +358,6 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
       _syncItemPolling(item);
       if (item.isSuccess) {
         if (!wasSuccess) {
-          _scheduleMarkReadIfNeeded();
           _onItemReadyForReading(item);
         } else {
           // 重进已成功条目：列表可能仍是旧 segments，补拉转写/AI 进度
@@ -388,7 +398,6 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
         _itemPollTimer?.cancel();
       }
       if (item.isSuccess && !wasSuccess) {
-        _scheduleMarkReadIfNeeded();
         _onItemReadyForReading(item);
       }
     } catch (_) {
@@ -403,6 +412,7 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
     _ensureBackgroundPolling(item);
     _precacheShareCover(item);
     _scheduleSelectCoach();
+    _scheduleReadToggleCoach();
   }
 
   bool get _canShowSelectCoach {
@@ -508,7 +518,7 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
     });
   }
 
-  Future<void> _dismissSelectCoach({bool openNotes = false}) async {
+  Future<void> _dismissSelectCoach({bool endWholeFlow = false}) async {
     _selectCoachTimer?.cancel();
     _selectCoachConsumed = true;
     if (_selectCoachVisible && mounted) {
@@ -521,12 +531,184 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
       _selectCoachHole = null;
     }
     await ReadingSelectCoachPrefs.markSeen(userId: _selectCoachUserId);
-    if (openNotes && mounted) {
-      await _onNote();
+    if (endWholeFlow) {
+      _readToggleCoachTimer?.cancel();
+      _readToggleCoachConsumed = true;
+      _readToggleCoachUserId ??= _selectCoachUserId;
+      await ReadingReadToggleCoachPrefs.markSeen(
+        userId: _readToggleCoachUserId,
+      );
+      return;
     }
   }
 
-  /// 用户已自己划选出工具条：第一步则进笔记步，否则结束。
+  /// 选区第二步 → 已读切换第三步（不进笔记）。
+  Future<void> _goSelectCoachStep3() async {
+    await _dismissSelectCoach();
+    if (!mounted || _readToggleCoachConsumed) return;
+    _readToggleCoachTimer?.cancel();
+    _readToggleCoachScheduled = true;
+    _readToggleCoachUserId ??= _selectCoachUserId;
+    final seen = await ReadingReadToggleCoachPrefs.isSeen(
+      userId: _readToggleCoachUserId,
+    );
+    if (!mounted) return;
+    if (seen) {
+      _readToggleCoachConsumed = true;
+      return;
+    }
+    _readToggleCoachChained = true;
+    await _revealReadToggleCoach();
+  }
+
+  /// 选区引导仍可能出现时，已读切换引导先让路。
+  bool get _selectCoachMayStillAppear {
+    if (_selectCoachConsumed) return false;
+    if (_selectCoachVisible) return true;
+    if (!_item.isSuccess) return false;
+    if ((_item.platform ?? '').toLowerCase() == 'guide') return false;
+    if (_rawBody.isEmpty) return false;
+    if (widget.openNoteOnLaunch) return false;
+    return true;
+  }
+
+  bool get _canShowReadToggleCoach {
+    if (_readToggleCoachConsumed || _readToggleCoachVisible) return false;
+    if (_selectCoachVisible) return false;
+    if (!_item.isSuccess) return false;
+    if ((_item.platform ?? '').toLowerCase() == 'guide') return false;
+    if (widget.openNoteOnLaunch) return false;
+    return true;
+  }
+
+  void _scheduleReadToggleCoach({
+    Duration delay = _readToggleCoachDelay,
+    bool force = false,
+  }) {
+    if (!force && _readToggleCoachScheduled) return;
+    if (!_canShowReadToggleCoach && !force) return;
+    _readToggleCoachScheduled = true;
+    _readToggleCoachTimer?.cancel();
+    _readToggleCoachTimer = Timer(delay, () {
+      unawaited(_maybeShowReadToggleCoach());
+    });
+  }
+
+  Future<void> _maybeShowReadToggleCoach() async {
+    if (!mounted || _readToggleCoachChecking) return;
+    if (!_canShowReadToggleCoach) {
+      if (_selectCoachVisible || _selectCoachMayStillAppear) {
+        _readToggleCoachScheduled = false;
+      }
+      return;
+    }
+    _readToggleCoachChecking = true;
+    try {
+      final session = await AuthRepository().readSession();
+      _readToggleCoachUserId = session?.userId;
+      final seen = await ReadingReadToggleCoachPrefs.isSeen(
+        userId: _readToggleCoachUserId,
+      );
+      if (!mounted) return;
+      if (seen) {
+        _readToggleCoachConsumed = true;
+        return;
+      }
+      if (_selectCoachVisible) {
+        _readToggleCoachScheduled = false;
+        return;
+      }
+      if (_selectCoachMayStillAppear) {
+        final selectSeen = await ReadingSelectCoachPrefs.isSeen(
+          userId: _readToggleCoachUserId,
+        );
+        if (!mounted) return;
+        if (!selectSeen) {
+          _readToggleCoachScheduled = false;
+          return;
+        }
+        _selectCoachConsumed = true;
+      }
+      if (!_canShowReadToggleCoach) {
+        _readToggleCoachScheduled = false;
+        return;
+      }
+      await _revealReadToggleCoach();
+    } finally {
+      _readToggleCoachChecking = false;
+    }
+  }
+
+  Future<void> _revealReadToggleCoach() async {
+    if (!mounted || _readToggleCoachConsumed) return;
+    final needChrome = !_chromeVisible;
+    if (needChrome) {
+      setState(() => _chromeVisible = true);
+      await Future<void>.delayed(
+        _chromeAnim + const Duration(milliseconds: 40),
+      );
+    } else {
+      await Future<void>.delayed(const Duration(milliseconds: 32));
+    }
+    if (!mounted || _readToggleCoachConsumed) return;
+
+    final mq = MediaQuery.of(context);
+    final size = mq.size;
+    var raw = rectForKey(_readToggleActionKey);
+    if (raw == null) {
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      if (!mounted || _readToggleCoachConsumed) return;
+      raw = rectForKey(_readToggleActionKey);
+    }
+
+    Rect? hole;
+    double? tipTop;
+    double? tipLeft;
+    if (raw != null) {
+      const holeH = 46.0;
+      final holeW = (raw.width - 4).clamp(56.0, 78.0);
+      hole = Rect.fromCenter(
+        center: raw.center,
+        width: holeW,
+        height: holeH,
+      );
+      const tipW = 300.0;
+      const tipH = 180.0;
+      const tipGap = 16.0;
+      tipLeft =
+          ((size.width - tipW) / 2).clamp(16.0, size.width - tipW - 16);
+      final tipMin = mq.padding.top + 52.0;
+      tipTop = (hole.top - tipH - tipGap).clamp(tipMin, size.height);
+    }
+
+    if (!mounted || _readToggleCoachConsumed) return;
+    setState(() {
+      _readToggleCoachVisible = true;
+      _readToggleCoachHole = hole;
+      _readToggleCoachTipTop = tipTop;
+      _readToggleCoachTipLeft = tipLeft;
+    });
+  }
+
+  Future<void> _dismissReadToggleCoach() async {
+    _readToggleCoachTimer?.cancel();
+    _readToggleCoachConsumed = true;
+    _readToggleCoachChained = false;
+    if (_readToggleCoachVisible && mounted) {
+      setState(() {
+        _readToggleCoachVisible = false;
+        _readToggleCoachHole = null;
+      });
+    } else {
+      _readToggleCoachVisible = false;
+      _readToggleCoachHole = null;
+    }
+    await ReadingReadToggleCoachPrefs.markSeen(
+      userId: _readToggleCoachUserId,
+    );
+  }
+
+  /// 用户已自己划选出工具条：第一步则进笔记步，第二步则进已读步。
   /// 工具条在 build 中构建，须延后到帧末，避免 setState during build。
   void _onUserDiscoveredSelectionToolbar() {
     if (_selectCoachConsumed && !_selectCoachVisible) return;
@@ -537,7 +719,11 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
         unawaited(_goSelectCoachStep2());
         return;
       }
-      unawaited(_dismissSelectCoach());
+      if (_selectCoachVisible && _selectCoachStep == 2) {
+        unawaited(_goSelectCoachStep3());
+        return;
+      }
+      unawaited(_dismissSelectCoach(endWholeFlow: true));
     });
   }
 
@@ -580,32 +766,23 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
     });
   }
 
-  void _scheduleMarkReadIfNeeded() {
-    if (_markedRead || !_item.isSuccess || !_item.isUnread) return;
-    _markReadTimer?.cancel();
-    _markReadTimer = Timer(_markReadDelay, () {
-      unawaited(_markReadIfNeeded());
-    });
-  }
-
-  Future<void> _markReadIfNeeded() async {
-    _markReadTimer = null;
-    if (_markedRead || !_item.isSuccess || !_item.isUnread) return;
-    _markedRead = true;
+  Future<void> _markAsRead() async {
+    if (!_item.isSuccess || !_item.isUnread) return;
     try {
       final item = await _repo.markAsRead(widget.itemId);
       if (!mounted) return;
       setState(() => _item = item);
+      AppToast.show(context, markedAsReadToast(isPro: _isPro));
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      AppToast.show(context, e.message);
     } catch (_) {
-      _markedRead = false;
+      if (!mounted) return;
+      AppToast.show(context, '操作失败');
     }
   }
 
   Future<void> _markAsUnread() async {
-    _markReadTimer?.cancel();
-    _markReadTimer = null;
-    // 本页停留期间不再自动标已读；下次进入会重新计时。
-    _markedRead = true;
     try {
       final item = await _repo.markAsUnread(widget.itemId);
       if (!mounted) return;
@@ -613,26 +790,23 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
       AppToast.show(context, markedAsUnreadToast(isPro: _isPro));
     } on ApiException catch (e) {
       if (!mounted) return;
-      _markedRead = false;
       AppToast.show(context, e.message);
     } catch (_) {
       if (!mounted) return;
-      _markedRead = false;
       AppToast.show(context, '操作失败');
     }
   }
 
   /// 离开时是否要先问「还没有标签」。为 true 时系统右滑会被关掉，改由左缘手势触发返回。
+  /// 仅已读（含本页手动标已读）且仍无标签时轻推，与自动停留解耦。
   bool get _shouldNudgeOnLeave {
-    final engaged = _markedRead ||
-        DateTime.now().difference(_openedAt) >= _markReadDelay;
     return _item.isSuccess &&
+        !_item.isUnread &&
         _itemTags.isEmpty &&
-        !_tagLeaveNudgeDone &&
-        engaged;
+        !_tagLeaveNudgeDone;
   }
 
-  /// 离开阅读页：若已认真看过且仍无标签，轻推打标（可跳过）。
+  /// 离开阅读页：若已读且仍无标签，轻推打标（可跳过）。
   /// 需要拦截时 [PopScope.canPop] 为 false，须用 [Navigator.pop] 强制出栈。
   Future<void> _handleBack() async {
     if (widget.embedded) return;
@@ -693,7 +867,6 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
             setState(() => _item = refreshed);
             _syncItemPolling(refreshed);
             if (refreshed.isSuccess && !wasSuccess) {
-              _scheduleMarkReadIfNeeded();
               _onItemReadyForReading(refreshed);
             }
           } catch (_) {}
@@ -1744,19 +1917,6 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
     }
   }
 
-  /// 更多操作 sheet（思维导图）；转写请走助手。
-  Future<void> _onMore() async {
-    final action = await showReadingMoreSheet(
-      context,
-      mindmapPending: _item.hasMindmapPending,
-    );
-    if (!mounted || action == null) return;
-    switch (action) {
-      case ReadingMoreAction.mindmap:
-        await _openMindmapSheet();
-    }
-  }
-
   void _syncItemTagsMeta(AiTagsMeta meta) {
     if (!mounted) return;
     final prev = _item.aiMeta.tags;
@@ -2399,7 +2559,10 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
                         showBack: !widget.embedded,
                         menuEnabled: true,
                         editEnabled: canRead,
-                        showMarkUnread: !_item.isUnread,
+                        showMarkRead: canRead && _item.isUnread,
+                        showMarkUnread: canRead && !_item.isUnread,
+                        showMindmap: canRead,
+                        mindmapPending: _item.hasMindmapPending,
                         isPro: _isPro,
                         showTranscript: _showTopTranscript,
                         onTranscript: () =>
@@ -2409,7 +2572,9 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
                         onCopyLink: _copyLink,
                         onReparse: _reparseItem,
                         onDelete: _confirmDelete,
+                        onMarkRead: () => unawaited(_markAsRead()),
                         onMarkUnread: _markAsUnread,
+                        onMindmap: () => unawaited(_openMindmapSheet()),
                         onFontSize: _openFontSizeSheet,
                       ),
                       if (canRead)
@@ -2485,11 +2650,26 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
                                       label: '笔记',
                                       onTap: () => unawaited(_onNote()),
                                     ),
-                                    _ActionItem(
-                                      icon: Icons.more_vert,
-                                      label: '更多',
-                                      onTap: _onMore,
-                                    ),
+                                    if (_item.isUnread)
+                                      _ActionItem(
+                                        key: _readToggleActionKey,
+                                        icon: Icons.check_rounded,
+                                        label: markAsReadShortLabel(
+                                          isPro: _isPro,
+                                        ),
+                                        onTap: () =>
+                                            unawaited(_markAsRead()),
+                                      )
+                                    else
+                                      _ActionItem(
+                                        key: _readToggleActionKey,
+                                        icon: Icons.mark_email_unread_outlined,
+                                        label: markAsUnreadShortLabel(
+                                          isPro: _isPro,
+                                        ),
+                                        onTap: () =>
+                                            unawaited(_markAsUnread()),
+                                      ),
                                   ],
                                 ),
                               ),
@@ -2550,15 +2730,18 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
             Positioned.fill(
               child: _selectCoachStep == 1
                   ? CoachHoleOverlay(
-                      onBarrierTap: () =>
-                          unawaited(_dismissSelectCoach()),
+                      onBarrierTap: () => unawaited(
+                        _dismissSelectCoach(endWholeFlow: true),
+                      ),
                       tooltip: CoachTooltipCard(
-                        stepLabel: '1 / 2',
+                        stepLabel: '1 / 3',
                         title: '选中文字',
                         message: '长按并拖选一段，会出现高亮、批注、分享等工具。',
                         skipLabel: '跳过',
                         confirmLabel: '下一步',
-                        onSkip: () => unawaited(_dismissSelectCoach()),
+                        onSkip: () => unawaited(
+                          _dismissSelectCoach(endWholeFlow: true),
+                        ),
                         onConfirm: () => unawaited(_goSelectCoachStep2()),
                       ),
                     )
@@ -2567,23 +2750,44 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
                       holeRadius: 16,
                       tooltipTop: _selectCoachTipTop,
                       tooltipLeft: _selectCoachTipLeft,
-                      onHoleTap: () => unawaited(
-                        _dismissSelectCoach(openNotes: true),
+                      onHoleTap: () => unawaited(_goSelectCoachStep3()),
+                      onBarrierTap: () => unawaited(
+                        _dismissSelectCoach(endWholeFlow: true),
                       ),
-                      onBarrierTap: () =>
-                          unawaited(_dismissSelectCoach()),
                       tooltip: CoachTooltipCard(
-                        stepLabel: '2 / 2',
+                        stepLabel: '2 / 3',
                         title: '笔记',
                         message: '高亮、批注、想法都在这里，点开就能看到。',
                         skipLabel: '跳过',
-                        confirmLabel: '试一下',
-                        onSkip: () => unawaited(_dismissSelectCoach()),
-                        onConfirm: () => unawaited(
-                          _dismissSelectCoach(openNotes: true),
+                        confirmLabel: '下一步',
+                        onSkip: () => unawaited(
+                          _dismissSelectCoach(endWholeFlow: true),
                         ),
+                        onConfirm: () => unawaited(_goSelectCoachStep3()),
                       ),
                     ),
+            ),
+          if (_readToggleCoachVisible)
+            Positioned.fill(
+              child: CoachHoleOverlay(
+                hole: _readToggleCoachHole,
+                holeRadius: 16,
+                tooltipTop: _readToggleCoachTipTop,
+                tooltipLeft: _readToggleCoachTipLeft,
+                onHoleTap: () => unawaited(_dismissReadToggleCoach()),
+                onBarrierTap: () => unawaited(_dismissReadToggleCoach()),
+                tooltip: CoachTooltipCard(
+                  stepLabel: _readToggleCoachChained ? '3 / 3' : '1 / 1',
+                  title: _isPro ? '已阅切换' : '已读切换',
+                  message: _isPro
+                      ? '读完点「已阅」记下；点错了还能切回「待阅」。'
+                      : '读完点「已读」记下；点错了还能切回「未读」。',
+                  skipLabel: '跳过',
+                  confirmLabel: '知道了',
+                  onSkip: () => unawaited(_dismissReadToggleCoach()),
+                  onConfirm: () => unawaited(_dismissReadToggleCoach()),
+                ),
+              ),
             ),
         ],
       ),
@@ -3711,12 +3915,17 @@ class _ReadingTopBar extends StatelessWidget {
     required this.onEditContent,
     required this.onEditTitle,
     required this.onFontSize,
+    this.onMarkRead,
     this.onMarkUnread,
+    this.onMindmap,
     this.onTranscript,
     this.showBack = true,
     this.menuEnabled = true,
     this.editEnabled = false,
+    this.showMarkRead = false,
     this.showMarkUnread = false,
+    this.showMindmap = false,
+    this.mindmapPending = false,
     this.showTranscript = false,
     this.isPro = false,
   });
@@ -3728,12 +3937,17 @@ class _ReadingTopBar extends StatelessWidget {
   final VoidCallback onEditContent;
   final VoidCallback onEditTitle;
   final VoidCallback onFontSize;
+  final VoidCallback? onMarkRead;
   final VoidCallback? onMarkUnread;
+  final VoidCallback? onMindmap;
   final VoidCallback? onTranscript;
   final bool showBack;
   final bool menuEnabled;
   final bool editEnabled;
+  final bool showMarkRead;
   final bool showMarkUnread;
+  final bool showMindmap;
+  final bool mindmapPending;
   final bool showTranscript;
   final bool isPro;
 
@@ -3808,6 +4022,8 @@ class _ReadingTopBar extends StatelessWidget {
                   onSelected: (value) {
                     if (value == 'editTitle') onEditTitle();
                     if (value == 'edit') onEditContent();
+                    if (value == 'mindmap') onMindmap?.call();
+                    if (value == 'read') onMarkRead?.call();
                     if (value == 'unread') onMarkUnread?.call();
                     if (value == 'copy') onCopyLink();
                     if (value == 'reparse') onReparse();
@@ -3834,6 +4050,34 @@ class _ReadingTopBar extends StatelessWidget {
                         child: Text(
                           '编辑正文',
                           style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                            color: _text,
+                          ),
+                        ),
+                      ),
+                    if (showMindmap)
+                      PopupMenuItem<String>(
+                        value: 'mindmap',
+                        height: 44,
+                        child: Text(
+                          mindmapPending ? '思维导图生成中…' : '思维导图',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                            color: mindmapPending
+                                ? _text.withValues(alpha: 0.45)
+                                : _text,
+                          ),
+                        ),
+                      ),
+                    if (showMarkRead)
+                      PopupMenuItem<String>(
+                        value: 'read',
+                        height: 44,
+                        child: Text(
+                          markAsReadLabel(isPro: isPro),
+                          style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w500,
                             color: _text,
@@ -4051,7 +4295,6 @@ class _ReadingFailedCard extends StatelessWidget {
   }
 }
 
-/// 底栏助手入口：胶囊外独立圆钮，✦ 与「助手」都包在圆内。
 class _AgentActionItem extends StatelessWidget {
   const _AgentActionItem({required this.onTap});
 
