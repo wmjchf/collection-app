@@ -741,12 +741,13 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       refreshTick: widget.refreshTick + _tabletListTick,
       trailing: _tabletAddButton(),
       autoSelectFirst: false,
-      showMediaKinds: true,
+      showMediaKinds: false,
+      showTimePeriods: true,
       agentHostActive: widget.isActive,
-      loader: ({required limit, required offset, mediaKind}) =>
+      loader: ({required limit, required offset, mediaKind, period}) =>
           _filtersRepo.listItems(
         filter: library ? 'all' : 'unread',
-        mediaKind: mediaKind,
+        period: period,
         limit: limit,
         offset: offset,
       ),

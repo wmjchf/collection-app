@@ -15,6 +15,9 @@ const MEDIA_CODES = ['article', 'gallery', 'video'];
 /** 时间窗筛选（首页整库；不进系统导航瓷砖） */
 const TIME_CODES = ['week', 'month'];
 
+/** 可叠加的收录时间窗（如未读 + 本周） */
+const PERIOD_CODES = ['today', 'week', 'month'];
+
 /** 「其他」分区（一期已不在导航展示；保留 archived 等 DB 行供 API） */
 const OTHER_CODES = [];
 
@@ -30,12 +33,17 @@ function baseWhere() {
   return `i.user_id = :userId AND i.deleted_at IS NULL AND i.is_archived = 0`;
 }
 
+function isTimeFilterCode(code) {
+  return code === 'today' || code === 'week' || code === 'month';
+}
+
 /**
  * @param {string} code
  * @param {{ dayStart?: Date, dayEnd?: Date, weekStart?: Date, monthStart?: Date }} [range]
  * @param {string|null} [mediaKind] article|gallery|video；与状态筛选叠加
+ * @param {string|null} [period] today|week|month；与状态筛选叠加（filter 已是时间窗时忽略）
  */
-function filterClause(code, range = {}, mediaKind = null) {
+function filterClause(code, range = {}, mediaKind = null, period = null) {
   let where;
   switch (code) {
     case 'unread':
@@ -77,6 +85,9 @@ function filterClause(code, range = {}, mediaKind = null) {
   }
   if (mediaKind && MEDIA_CODES.includes(mediaKind) && !MEDIA_CODES.includes(code)) {
     where = `${where} AND i.media_kind = :mediaKind`;
+  }
+  if (period && PERIOD_CODES.includes(period) && !isTimeFilterCode(code)) {
+    where = `${where} AND i.created_at >= :periodStart AND i.created_at < :periodEnd`;
   }
   return where;
 }
@@ -130,11 +141,20 @@ function periodStartFor(code, range) {
   return range.dayStart;
 }
 
-function bindFilterParams(code, range, userId, mediaKind = null) {
+function resolvePeriod(period) {
+  if (period && PERIOD_CODES.includes(period)) return period;
+  return null;
+}
+
+function bindFilterParams(code, range, userId, mediaKind = null, period = null) {
   const params = { userId };
-  if (code === 'today' || code === 'week' || code === 'month') {
+  if (isTimeFilterCode(code)) {
     params.dayStart = periodStartFor(code, range);
     params.dayEnd = range.dayEnd;
+  }
+  if (period && PERIOD_CODES.includes(period) && !isTimeFilterCode(code)) {
+    params.periodStart = periodStartFor(period, range);
+    params.periodEnd = range.dayEnd;
   }
   if (code === 'recent_read') {
     params.recentReadSince = range.recentReadSince;
@@ -144,9 +164,9 @@ function bindFilterParams(code, range, userId, mediaKind = null) {
   return params;
 }
 
-async function countByFilter(userId, code, range, mediaKind = null) {
-  const where = filterClause(code, range, mediaKind);
-  const params = bindFilterParams(code, range, userId, mediaKind);
+async function countByFilter(userId, code, range, mediaKind = null, period = null) {
+  const where = filterClause(code, range, mediaKind, period);
+  const params = bindFilterParams(code, range, userId, mediaKind, period);
   const [rows] = await pool.execute(
     `SELECT COUNT(*) AS cnt FROM items i WHERE ${where}`,
     params,
@@ -237,11 +257,18 @@ function assertSystemFilter(code) {
  * 按系统筛选列出条目
  * @param {object} [options]
  * @param {string} [options.mediaKind] article|gallery|video，与状态筛选叠加
+ * @param {string} [options.period] today|week|month，与状态筛选叠加
  */
 async function listItemsBySystemFilter(
   userId,
   code,
-  { tzOffsetMinutes = 480, limit = 50, offset = 0, mediaKind = null } = {},
+  {
+    tzOffsetMinutes = 480,
+    limit = 50,
+    offset = 0,
+    mediaKind = null,
+    period = null,
+  } = {},
 ) {
   assertSystemFilter(code);
   const kind =
@@ -251,13 +278,17 @@ async function listItemsBySystemFilter(
   if (mediaKind && !kind) {
     throw Object.assign(new Error('未知的内容类型'), { status: 400 });
   }
+  const periodCode = resolvePeriod(period);
+  if (period && !periodCode) {
+    throw Object.assign(new Error('未知的时间范围'), { status: 400 });
+  }
   const range = todayRange(tzOffsetMinutes);
-  const where = filterClause(code, range, kind);
+  const where = filterClause(code, range, kind, periodCode);
   const order = orderClause(code);
   const safeLimit = Math.min(Math.max(Number(limit) || 50, 1), 100);
   const safeOffset = Math.max(Number(offset) || 0, 0);
 
-  const params = bindFilterParams(code, range, userId, kind);
+  const params = bindFilterParams(code, range, userId, kind, periodCode);
 
   const [rows] = await pool.execute(
     `SELECT i.*
@@ -268,11 +299,12 @@ async function listItemsBySystemFilter(
     params,
   );
 
-  const total = await countByFilter(userId, code, range, kind);
+  const total = await countByFilter(userId, code, range, kind, periodCode);
 
   return {
     filter: code,
     mediaKind: kind,
+    period: periodCode,
     total,
     items: rows,
     limit: safeLimit,
@@ -284,6 +316,7 @@ module.exports = {
   SYSTEM_CODES,
   MEDIA_CODES,
   TIME_CODES,
+  PERIOD_CODES,
   OTHER_CODES,
   ALL_FILTER_CODES,
   listSystemFilters,

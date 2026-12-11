@@ -39,6 +39,13 @@ class _SystemFilterListPageState extends State<SystemFilterListPage>
     (code: 'video', label: '视频'),
   ];
 
+  static const _timePeriods = <({String? code, String label})>[
+    (code: null, label: '全部'),
+    (code: 'today', label: '今天'),
+    (code: 'week', label: '本周'),
+    (code: 'month', label: '本月'),
+  ];
+
   final _repo = SystemFiltersRepository();
   final _itemsRepo = ItemsRepository();
   final _scroll = ScrollController();
@@ -48,8 +55,11 @@ class _SystemFilterListPageState extends State<SystemFilterListPage>
   bool _loadingMore = false;
   String? _error;
 
-  /// 状态列表内的形态筛选（未读 / 所有 / 今天 / 最近阅读 / 批注等）。
+  /// 状态列表内的形态筛选（所有 / 今天 / 最近阅读 / 批注等；未读改时间筛）。
   String? _mediaKind;
+
+  /// 未读列表：今天 / 本周 / 本月（与 filter=unread 叠加）。
+  String? _period;
 
   bool _selecting = false;
   final Set<int> _selectedIds = {};
@@ -57,13 +67,14 @@ class _SystemFilterListPageState extends State<SystemFilterListPage>
 
   bool get _hasMore => _items.length < _total;
   bool get _isUntagged => widget.code == 'untagged';
+  bool get _showTimePeriods => widget.code == 'unread';
   bool get _showMediaKinds =>
-      widget.code == 'unread' ||
-      widget.code == 'all' ||
-      widget.code == 'today' ||
-      widget.code == 'recent_read' ||
-      widget.code == 'untagged' ||
-      widget.code == 'annotated';
+      !_showTimePeriods &&
+      (widget.code == 'all' ||
+          widget.code == 'today' ||
+          widget.code == 'recent_read' ||
+          widget.code == 'untagged' ||
+          widget.code == 'annotated');
   bool get _allSelected =>
       _items.isNotEmpty && _selectedIds.length >= _items.length;
 
@@ -74,6 +85,7 @@ class _SystemFilterListPageState extends State<SystemFilterListPage>
   Map<String, Object?> get dwellProps => {
         'filter': widget.code,
         if (_mediaKind != null) 'media_kind': _mediaKind,
+        if (_period != null) 'period': _period,
       };
 
   @override
@@ -170,7 +182,8 @@ class _SystemFilterListPageState extends State<SystemFilterListPage>
     try {
       final result = await _repo.listItems(
         filter: widget.code,
-        mediaKind: _mediaKind,
+        mediaKind: _showMediaKinds ? _mediaKind : null,
+        period: _showTimePeriods ? _period : null,
         limit: kItemsPageSize,
         offset: 0,
       );
@@ -202,7 +215,24 @@ class _SystemFilterListPageState extends State<SystemFilterListPage>
     _load(reset: true);
   }
 
+  void _selectPeriod(String? code) {
+    if (!_showTimePeriods || _period == code) return;
+    setState(() => _period = code);
+    _load(reset: true);
+  }
+
   IconData get _emptyIcon {
+    if (_showTimePeriods) {
+      switch (_period) {
+        case 'today':
+          return Icons.calendar_today_outlined;
+        case 'week':
+        case 'month':
+          return Icons.date_range_outlined;
+        default:
+          return Icons.mark_email_unread_outlined;
+      }
+    }
     switch (_mediaKind) {
       case 'article':
         return Icons.article_outlined;
@@ -234,7 +264,8 @@ class _SystemFilterListPageState extends State<SystemFilterListPage>
     try {
       final result = await _repo.listItems(
         filter: widget.code,
-        mediaKind: _mediaKind,
+        mediaKind: _showMediaKinds ? _mediaKind : null,
+        period: _showTimePeriods ? _period : null,
         limit: kItemsPageSize,
         offset: _items.length,
       );
@@ -392,7 +423,14 @@ class _SystemFilterListPageState extends State<SystemFilterListPage>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if (_showMediaKinds) ...[
+                          if (_showTimePeriods) ...[
+                            _MediaKindBar(
+                              kinds: _timePeriods,
+                              selected: _period,
+                              onSelect: _selectPeriod,
+                            ),
+                            const SizedBox(height: 12),
+                          ] else if (_showMediaKinds) ...[
                             _MediaKindBar(
                               kinds: _mediaKinds,
                               selected: _mediaKind,

@@ -441,7 +441,7 @@ class _CollectionPageState extends State<CollectionPage> {
         _TabletBrowse(
           title: tag.name,
           openEntry: 'tag',
-          loader: ({required limit, required offset, mediaKind}) =>
+          loader: ({required limit, required offset, mediaKind, period}) =>
               _tagsRepo.listTagItems(
             tag.id,
             limit: limit,
@@ -476,7 +476,7 @@ class _CollectionPageState extends State<CollectionPage> {
         _TabletBrowse(
           title: module.name,
           openEntry: 'library',
-          loader: ({required limit, required offset, mediaKind}) =>
+          loader: ({required limit, required offset, mediaKind, period}) =>
               _tagModulesRepo.listModuleItems(
             module.id,
             limit: limit,

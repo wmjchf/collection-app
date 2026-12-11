@@ -26,7 +26,9 @@ router.post('/', async (req, res, next) => {
 
 /**
  * GET /api/items?filter=unread|all|today|week|month|untagged|annotated|recent_read|archived|article|gallery|video
- * Query: tzOffsetMinutes, limit, offset, mediaKind（可选 article|gallery|video，与状态筛选叠加）
+ * Query: tzOffsetMinutes, limit, offset,
+ *   mediaKind（可选 article|gallery|video，与状态筛选叠加）
+ *   period（可选 today|week|month，与状态筛选叠加；filter 已是时间窗时忽略）
  * today/week/month：按客户端时区，今天 / 本周一至今 / 本月 1 日至今（created_at）
  */
 router.get('/', async (req, res, next) => {
@@ -43,11 +45,17 @@ router.get('/', async (req, res, next) => {
       mediaKindRaw == null || String(mediaKindRaw).trim() === ''
         ? null
         : String(mediaKindRaw).trim();
+    const periodRaw = req.query.period;
+    const period =
+      periodRaw == null || String(periodRaw).trim() === ''
+        ? null
+        : String(periodRaw).trim();
     const result = await itemService.listBySystemFilter(req.auth.userId, filter, {
       tzOffsetMinutes: Number(req.query.tzOffsetMinutes ?? 480),
       limit: Number(req.query.limit ?? 50),
       offset: Number(req.query.offset ?? 0),
       mediaKind,
+      period,
     });
     return res.json(result);
   } catch (err) {

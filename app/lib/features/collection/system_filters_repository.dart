@@ -56,6 +56,7 @@ class SystemFiltersRepository {
   Future<({List<CollectionItem> items, int total})> listItems({
     required String filter,
     String? mediaKind,
+    String? period,
     int limit = 50,
     int offset = 0,
   }) async {
@@ -63,9 +64,13 @@ class SystemFiltersRepository {
     final kindQs = (mediaKind != null && mediaKind.isNotEmpty)
         ? '&mediaKind=$mediaKind'
         : '';
+    final periodQs = (period != null && period.isNotEmpty)
+        ? '&period=$period'
+        : '';
     final json = await _api.get(
       '/api/items?filter=$filter'
       '$kindQs'
+      '$periodQs'
       '&tzOffsetMinutes=$_tzOffsetMinutes'
       '&limit=$limit&offset=$offset',
       accessToken: token,

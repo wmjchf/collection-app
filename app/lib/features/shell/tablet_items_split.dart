@@ -8,7 +8,12 @@ import 'package:super_collection/features/items/item_models.dart';
 import 'package:super_collection/features/items/item_reading_page.dart';
 
 typedef TabletItemsLoader = Future<({List<CollectionItem> items, int total})>
-    Function({required int limit, required int offset, String? mediaKind});
+    Function({
+      required int limit,
+      required int offset,
+      String? mediaKind,
+      String? period,
+    });
 
 /// iPad 分栏：左条目列表（分页）| 右嵌入阅读（无返回）。
 class TabletItemsSplit extends StatefulWidget {
@@ -25,6 +30,7 @@ class TabletItemsSplit extends StatefulWidget {
     this.refreshTick = 0,
     this.autoSelectFirst = true,
     this.showMediaKinds = false,
+    this.showTimePeriods = false,
     this.agentHostActive = true,
   });
 
@@ -46,6 +52,9 @@ class TabletItemsSplit extends StatefulWidget {
   /// 是否显示「全部 / 文章 / 图集 / 视频」（对齐手机系统筛选列表）
   final bool showMediaKinds;
 
+  /// 是否显示「全部 / 今天 / 本周 / 本月」（未读等时间筛）
+  final bool showTimePeriods;
+
   /// 当前页是否可见（IndexedStack 下仅可见 Tab 承接助手）
   final bool agentHostActive;
 
@@ -63,6 +72,13 @@ class _TabletItemsSplitState extends State<TabletItemsSplit> {
     (code: 'article', label: '文章'),
     (code: 'gallery', label: '图集'),
     (code: 'video', label: '视频'),
+  ];
+
+  static const _timePeriods = <({String? code, String label})>[
+    (code: null, label: '全部'),
+    (code: 'today', label: '今天'),
+    (code: 'week', label: '本周'),
+    (code: 'month', label: '本月'),
   ];
 
   String _subtitle(CollectionItem item) {
@@ -88,6 +104,7 @@ class _TabletItemsSplitState extends State<TabletItemsSplit> {
   int? _selectedId;
   CollectionItem? _selectedItem;
   String? _mediaKind;
+  String? _period;
 
   bool get _hasMore => _items.length < _total;
 
@@ -104,6 +121,7 @@ class _TabletItemsSplitState extends State<TabletItemsSplit> {
     if (widget.refreshTick != oldWidget.refreshTick ||
         widget.title != oldWidget.title) {
       _mediaKind = null;
+      _period = null;
       _load(reset: true);
     }
   }
@@ -129,6 +147,16 @@ class _TabletItemsSplitState extends State<TabletItemsSplit> {
     _load(reset: true);
   }
 
+  void _selectPeriod(String? code) {
+    if (!widget.showTimePeriods || _period == code) return;
+    setState(() {
+      _period = code;
+      _selectedId = null;
+      _selectedItem = null;
+    });
+    _load(reset: true);
+  }
+
   Future<void> _load({required bool reset}) async {
     if (reset) {
       setState(() {
@@ -141,6 +169,7 @@ class _TabletItemsSplitState extends State<TabletItemsSplit> {
         limit: 40,
         offset: 0,
         mediaKind: widget.showMediaKinds ? _mediaKind : null,
+        period: widget.showTimePeriods ? _period : null,
       );
       if (!mounted) return;
       setState(() {
@@ -187,6 +216,7 @@ class _TabletItemsSplitState extends State<TabletItemsSplit> {
         limit: 40,
         offset: _items.length,
         mediaKind: widget.showMediaKinds ? _mediaKind : null,
+        period: widget.showTimePeriods ? _period : null,
       );
       if (!mounted) return;
       setState(() {
@@ -234,7 +264,19 @@ class _TabletItemsSplitState extends State<TabletItemsSplit> {
           onBack: widget.onBack,
           trailing: widget.trailing,
         ),
-        if (widget.showMediaKinds)
+        if (widget.showTimePeriods)
+          Material(
+            color: Colors.white,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+              child: _MediaKindBar(
+                kinds: _timePeriods,
+                selected: _period,
+                onSelect: _selectPeriod,
+              ),
+            ),
+          )
+        else if (widget.showMediaKinds)
           Material(
             color: Colors.white,
             child: Padding(
