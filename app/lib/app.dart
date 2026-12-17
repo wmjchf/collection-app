@@ -37,15 +37,22 @@ class _SuperCollectionAppState extends State<SuperCollectionApp> {
   Future<void> _listenLinks() async {
     await ShareInbound.start();
     final appLinks = AppLinks();
+    // 冷启动 getInitialLink 与 uriLinkStream 常会投同一 URI；stream 侧跳过一次。
+    Uri? skipOnce;
     try {
       final initial = await appLinks.getInitialLink();
       if (initial != null) {
+        skipOnce = initial;
         await ShortcutInbound.handleUri(initial);
       }
     } catch (_) {}
-    _linkSub = appLinks.uriLinkStream.listen(
-      (uri) => ShortcutInbound.handleUri(uri),
-    );
+    _linkSub = appLinks.uriLinkStream.listen((uri) {
+      if (skipOnce != null && uri.toString() == skipOnce.toString()) {
+        skipOnce = null;
+        return;
+      }
+      ShortcutInbound.handleUri(uri);
+    });
   }
 
   @override

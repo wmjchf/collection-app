@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:super_collection/core/network/api_client.dart';
 import 'package:super_collection/core/network/media_http_headers.dart';
 import 'package:super_collection/core/ui/app_subpage_app_bar.dart';
+import 'package:super_collection/core/ui/parse_progress_banner.dart';
+import 'package:super_collection/core/ui/parse_progress_controller.dart';
 import 'package:super_collection/features/auth/auth_repository.dart';
 import 'package:super_collection/features/shortcuts/app_navigator.dart';
 import 'package:super_collection/features/shortcuts/shortcut_inbound.dart';
@@ -168,28 +170,39 @@ class _ShareLandingPageState extends State<ShareLandingPage> {
               : _buildBody(),
       bottomNavigationBar: showCollectBar
           ? SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(22, 8, 22, 16),
-                child: FilledButton(
-                  onPressed: (_saving || !hasUrl) ? null : _collect,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: _blue,
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor: _blue.withValues(alpha: 0.35),
-                    disabledForegroundColor: Colors.white70,
-                    minimumSize: const Size.fromHeight(48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(999),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: ParseProgressBanner(
+                      controller: ParseProgressController.instance,
                     ),
                   ),
-                  child: Text(
-                    _saving ? '收藏中…' : '收藏原文',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(22, 0, 22, 16),
+                    child: FilledButton(
+                      onPressed: (_saving || !hasUrl) ? null : _collect,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: _blue,
+                        foregroundColor: Colors.white,
+                        disabledBackgroundColor: _blue.withValues(alpha: 0.35),
+                        disabledForegroundColor: Colors.white70,
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                      ),
+                      child: Text(
+                        _saving ? '收藏中…' : '收藏原文',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
             )
           : null,

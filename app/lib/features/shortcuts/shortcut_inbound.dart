@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:super_collection/core/analytics/analytics.dart';
 import 'package:super_collection/core/network/api_client.dart';
 import 'package:super_collection/core/network/client_page_fetch.dart';
+import 'package:super_collection/core/ui/parse_progress_controller.dart';
 import 'package:super_collection/core/ui/parse_progress_tracker.dart';
 import 'package:super_collection/core/utils/clipboard_utils.dart';
 import 'package:super_collection/core/utils/link_utils.dart';
@@ -17,7 +18,10 @@ class ShortcutInbound {
   ShortcutInbound._();
 
   static const _pendingKey = 'pending_shortcut_uri';
+  static const _shareDedupWindow = Duration(seconds: 2);
   static bool _handling = false;
+  static String? _lastShareCode;
+  static DateTime? _lastShareAt;
 
   static bool get _overlayReady {
     final ctx = ClientPageFetch.overlayContext;
@@ -65,9 +69,18 @@ class ShortcutInbound {
   }
 
   /// 打开分享对照页；导航未就绪时挂起，等 [flushPending]。
+  /// 同 code 短时去重，避免 getInitialLink + stream / pending flush 双开。
   static Future<void> openShareLanding(String code) async {
     final c = code.trim();
     if (c.isEmpty) return;
+
+    final now = DateTime.now();
+    if (_lastShareCode == c &&
+        _lastShareAt != null &&
+        now.difference(_lastShareAt!) < _shareDedupWindow) {
+      return;
+    }
+
     if (!_navReady) {
       await _storePending(
         Uri(scheme: 'supercollection', host: 'share', queryParameters: {
@@ -77,6 +90,9 @@ class ShortcutInbound {
       );
       return;
     }
+
+    _lastShareCode = c;
+    _lastShareAt = now;
     final nav = AppNavigator.key.currentState!;
     await nav.push(
       MaterialPageRoute<void>(
@@ -161,13 +177,26 @@ class ShortcutInbound {
         ParseProgressTracker.cancel();
         AppNavigator.showSnackBar('该链接已收藏');
       } else {
+        final fromShareLanding = saveSource == 'share_landing';
         // ignore: unawaited_futures
         ParseProgressTracker.watchItem(
           result.item.id,
           initialStatus: result.item.status,
           platform: result.item.platform,
           url: result.item.canonicalUrl ?? result.item.url,
+          onSettled: fromShareLanding
+              ? () async {
+                  // 分享页：解析完成后再提示，避免入库瞬间就弹「已加入收藏」
+                  if (ParseProgressController.instance.phase ==
+                      ParseProgressPhase.success) {
+                    AppNavigator.showSnackBar('已加入收藏');
+                  }
+                }
+              : null,
         );
+        if (!fromShareLanding) {
+          AppNavigator.showSnackBar('已加入收藏');
+        }
       }
     } on ApiException catch (e) {
       ParseProgressTracker.cancel();
