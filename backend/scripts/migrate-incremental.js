@@ -59,6 +59,7 @@ const MIGRATION_FILES = [
   '049_tag_parent.sql',
   '050_share_snapshots.sql',
   '051_share_snapshots_entry_title.sql',
+  '052_share_landing_events.sql',
 ];
 
 async function getConnection() {

@@ -127,6 +127,14 @@
       <div id="userBadge" class="user-badge" hidden></div>
       <div class="grid" id="kpis"></div>
 
+      <div class="card section" id="shareLandingSection">
+        <h2>分享落地页</h2>
+        <p class="muted" style="margin:0 0 10px;font-size:13px">
+          公开页 /s/… · 按浏览器访客去重 · 与所选用户无关
+        </p>
+        <div class="grid" id="shareLandingKpis"></div>
+      </div>
+
       <div class="card section" id="usageSection">
         <h2>本月 AI Token 用量（按用户）</h2>
         <p class="muted" style="margin:0 0 10px;font-size:13px" id="usageHint">
@@ -662,6 +670,12 @@
             trial.currentlyActivePaidUsers ?? 0,
             '太子/帝王 · 未过期',
           ),
+        ].join('');
+
+        const sl = data.shareLanding || {};
+        $('shareLandingKpis').innerHTML = [
+          kpi('进来人数', sl.openUsers ?? 0, `次数 ${fmtNum(sl.openCount ?? 0)}`),
+          kpi('下载人数', sl.downloadUsers ?? 0, `次数 ${fmtNum(sl.downloadCount ?? 0)}`),
         ].join('');
 
         usageTable(data);

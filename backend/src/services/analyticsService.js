@@ -3,6 +3,7 @@
 const { pool } = require('../db');
 const subscriptionService = require('./subscriptionService');
 const usageService = require('./usageService');
+const shareLandingStats = require('./shareLandingStats');
 
 const ALLOWED_EVENTS = new Set([
   'app_open',
@@ -1017,7 +1018,7 @@ async function getSummary(days = 7, userId = null) {
   const saveFail = byName.item_save_fail || 0;
   const parseReady = byName.parse_ready || 0;
   const parseFail = byName.parse_fail || 0;
-  const [journey, selectedUser, trial, usage, embeddingCost, retention] =
+  const [journey, selectedUser, trial, usage, embeddingCost, retention, shareLanding] =
     await Promise.all([
       journeyPromise,
       uid ? getUserMeta(uid, start) : Promise.resolve(null),
@@ -1025,6 +1026,7 @@ async function getSummary(days = 7, userId = null) {
       usageService.getUsageLeaderboard({ userId: uid, limit: uid ? 1 : 100 }),
       usageService.getEmbeddingCostSummary({ userId: uid }),
       getRetention(start, uid),
+      shareLandingStats.getSummary(start),
     ]);
 
   return {
@@ -1037,6 +1039,7 @@ async function getSummary(days = 7, userId = null) {
     usage,
     embeddingCost,
     retention,
+    shareLanding,
     byName,
     dau: dauRows.map((r) => ({
       date: r.d instanceof Date ? r.d.toISOString().slice(0, 10) : String(r.d),

@@ -750,6 +750,49 @@
         });
       }
 
+      var VISITOR_KEY = "zouzhe_share_vid";
+      function visitorId() {
+        try {
+          var id = localStorage.getItem(VISITOR_KEY) || "";
+          if (/^[A-Za-z0-9_-]{8,64}$/.test(id)) return id;
+          id = "v" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+          id = id.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);
+          localStorage.setItem(VISITOR_KEY, id);
+          return id;
+        } catch (e) {
+          return "anon" + Date.now().toString(36);
+        }
+      }
+      function trackShare(name) {
+        if (!shareCode) return;
+        var payload = JSON.stringify({ name: name, visitorId: visitorId() });
+        var url = "/api/public/shares/" + encodeURIComponent(shareCode) + "/events";
+        try {
+          if (navigator.sendBeacon) {
+            var blob = new Blob([payload], { type: "application/json" });
+            if (navigator.sendBeacon(url, blob)) return;
+          }
+        } catch (e) {}
+        try {
+          fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: payload,
+            credentials: "omit",
+            keepalive: true,
+          }).catch(function () {});
+        } catch (e2) {}
+      }
+      function bindDownloadTrack(el) {
+        if (!el) return;
+        el.addEventListener("click", function () {
+          trackShare("share_download");
+        });
+      }
+      bindDownloadTrack(ios);
+      bindDownloadTrack(android);
+      bindDownloadTrack(storeFallback);
+
       function codeFromPath() {
         var m = location.pathname.match(/\/s\/([0-9A-Za-z]{6,16})\/?$/);
         return m ? m[1] : "";
@@ -880,6 +923,7 @@
           }
 
           card.hidden = false;
+          trackShare("share_open");
         })
         .catch(function () {
           showFallback("这篇分享暂时打不开，仍可下载奏折。");
