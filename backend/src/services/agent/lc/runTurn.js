@@ -22,6 +22,8 @@ async function runUserTurn({
   content,
   clientMessageId,
   focusItemId = null,
+  /** 阅读页划中的原句；不写入用户气泡，只注入本轮上下文 */
+  focusQuote = null,
   /** 转写成功后自动成文等：仍入库供模型上下文，但不在 UI 展示用户气泡 */
   silent = false,
   stream = false,
@@ -86,6 +88,10 @@ async function runUserTurn({
   let focusItemIdResolved = null;
   let focusTitle = null;
   let focusExcerpt = null;
+  const focusQuoteResolved = String(focusQuote || '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 1200) || null;
   let focusIsAv = false;
   let focusHasTranscript = false;
   const toolTrace = [];
@@ -185,6 +191,7 @@ async function runUserTurn({
     focusItemId: focusItemIdResolved,
     focusTitle,
     focusExcerpt,
+    focusQuote: focusQuoteResolved,
     historyMemory,
     agentProfile,
     toolTrace,
@@ -229,6 +236,7 @@ async function runUserTurn({
       hasFocusExcerpt: Boolean(focusExcerpt),
       focusIsAv,
       focusHasTranscript,
+      focusQuote: focusQuoteResolved || '',
       recentHistory: history,
       historyMemory,
       chatModelPurpose,

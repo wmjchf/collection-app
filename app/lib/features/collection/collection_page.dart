@@ -523,7 +523,9 @@ class _CollectionPageState extends State<CollectionPage> {
     widget.onTabletSplitChanged?.call(true);
   }
 
-  Future<void> _openAgent() => openAgent(context);
+  Future<void> _openAgent() async {
+    await openAgent(context);
+  }
 
   /// 与首页一致：蓝底圆「+」。
   Widget _buildCreateModuleButton({EdgeInsetsGeometry? padding}) {

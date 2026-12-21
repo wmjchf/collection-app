@@ -40,7 +40,7 @@ const FOCUS_SYSTEM = `你是「奏折」的私人收藏库助手（阅读页入�
 规则：
 1. 盘点 → list_library；禁止 search「近期收藏」。
 2. 主题/找类似 → 按本轮【Skill: 库内检索】（已排除本篇）；未附带时 search → cite_search_hits / 拿不准读 Wiki 源页（可 get_wiki_page）。
-3. 问「这篇」/总结/深挖 → get_item_excerpt（省略 itemId，读正文、默认 cite）；图集需画面时 peek 真图。
+3. 问「这篇」/总结/深挖 → get_item_excerpt（省略 itemId，读正文、默认 cite）；图集需画面时 peek 真图。用户划了原句时，围绕这句及其前后文讲；引用原文用单独一行 Markdown 引用（以 > 开头），文字须与正文一致，不要改写。
 4. 文稿 → generate_transcript；成文 → draft_article。
 5. 改标/推荐标签 → propose_item_tag_edit。用户未点名具体标签名（如「帮我打几个合适的」「推荐几个标签」「给这篇打标」）时：先 browse_library_map 看标签 path，再 get_item_excerpt(preferWikiSource:true) 看 Wiki 源页与相关实体；优先复用已有叶子名；必须新建时用 parentForNew 挂到合适已有父标签下，勿把同主题词全堆成顶层。用户已点名要加/删的标签名，或只要删标，可直接 propose。预取摘录不是 Wiki 源页，不能代替这一步。
 6. needs_confirm 时不要写最终正文；draft_article streamed 后不要复述全文。
@@ -56,6 +56,7 @@ const FOCUS_SYSTEM = `你是「奏折」的私人收藏库助手（阅读页入�
  *   focusItemId?: number|null,
  *   focusTitle?: string|null,
  *   focusExcerpt?: string|null,
+ *   focusQuote?: string|null,
  *   historyMemory?: Array<{ role: string, content: string, score?: number }>,
  *   agentProfile?: object|null,
  *   toolTrace: object[],
@@ -70,6 +71,7 @@ function buildAgentGraph(runtime) {
   const hasFocus = Number.isFinite(focusId) && focusId > 0;
   const focusTitle = String(runtime.focusTitle || '').trim();
   const focusExcerpt = String(runtime.focusExcerpt || '').trim();
+  const focusQuote = String(runtime.focusQuote || '').trim();
   const taskPlan = String(runtime.taskPlan || '').trim();
   const memoryBlock = formatMemoryForPrompt(runtime.historyMemory);
   const profileBlock = formatProfileForPrompt(runtime.agentProfile);
@@ -92,6 +94,11 @@ function buildAgentGraph(runtime) {
     } else {
       prompt +=
         '\n当前篇摘录未预取到时，请 get_item_excerpt；音视频无文稿可用 generate_transcript；成文用 draft_article。';
+    }
+    if (focusQuote) {
+      prompt += `\n\n【用户划中的原句】\n${focusQuote.slice(0, 1200)}`;
+      prompt +=
+        '\n本轮围绕这句及其前后文作答。引用原文时用单独一行 Markdown 引用（以 > 开头），文字须与正文一致，便于用户点回原文；不要改写原句。';
     }
   }
 

@@ -23,11 +23,14 @@ class AgentMarkdown extends StatelessWidget {
       height: 1.55,
     ),
     this.selectionMenuBuilder,
+    this.onQuoteTap,
   });
 
   final String source;
   final TextStyle style;
   final AgentSelectionMenuBuilder? selectionMenuBuilder;
+  /// 点引用块：把原句交回阅读页定位。
+  final ValueChanged<String>? onQuoteTap;
 
   static final _heading = RegExp(r'^(#{1,3})\s+(.+)$');
   static final _ul = RegExp(r'^[-*•]\s+(.+)$');
@@ -43,7 +46,7 @@ class AgentMarkdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final blocks = _parseBlocks(source);
+    final blocks = _parseBlocks(source, onQuoteTap: onQuoteTap);
     final column = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -91,7 +94,10 @@ class AgentMarkdown extends StatelessWidget {
     return [for (final c in t.split('|')) c.trim()];
   }
 
-  static List<_Block> _parseBlocks(String raw) {
+  static List<_Block> _parseBlocks(
+    String raw, {
+    ValueChanged<String>? onQuoteTap,
+  }) {
     final text = raw.replaceAll('\r\n', '\n').replaceAll('\r', '\n').trim();
     if (text.isEmpty) return const [];
 
@@ -178,7 +184,7 @@ class AgentMarkdown extends StatelessWidget {
           continue;
         }
         flushPara(gap: 8);
-        out.add(_QuoteBlock(quoteText));
+        out.add(_QuoteBlock(quoteText, onTap: onQuoteTap));
         continue;
       }
       final um = _ul.firstMatch(trimmed.trim());
@@ -346,12 +352,13 @@ class _ListItemBlock extends _Block {
 }
 
 class _QuoteBlock extends _Block {
-  _QuoteBlock(this.text);
+  _QuoteBlock(this.text, {this.onTap});
   final String text;
+  final ValueChanged<String>? onTap;
   @override
   Widget build(TextStyle base) {
     final s = base.copyWith(color: const Color(0xFF5C6675));
-    return Container(
+    final body = Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
       decoration: const BoxDecoration(
@@ -366,6 +373,17 @@ class _QuoteBlock extends _Block {
         ),
         base: s,
       ),
+    );
+    final tap = onTap;
+    if (tap == null) return body;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        final plain = ArticleMarkdown.stripMarkers(text).trim();
+        if (plain.isEmpty) return;
+        tap(plain);
+      },
+      child: body,
     );
   }
 }

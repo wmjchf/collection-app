@@ -138,6 +138,7 @@ class AgentRepository {
     required String content,
     String? clientMessageId,
     int? focusItemId,
+    String? focusQuote,
   }) async {
     final json = await _client.post(
       '/api/agent/conversations/$conversationId/messages',
@@ -147,6 +148,8 @@ class AgentRepository {
         if (clientMessageId != null && clientMessageId.isNotEmpty)
           'clientMessageId': clientMessageId,
         'focusItemId': ?focusItemId,
+        if (focusQuote != null && focusQuote.trim().isNotEmpty)
+          'focusQuote': focusQuote.trim(),
       },
     );
     return AgentTurnResult.fromJson(json);
@@ -158,6 +161,7 @@ class AgentRepository {
     required String content,
     String? clientMessageId,
     int? focusItemId,
+    String? focusQuote,
     bool silent = false,
     void Function(String phase)? onPhase,
     void Function(String delta, {String? text})? onThinking,
@@ -179,6 +183,8 @@ class AgentRepository {
         if (clientMessageId != null && clientMessageId.isNotEmpty)
           'clientMessageId': clientMessageId,
         'focusItemId': ?focusItemId,
+        if (focusQuote != null && focusQuote.trim().isNotEmpty)
+          'focusQuote': focusQuote.trim(),
         if (silent) 'silent': true,
       });
 

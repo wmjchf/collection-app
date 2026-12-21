@@ -13,6 +13,7 @@ import 'package:super_collection/core/ui/app_orientation.dart';
 import 'package:super_collection/core/ui/app_toast.dart';
 import 'package:super_collection/core/ui/parse_progress_tracker.dart';
 import 'package:super_collection/core/ui/pro_copy.dart';
+import 'package:super_collection/features/agent/agent_focus_quote.dart';
 import 'package:super_collection/features/agent/agent_host.dart';
 import 'package:super_collection/features/auth/auth_repository.dart';
 import 'package:super_collection/features/collection/items_browse_page.dart';
@@ -39,6 +40,7 @@ import 'package:super_collection/features/items/reading_font_size_sheet.dart';
 import 'package:super_collection/features/items/reading_content_edit_page.dart';
 import 'package:super_collection/features/items/reading_mindmap_sheet.dart';
 import 'package:super_collection/features/items/reading_item_notes_sheet.dart';
+import 'package:super_collection/features/items/reading_quote_locate.dart';
 import 'package:super_collection/features/items/reading_quote_share.dart';
 import 'package:super_collection/features/items/reading_reparse_confirm_dialog.dart';
 import 'package:super_collection/features/items/reading_title_edit_dialog.dart';
@@ -137,6 +139,9 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
   int? _locateAnnotationId;
   bool _noteSheetLaunched = false;
   OverlayEntry? _highlightMenu;
+  AgentFocusQuote? _lastAskedQuote;
+  Timer? _quoteLocateTimer;
+  late final void Function(String quote) _locateQuoteHandler;
 
   /// 选中文字 → 笔记：两步新手引导
   final GlobalKey _notesActionKey = GlobalKey();
@@ -174,6 +179,8 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
   void initState() {
     super.initState();
     _openedAt = DateTime.now();
+    _locateQuoteHandler = _locateQuoteText;
+    ReadingQuoteLocate.bind(widget.itemId, _locateQuoteHandler);
     _scrollController.addListener(_syncReadProgress);
     _scrollController.addListener(_onScrollForSelectCoach);
     ItemTranscriptRefresh.version.addListener(_onExternalTranscriptRefresh);
@@ -253,15 +260,130 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
     unawaited(ReadingFontPrefs.save(next));
   }
 
-  Future<void> _openAgent() async {
-    await openAgent(
+  Future<void> _openAgent({AgentFocusQuote? quote}) async {
+    if (quote != null && quote.trimmed.isNotEmpty) {
+      _lastAskedQuote = quote;
+    }
+    final locate = await openAgent(
       context,
       focusItemId: _item.id,
       focusItem: _item,
+      focusQuote: quote,
     );
     // 助手可能写回笔记/标签等，关闭后拉最新篇
     if (!mounted) return;
     await _refreshItemQuietly();
+    if (!mounted) return;
+    final q = (locate ?? '').trim();
+    if (q.isNotEmpty) _locateQuoteText(q);
+  }
+
+  Future<void> _askAgentAboutQuote(
+    String text, {
+    int? start,
+    int? end,
+    EditableTextState? selectionState,
+  }) async {
+    if (selectionState != null) _clearToolbar(selectionState);
+    _dismissHighlightMenu();
+    final selected = text.trim();
+    if (selected.isEmpty || !mounted) return;
+    await _openAgent(
+      quote: AgentFocusQuote(text: selected, start: start, end: end),
+    );
+  }
+
+  void _locateQuoteText(String quote) {
+    final range = _findQuoteRange(quote);
+    if (range == null) {
+      AppToast.show(context, '原文里没找到这句');
+      return;
+    }
+    final body = _bodyText;
+    final slice = body.substring(range.start, range.end);
+    final ann = ItemAnnotation(
+      id: -1,
+      itemId: _item.id,
+      selectedText: slice,
+      startOffset: range.start,
+      endOffset: range.end,
+    );
+    _quoteLocateTimer?.cancel();
+    setState(() {
+      _annotations = [
+        ..._annotations.where((a) => a.id != -1),
+        ann,
+      ];
+    });
+    _locateAnnotation(ann);
+    _quoteLocateTimer = Timer(const Duration(milliseconds: 2200), () {
+      if (!mounted) return;
+      setState(() {
+        _annotations = _annotations.where((a) => a.id != -1).toList();
+        if (_locateAnnotationId == -1) _locateAnnotationId = null;
+      });
+    });
+  }
+
+  ({int start, int end})? _findQuoteRange(String quote) {
+    final body = _bodyText;
+    final q = quote.trim();
+    if (body.isEmpty || q.isEmpty) return null;
+
+    bool matches(int start, int end) {
+      if (start < 0 || end > body.length || start >= end) return false;
+      final slice = body.substring(start, end).trim();
+      if (slice == q) return true;
+      return _collapseWs(slice) == _collapseWs(q);
+    }
+
+    final last = _lastAskedQuote;
+    if (last != null &&
+        _collapseWs(last.trimmed) == _collapseWs(q) &&
+        last.start != null &&
+        last.end != null &&
+        matches(last.start!, last.end!)) {
+      return (start: last.start!, end: last.end!);
+    }
+
+    final exact = body.indexOf(q);
+    if (exact >= 0) return (start: exact, end: exact + q.length);
+
+    return _findCollapsedQuoteRange(body, _collapseWs(q));
+  }
+
+  String _collapseWs(String s) => s.replaceAll(RegExp(r'\s+'), ' ').trim();
+
+  ({int start, int end})? _findCollapsedQuoteRange(
+    String body,
+    String collapsedQuote,
+  ) {
+    if (collapsedQuote.isEmpty) return null;
+    final origIndex = <int>[];
+    final buf = StringBuffer();
+    var pendingSpace = false;
+    var seenNonWs = false;
+    for (var i = 0; i < body.length; i++) {
+      final ws = body[i].trim().isEmpty;
+      if (ws) {
+        if (seenNonWs) pendingSpace = true;
+        continue;
+      }
+      if (pendingSpace) {
+        buf.write(' ');
+        origIndex.add(i);
+        pendingSpace = false;
+      }
+      seenNonWs = true;
+      buf.write(body[i]);
+      origIndex.add(i);
+    }
+    final collapsed = buf.toString();
+    final idx = collapsed.indexOf(collapsedQuote);
+    if (idx < 0 || origIndex.isEmpty) return null;
+    final last = idx + collapsedQuote.length - 1;
+    if (last >= origIndex.length) return null;
+    return (start: origIndex[idx], end: origIndex[last] + 1);
   }
 
   Future<void> _refreshItemQuietly() async {
@@ -325,6 +447,8 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
     _scrollController.removeListener(_onScrollForSelectCoach);
     _scrollController.dispose();
     _pageAudio.dispose();
+    _quoteLocateTimer?.cancel();
+    ReadingQuoteLocate.unbind(widget.itemId, _locateQuoteHandler);
     _dismissHighlightMenu();
     super.dispose();
   }
@@ -1220,7 +1344,8 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
       final list = await _repo.listAnnotations(_item.id);
       if (!mounted) return;
       setState(() {
-        _annotations = list;
+        final locating = _annotations.where((a) => a.id == -1);
+        _annotations = [...list, ...locating];
         _loadingAnns = false;
       });
       _scheduleFocusScrollFallback();
@@ -1772,6 +1897,18 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
                   },
                 ),
                 _ToolbarAction(
+                  label: '问助手',
+                  onTap: () {
+                    unawaited(
+                      _askAgentAboutQuote(
+                        quote,
+                        start: ann.startOffset,
+                        end: ann.endOffset,
+                      ),
+                    );
+                  },
+                ),
+                _ToolbarAction(
                   label: '复制',
                   onTap: () async {
                     _dismissHighlightMenu();
@@ -1803,6 +1940,7 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
   }
 
   void _openAnnotation(ItemAnnotation ann, Rect globalRect) {
+    if (ann.id < 0) return;
     // 高亮 / 批注：点按出操作栏，不再进编辑页
     _showAnnotationActions(ann, globalRect);
   }
@@ -2316,6 +2454,17 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
           label: '关联',
           onTap: () => unawaited(
             _onWikiRelate(editableTextState, selected),
+          ),
+        ),
+        _ToolbarAction(
+          label: '问助手',
+          onTap: () => unawaited(
+            _askAgentAboutQuote(
+              selected,
+              start: start,
+              end: end,
+              selectionState: editableTextState,
+            ),
           ),
         ),
         _ToolbarAction(
@@ -3830,7 +3979,7 @@ extension on List<({Rect rect, ItemAnnotation ann, int? noteIndex})> {
   }
 }
 
-/// 深色圆角工具条「高亮 / 加批注 / 关联 / 复制 / 分享」
+/// 深色圆角工具条「高亮 / 加批注 / 关联 / 问助手 / 复制 / 分享」
 class _ToolbarAction extends StatelessWidget {
   const _ToolbarAction({
     required this.label,

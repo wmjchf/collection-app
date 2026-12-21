@@ -420,7 +420,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     );
   }
 
-  Future<void> _openAgent() => openAgent(context);
+  Future<void> _openAgent() async {
+    await openAgent(context);
+  }
 
   Future<void> _onAddPressed() async {
     if (_coachStep != null) return;

@@ -9,6 +9,7 @@ import 'package:super_collection/core/ui/client_fetch_backfill.dart';
 import 'package:super_collection/core/ui/parse_progress_banner.dart';
 import 'package:super_collection/core/ui/parse_progress_controller.dart';
 import 'package:super_collection/core/ui/parse_progress_tracker.dart';
+import 'package:super_collection/features/agent/agent_focus_quote.dart';
 import 'package:super_collection/features/agent/agent_host.dart';
 import 'package:super_collection/features/agent/agent_page.dart';
 import 'package:super_collection/features/agent/agent_panel_slot.dart';
@@ -62,6 +63,8 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   int _agentSession = 0;
   int? _agentFocusItemId;
   CollectionItem? _agentFocusItem;
+  AgentFocusQuote? _agentLaunchQuote;
+  int _agentLaunchQuoteNonce = 0;
 
   /// 收藏页是否处于列表|阅读浏览态（三列）。
   bool _collectionInSplit = false;
@@ -241,6 +244,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   Future<void> _openAgentPanel({
     int? focusItemId,
     CollectionItem? focusItem,
+    AgentFocusQuote? focusQuote,
   }) async {
     // 引导未点完时拉开助手：先收起，稍后仍可再出
     _removeHomeToggleTip();
@@ -254,6 +258,10 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         _agentSession++;
         _agentFocusItemId = nextFocusId;
         _agentFocusItem = focusItem;
+      }
+      if (focusQuote != null && focusQuote.trimmed.isNotEmpty) {
+        _agentLaunchQuote = focusQuote;
+        _agentLaunchQuoteNonce++;
       }
       _agentPanelMounted = true;
       _agentOpen = true;
@@ -526,6 +534,8 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
             focusItemId: _agentFocusItemId,
             focusItem: _agentFocusItem,
             asPanel: true,
+            launchQuote: _agentLaunchQuote,
+            launchQuoteNonce: _agentLaunchQuoteNonce,
           )
         : null;
 

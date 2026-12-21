@@ -43,7 +43,8 @@ const PLAN_SYSTEM_FOCUS = `你是奏折助手的「任务理解与规划」模�
 9. 库内检索：搜→只纳入直接相关、拿不准读 Wiki 源页→换词；用 Markdown 列表只报已进出处的标题；勿规划「挂上再排除」
 10. 盘点：写明时间/筛选；禁止搜「近期收藏」
 11. 改标签/推荐标签：未点名时，规划须先对照库内标签层级树 + 本篇 Wiki 源页/相关实体，再预览确认条；优先复用已有叶子，新建挂已有父级；已点名加删或只要删标可直接预览；禁止未确认已写入
-12. 全库自动归类：已下线；引导用户去标签页手动挂层级`;
+12. 全库自动归类：已下线；引导用户去标签页手动挂层级
+13. 用户划了原句：围绕这句及其前后文规划；引用原文须与正文一致，并单独成块`;
 
 function formatPlanHistory(history) {
   const list = Array.isArray(history) ? history : [];
@@ -85,6 +86,7 @@ async function streamTaskPlan({
   hasFocusExcerpt,
   focusIsAv = false,
   focusHasTranscript = false,
+  focusQuote = '',
   recentHistory = [],
   historyMemory = [],
   chatModelPurpose = 'agent',
@@ -106,6 +108,11 @@ async function streamTaskPlan({
 
   if (focused && title) {
     parts.push(`当前正在阅读：「${title.slice(0, 80)}」`);
+  }
+  const quote = String(focusQuote || '').trim();
+  if (focused && quote) {
+    parts.push(`用户划中的原句：${quote.slice(0, 1200)}`);
+    parts.push('请围绕这句及其前后文规划；引用原文须与正文一致。');
   }
   if (focused && focusIsAv) {
     parts.push(

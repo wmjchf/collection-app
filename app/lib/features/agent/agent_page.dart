@@ -9,6 +9,7 @@ import 'package:super_collection/core/ui/app_confirm_dialog.dart';
 import 'package:super_collection/core/ui/app_subpage_app_bar.dart';
 import 'package:super_collection/core/ui/app_toast.dart';
 import 'package:super_collection/features/agent/agent_chat_cache.dart';
+import 'package:super_collection/features/agent/agent_focus_quote.dart';
 import 'package:super_collection/features/agent/agent_host.dart';
 import 'package:super_collection/features/agent/agent_markdown.dart';
 import 'package:super_collection/features/agent/agent_models.dart';
@@ -26,6 +27,7 @@ import 'package:super_collection/features/items/item_thoughts.dart';
 import 'package:super_collection/features/items/items_repository.dart';
 import 'package:super_collection/features/items/reading_thought_edit_page.dart';
 import 'package:super_collection/features/items/item_transcript_refresh.dart';
+import 'package:super_collection/features/items/reading_quote_locate.dart';
 import 'package:super_collection/features/items/transcript_models.dart';
 import 'package:super_collection/features/items/transcript_picker_sheet.dart';
 import 'package:super_collection/features/items/transcript_segment_panel.dart';
@@ -42,11 +44,15 @@ class AgentPage extends StatefulWidget {
     this.focusItemId,
     this.focusItem,
     this.asPanel = false,
+    this.launchQuote,
+    this.launchQuoteNonce = 0,
   });
 
   final int? focusItemId;
   final CollectionItem? focusItem;
   final bool asPanel;
+  final AgentFocusQuote? launchQuote;
+  final int launchQuoteNonce;
 
   @override
   State<AgentPage> createState() => _AgentPageState();
@@ -96,6 +102,9 @@ class _AgentPageState extends State<AgentPage> {
   final Set<int> _transcriptConfirmStarted = {};
   /// 点过「开始生成」后允许文稿成功自动成文；退出再进以 pending.resumeCompose 为准
   bool _allowResumeComposeAfterTranscript = false;
+  /// 阅读页划中、本轮要带着问的原句
+  AgentFocusQuote? _pinnedQuote;
+  int _seenLaunchQuoteNonce = 0;
 
   int? get _focusItemId =>
       widget.focusItemId ?? widget.focusItem?.id ?? _focusItem?.id;
@@ -124,7 +133,27 @@ class _AgentPageState extends State<AgentPage> {
   void initState() {
     super.initState();
     _focusItem = widget.focusItem;
+    _applyLaunchQuote(widget.launchQuote, widget.launchQuoteNonce);
     unawaited(_bootstrap());
+  }
+
+  @override
+  void didUpdateWidget(covariant AgentPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.launchQuoteNonce != oldWidget.launchQuoteNonce) {
+      setState(() {
+        _applyLaunchQuote(widget.launchQuote, widget.launchQuoteNonce);
+      });
+    }
+  }
+
+  void _applyLaunchQuote(AgentFocusQuote? quote, int nonce) {
+    if (nonce <= 0 || nonce == _seenLaunchQuoteNonce) return;
+    final text = quote?.trimmed ?? '';
+    if (text.isEmpty) return;
+    _seenLaunchQuoteNonce = nonce;
+    _pinnedQuote = quote;
+    _input.clear();
   }
 
   @override
@@ -321,7 +350,7 @@ class _AgentPageState extends State<AgentPage> {
       _pickedCitations.clear();
       _llmPresets = null;
     });
-    if (preset == null) _input.clear();
+    if (!hideUserBubble) _input.clear();
 
     // 乐观展示用户消息 + 流式助手占位（静默续跑不展示用户气泡）
     final optimisticUser = AgentMessage(
@@ -343,6 +372,7 @@ class _AgentPageState extends State<AgentPage> {
         conversationId: id,
         content: text,
         focusItemId: _focusItemId,
+        focusQuote: _pinnedQuote?.forApi,
         silent: hideUserBubble,
         onPhase: (phase) {
           if (!mounted) return;
@@ -1192,6 +1222,18 @@ class _AgentPageState extends State<AgentPage> {
     }
   }
 
+  void _onAssistantQuoteTap(String quote) {
+    final q = quote.trim();
+    if (q.isEmpty) return;
+    if (widget.asPanel) {
+      final id = _focusItemId;
+      if (id != null && ReadingQuoteLocate.locate(id, q)) return;
+      AppToast.show(context, '原文里没找到这句');
+      return;
+    }
+    Navigator.of(context).pop(q);
+  }
+
   void _openFocusItem() {
     final item = _focusItem;
     if (item == null) return;
@@ -1480,6 +1522,9 @@ class _AgentPageState extends State<AgentPage> {
                                             _assistantSelectionMenu(
                                           m.citations,
                                         ),
+                                        onQuoteTap: _focusItemId != null
+                                            ? _onAssistantQuoteTap
+                                            : null,
                                       ),
                               );
                             },
@@ -1504,9 +1549,13 @@ class _AgentPageState extends State<AgentPage> {
             focusNode: _focus,
             enabled: !_sending && !_booting,
             bottomInset: bottom,
-            hintText: _focusItemId != null ? '问问这篇…' : null,
+            hintText: _pinnedQuote != null
+                ? '问这句…'
+                : (_focusItemId != null ? '问问这篇…' : null),
             picked: _pickedCitations.values.toList(growable: false),
             onRemovePicked: _pickCitationIntoInput,
+            pinnedQuote: _pinnedQuote?.trimmed,
+            onClearPinnedQuote: () => setState(() => _pinnedQuote = null),
             onSend: () => _send(),
           ),
         ],
@@ -2421,6 +2470,7 @@ class _AssistantBlock extends StatelessWidget {
     this.pickEnabled = true,
     this.confirmEnabled = true,
     this.onConfirmAction,
+    this.onQuoteTap,
   });
 
   final String text;
@@ -2447,6 +2497,7 @@ class _AssistantBlock extends StatelessWidget {
   final bool pickEnabled;
   final bool confirmEnabled;
   final ValueChanged<bool>? onConfirmAction;
+  final ValueChanged<String>? onQuoteTap;
 
   static const _brand = Color(0xFF2F6FED);
 
@@ -2519,6 +2570,7 @@ class _AssistantBlock extends StatelessWidget {
             child: AgentMarkdown(
               text,
               selectionMenuBuilder: selectionMenuBuilder,
+              onQuoteTap: onQuoteTap,
             ),
           ),
         if (progressSeg != null) ...[
@@ -3017,6 +3069,8 @@ class _Composer extends StatelessWidget {
     this.picked = const [],
     this.onRemovePicked,
     this.hintText,
+    this.pinnedQuote,
+    this.onClearPinnedQuote,
   });
 
   final TextEditingController controller;
@@ -3027,6 +3081,8 @@ class _Composer extends StatelessWidget {
   final List<AgentCitation> picked;
   final ValueChanged<AgentCitation>? onRemovePicked;
   final String? hintText;
+  final String? pinnedQuote;
+  final VoidCallback? onClearPinnedQuote;
 
   static const _brand = Color(0xFF2F6FED);
 
@@ -3055,92 +3111,161 @@ class _Composer extends StatelessWidget {
               ),
             ],
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (picked.isNotEmpty) ...[
-                      SizedBox(
-                        height: 28,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          padding: const EdgeInsets.fromLTRB(2, 2, 4, 0),
-                          itemCount: picked.length,
-                          separatorBuilder: (_, __) =>
-                              const SizedBox(width: 6),
-                          itemBuilder: (context, index) {
-                            final c = picked[index];
-                            return _ComposerCitationChip(
-                              title: c.title,
-                              enabled: enabled,
-                              onRemove: onRemovePicked == null
-                                  ? null
-                                  : () => onRemovePicked!(c),
-                            );
-                          },
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                    ],
-                    TextField(
-                      controller: controller,
-                      focusNode: focusNode,
-                      enabled: enabled,
-                      minLines: 1,
-                      maxLines: 4,
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => onSend(),
-                      style: const TextStyle(
-                        fontSize: 16,
-                        color: Color(0xFF1F242E),
-                        height: 1.35,
-                      ),
-                      decoration: InputDecoration(
-                        hintText: picked.isNotEmpty
-                            ? '补充想问的…'
-                            : (hintText ?? '跟助手说点什么…'),
-                        hintStyle: const TextStyle(
-                          color: Color(0xFF9AA1AB),
-                          fontSize: 16,
-                          height: 1.35,
-                        ),
-                        border: InputBorder.none,
-                        isDense: true,
-                        contentPadding:
-                            const EdgeInsets.symmetric(vertical: 10),
-                      ),
-                    ),
-                  ],
+              if ((pinnedQuote ?? '').trim().isNotEmpty) ...[
+                _ComposerPinnedQuote(
+                  text: pinnedQuote!.trim(),
+                  enabled: enabled,
+                  onClear: onClearPinnedQuote,
                 ),
-              ),
-              const SizedBox(width: 6),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 2),
-                child: Material(
-                  color: enabled ? _brand : const Color(0xFFD7E2F5),
-                  shape: const CircleBorder(),
-                  child: InkWell(
-                    customBorder: const CircleBorder(),
-                    onTap: enabled ? onSend : null,
-                    child: const SizedBox(
-                      width: 36,
-                      height: 36,
-                      child: Icon(
-                        Icons.arrow_upward_rounded,
-                        size: 20,
-                        color: Colors.white,
+                const SizedBox(height: 4),
+              ],
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (picked.isNotEmpty) ...[
+                          SizedBox(
+                            height: 28,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              padding: const EdgeInsets.fromLTRB(2, 2, 4, 0),
+                              itemCount: picked.length,
+                              separatorBuilder: (_, __) =>
+                                  const SizedBox(width: 6),
+                              itemBuilder: (context, index) {
+                                final c = picked[index];
+                                return _ComposerCitationChip(
+                                  title: c.title,
+                                  enabled: enabled,
+                                  onRemove: onRemovePicked == null
+                                      ? null
+                                      : () => onRemovePicked!(c),
+                                );
+                              },
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                        ],
+                        TextField(
+                          controller: controller,
+                          focusNode: focusNode,
+                          enabled: enabled,
+                          minLines: 1,
+                          maxLines: 4,
+                          textInputAction: TextInputAction.send,
+                          onSubmitted: (_) => onSend(),
+                          style: const TextStyle(
+                            fontSize: 16,
+                            color: Color(0xFF1F242E),
+                            height: 1.35,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: (pinnedQuote ?? '').trim().isNotEmpty
+                                ? (hintText ?? '问这句…')
+                                : picked.isNotEmpty
+                                    ? '补充想问的…'
+                                    : (hintText ?? '跟助手说点什么…'),
+                            hintStyle: const TextStyle(
+                              color: Color(0xFF9AA1AB),
+                              fontSize: 16,
+                              height: 1.35,
+                            ),
+                            border: InputBorder.none,
+                            isDense: true,
+                            contentPadding:
+                                const EdgeInsets.symmetric(vertical: 10),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 2),
+                    child: Material(
+                      color: enabled ? _brand : const Color(0xFFD7E2F5),
+                      shape: const CircleBorder(),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: enabled ? onSend : null,
+                        child: const SizedBox(
+                          width: 36,
+                          height: 36,
+                          child: Icon(
+                            Icons.arrow_upward_rounded,
+                            size: 20,
+                            color: Colors.white,
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ComposerPinnedQuote extends StatelessWidget {
+  const _ComposerPinnedQuote({
+    required this.text,
+    required this.enabled,
+    this.onClear,
+  });
+
+  final String text;
+  final bool enabled;
+  final VoidCallback? onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(10, 6, 4, 6),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF5F7FA),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Text(
+              text,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 13,
+                height: 1.35,
+                color: Color(0xFF5C6675),
+              ),
+            ),
+          ),
+          GestureDetector(
+            onTap: enabled ? onClear : null,
+            behavior: HitTestBehavior.opaque,
+            child: const Padding(
+              padding: EdgeInsets.fromLTRB(6, 2, 6, 2),
+              child: Icon(
+                Icons.close_rounded,
+                size: 16,
+                color: Color(0xFF737A85),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

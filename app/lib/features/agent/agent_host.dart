@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:super_collection/core/ui/app_orientation.dart';
+import 'package:super_collection/features/agent/agent_focus_quote.dart';
 import 'package:super_collection/features/agent/agent_page.dart';
 import 'package:super_collection/features/items/item_models.dart';
 import 'package:super_collection/features/settings/quota_gate.dart';
@@ -27,6 +28,7 @@ class AgentHost extends InheritedWidget {
   final Future<void> Function({
     int? focusItemId,
     CollectionItem? focusItem,
+    AgentFocusQuote? focusQuote,
   }) openPanel;
   final VoidCallback closePanel;
 
@@ -64,10 +66,12 @@ class AgentHost extends InheritedWidget {
 }
 
 /// 打开 AI Agent：平板按当前列数布局，手机全屏页。
-Future<void> openAgent(
+/// 手机点原句回正文时，返回要点的原句；否则为 null。
+Future<String?> openAgent(
   BuildContext context, {
   int? focusItemId,
   CollectionItem? focusItem,
+  AgentFocusQuote? focusQuote,
 }) async {
   final allowed = await ensurePlanFeatures(
     context,
@@ -75,22 +79,25 @@ Future<void> openAgent(
       (has: (f) => f.aiAgent, tier: UsagePlan.prince),
     ],
   );
-  if (!allowed || !context.mounted) return;
+  if (!allowed || !context.mounted) return null;
 
   final host = AgentHost.maybeOf(context);
   if (host != null && AppOrientation.isTablet(context)) {
     await host.openPanel(
       focusItemId: focusItemId,
       focusItem: focusItem,
+      focusQuote: focusQuote,
     );
-    return;
+    return null;
   }
 
-  await Navigator.of(context).push(
-    MaterialPageRoute<void>(
+  return Navigator.of(context).push<String>(
+    MaterialPageRoute<String>(
       builder: (_) => AgentPage(
         focusItemId: focusItemId,
         focusItem: focusItem,
+        launchQuote: focusQuote,
+        launchQuoteNonce: focusQuote == null ? 0 : 1,
       ),
     ),
   );
