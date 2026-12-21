@@ -160,6 +160,15 @@ class _SharePosterPalette {
         fontWeight: FontWeight.w500,
       );
 
+  /// 摘句被裁切时的引导：App 主题蓝。
+  TextStyle get overflowHintStyle => const TextStyle(
+        color: Color(0xFF2F6FED),
+        fontSize: 12,
+        height: 1.3,
+        letterSpacing: 0.4,
+        fontWeight: FontWeight.w500,
+      );
+
   TextStyle titleStyle({double fontSize = 15}) => TextStyle(
         color: title,
         fontSize: fontSize,
@@ -171,6 +180,10 @@ class _SharePosterPalette {
 const _annotationGap = 20.0;
 
 const _entryTitleGap = 12.0;
+
+const _overflowHintGap = 12.0;
+
+const _overflowHintText = '更多内容，扫码阅读全文';
 
 bool _quoteShareInFlight = false;
 
@@ -326,6 +339,16 @@ Future<Uint8List> renderReadingQuotePng({
       quotePainter.height > _quoteMaxHeight + 1;
   final quoteHeight = overflows ? _quoteMaxHeight : quotePainter.height;
   final quoteWidth = _cardWidth - _quotePadX * 2;
+  TextPainter? overflowHintPainter;
+  if (overflows) {
+    overflowHintPainter = TextPainter(
+      text: TextSpan(text: _overflowHintText, style: palette.overflowHintStyle),
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: quoteWidth);
+  }
+  final overflowHintBlock = overflowHintPainter == null
+      ? 0.0
+      : _overflowHintGap + overflowHintPainter.height;
   final entryText = entryTitle.trim();
   final hasEntryTitle = entryText.isNotEmpty;
   // 写点什么吧：类型与标题合成一行、同类型标字号（对齐漫游）。
@@ -444,6 +467,7 @@ Future<Uint8List> renderReadingQuotePng({
   final contentW = _cardWidth;
   final contentH = quoteTop +
       quoteHeight +
+      overflowHintBlock +
       annotationBlock +
       _footerGap +
       footerHeight +
@@ -514,10 +538,18 @@ Future<Uint8List> renderReadingQuotePng({
       canvas,
       Rect.fromLTWH(_quotePadX, quoteTop, quoteWidth, quoteHeight),
       edgeColor: palette.background,
+      bottomEdge: 44.0,
+    );
+  }
+  if (overflowHintPainter != null) {
+    overflowHintPainter.paint(
+      canvas,
+      Offset(_quotePadX, quoteTop + quoteHeight + _overflowHintGap),
     );
   }
   if (annotationPainters.isNotEmpty) {
-    var annotationTop = quoteTop + quoteHeight + _annotationGap;
+    var annotationTop =
+        quoteTop + quoteHeight + overflowHintBlock + _annotationGap;
     if (kindAboveAnnotation && kindPainter != null) {
       kindPainter.paint(
         canvas,
@@ -531,7 +563,8 @@ Future<Uint8List> renderReadingQuotePng({
     }
   }
 
-  final footerTop = quoteTop + quoteHeight + annotationBlock + _footerGap;
+  final footerTop =
+      quoteTop + quoteHeight + overflowHintBlock + annotationBlock + _footerGap;
   var leftY = footerTop;
   if (titlePainter != null) {
     final glyphTop = titlePainter
@@ -579,6 +612,7 @@ Future<Uint8List> renderReadingQuotePng({
   canvas.restore();
 
   quotePainter.dispose();
+  overflowHintPainter?.dispose();
   kindPainter?.dispose();
   entryPainter?.dispose();
   titlePainter?.dispose();
@@ -1062,6 +1096,7 @@ void _paintEdgeFade(
   Canvas canvas,
   Rect quoteRect, {
   Color edgeColor = Colors.white,
+  double bottomEdge = 28.0,
 }) {
   const edge = 28.0;
   final opaque = edgeColor;
@@ -1086,17 +1121,17 @@ void _paintEdgeFade(
     ).createShader(
       Rect.fromLTWH(
         quoteRect.left,
-        quoteRect.bottom - edge,
+        quoteRect.bottom - bottomEdge,
         quoteRect.width,
-        edge,
+        bottomEdge,
       ),
     );
   canvas.drawRect(
     Rect.fromLTWH(
       quoteRect.left,
-      quoteRect.bottom - edge,
+      quoteRect.bottom - bottomEdge,
       quoteRect.width,
-      edge,
+      bottomEdge,
     ),
     bottom,
   );
