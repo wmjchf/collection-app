@@ -357,6 +357,63 @@ function normalizeXiaohongshuCanonical(raw) {
     : null;
 }
 
+function readXiaohongshuXsec(raw) {
+  const text = String(raw || '').trim();
+  if (!text) return { token: null, source: null };
+  try {
+    const uri = new URL(text);
+    const token = String(uri.searchParams.get('xsec_token') || '').trim();
+    const source = String(uri.searchParams.get('xsec_source') || '').trim();
+    return {
+      token: token || null,
+      source: source || null,
+    };
+  } catch {
+    const tokenMatch = text.match(/[?&]xsec_token=([^&]+)/i);
+    const sourceMatch = text.match(/[?&]xsec_source=([^&]+)/i);
+    const decode = (v) => {
+      if (!v) return null;
+      try {
+        return decodeURIComponent(v).trim() || null;
+      } catch {
+        return String(v).trim() || null;
+      }
+    };
+    return {
+      token: decode(tokenMatch ? tokenMatch[1] : null),
+      source: decode(sourceMatch ? sourceMatch[1] : null),
+    };
+  }
+}
+
+/**
+ * 打开原文用：规范笔记路径 + 原始链接里的 xsec_token / xsec_source。
+ * canonical 仍不带 token（去重 / CDN Referer）。
+ */
+function xiaohongshuOpenUrl(...candidates) {
+  let base = null;
+  for (const c of candidates) {
+    const n = normalizeXiaohongshuCanonical(c);
+    if (n) {
+      base = n;
+      break;
+    }
+  }
+  if (!base) return null;
+  let token = null;
+  let source = null;
+  for (const c of candidates) {
+    const xsec = readXiaohongshuXsec(c);
+    if (!token && xsec.token) token = xsec.token;
+    if (!source && xsec.source) source = xsec.source;
+  }
+  if (!token) return base;
+  const uri = new URL(base);
+  uri.searchParams.set('xsec_token', token);
+  if (source) uri.searchParams.set('xsec_source', source);
+  return uri.toString();
+}
+
 /** 豆瓣小组话题 id（path 或 doubanapp/dispatch?uri=） */
 function extractDoubanTopicId(raw) {
   const s = String(raw || '');
@@ -396,6 +453,7 @@ module.exports = {
   normalizeBilibiliCanonical,
   extractXiaohongshuNoteId,
   normalizeXiaohongshuCanonical,
+  xiaohongshuOpenUrl,
   extractDoubanTopicId,
   normalizeDoubanCanonical,
 };

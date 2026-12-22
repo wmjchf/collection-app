@@ -4,6 +4,7 @@ const {
   normalizeBilibiliCanonical,
   normalizeXiaohongshuCanonical,
   normalizeDoubanCanonical,
+  xiaohongshuOpenUrl,
 } = require('../utils/url');
 const mediaProxy = require('./mediaProxy');
 const itemMediaOss = require('./itemMediaOss');
@@ -82,9 +83,23 @@ function firstCoverRaw(row) {
   return coverRaw || null;
 }
 
+function resolveShareOpenUrl(row) {
+  const snapUrl = String(row?.url || '').trim() || null;
+  const platform = String(row?.platform || '').trim();
+  const looksXhs =
+    platform === 'xiaohongshu' ||
+    /xiaohongshu\.com/i.test(snapUrl || '') ||
+    /xiaohongshu\.com/i.test(String(row?.item_url || '')) ||
+    /xiaohongshu\.com/i.test(String(row?.canonical_url || ''));
+  if (!looksXhs) return snapUrl;
+  return (
+    xiaohongshuOpenUrl(snapUrl, row.canonical_url, row.item_url) || snapUrl
+  );
+}
+
 function mapPublicRow(row) {
   if (!row) return null;
-  const openUrl = row.url || null;
+  const openUrl = resolveShareOpenUrl(row);
   return {
     code: row.code,
     title: row.title || null,
@@ -168,7 +183,11 @@ async function createSnapshot({
       row.canonical_url,
       row.url,
     ) || row.canonical_url || null;
-  const openUrl = String(canonical || row.url || '').trim() || null;
+  let openUrl = String(canonical || row.url || '').trim() || null;
+  if (row.platform === 'xiaohongshu') {
+    openUrl =
+      xiaohongshuOpenUrl(canonical, row.canonical_url, row.url) || openUrl;
+  }
   const coverForDb = firstCoverRaw(row);
   const host = hostFromUrl(openUrl) || null;
   const title = row.title ? String(row.title).slice(0, 512) : null;
@@ -217,9 +236,13 @@ async function getByCode(code) {
   const raw = String(code || '').trim();
   if (!/^[0-9A-Za-z]{6,16}$/.test(raw)) return null;
   const [rows] = await pool.execute(
-    `SELECT code, title, entry_title, url, cover_url, host, quote, note, kind
-     FROM share_snapshots
-     WHERE code = :code
+    `SELECT s.code, s.title, s.entry_title, s.url, s.cover_url, s.host,
+            s.quote, s.note, s.kind,
+            i.url AS item_url, i.canonical_url, i.platform
+     FROM share_snapshots s
+     LEFT JOIN items i
+       ON i.id = s.item_id AND i.deleted_at IS NULL
+     WHERE s.code = :code
      LIMIT 1`,
     { code: raw },
   );
