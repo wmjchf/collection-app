@@ -4,7 +4,6 @@ const {
   normalizeBilibiliCanonical,
   normalizeXiaohongshuCanonical,
   normalizeDoubanCanonical,
-  xiaohongshuOpenUrl,
 } = require('../utils/url');
 const mediaProxy = require('./mediaProxy');
 const itemMediaOss = require('./itemMediaOss');
@@ -84,22 +83,29 @@ function firstCoverRaw(row) {
 }
 
 function resolveShareOpenUrl(row) {
-  const snapUrl = String(row?.url || '').trim() || null;
-  const platform = String(row?.platform || '').trim();
-  const looksXhs =
-    platform === 'xiaohongshu' ||
-    /xiaohongshu\.com/i.test(snapUrl || '') ||
-    /xiaohongshu\.com/i.test(String(row?.item_url || '')) ||
-    /xiaohongshu\.com/i.test(String(row?.canonical_url || ''));
-  if (!looksXhs) return snapUrl;
-  return (
-    xiaohongshuOpenUrl(snapUrl, row.canonical_url, row.item_url) || snapUrl
-  );
+  const itemUrl = String(row?.item_url || '').trim();
+  if (itemUrl) return itemUrl;
+  return String(row?.url || '').trim() || null;
+}
+
+function resolveShareRefererUrl(row) {
+  const canonical =
+    normalizeCanonicalForPlatform(
+      row?.platform,
+      row?.canonical_url,
+      row?.item_url,
+      row?.url,
+    ) ||
+    String(row?.canonical_url || '').trim() ||
+    null;
+  if (canonical) return canonical;
+  return resolveShareOpenUrl(row);
 }
 
 function mapPublicRow(row) {
   if (!row) return null;
   const openUrl = resolveShareOpenUrl(row);
+  const refererUrl = resolveShareRefererUrl(row);
   return {
     code: row.code,
     title: row.title || null,
@@ -107,7 +113,7 @@ function mapPublicRow(row) {
     url: openUrl,
     coverUrl: row.cover_url
       ? itemMediaOss.rewriteOutgoingUrl(
-          mediaProxy.toProxiedMediaUrl(row.cover_url, openUrl),
+          mediaProxy.toProxiedMediaUrl(row.cover_url, refererUrl),
         )
       : null,
     host: row.host || null,
@@ -183,13 +189,9 @@ async function createSnapshot({
       row.canonical_url,
       row.url,
     ) || row.canonical_url || null;
-  let openUrl = String(canonical || row.url || '').trim() || null;
-  if (row.platform === 'xiaohongshu') {
-    openUrl =
-      xiaohongshuOpenUrl(canonical, row.canonical_url, row.url) || openUrl;
-  }
+  const openUrl = String(row.url || canonical || '').trim() || null;
   const coverForDb = firstCoverRaw(row);
-  const host = hostFromUrl(openUrl) || null;
+  const host = hostFromUrl(canonical || openUrl) || null;
   const title = row.title ? String(row.title).slice(0, 512) : null;
 
   let code = null;
