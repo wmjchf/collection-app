@@ -59,7 +59,7 @@
 | `annotations` | 阅读标注 |
 | `usage_events` | 用量事件（转写秒 / AI token） |
 | `analytics_events` | 产品行为埋点（P0：入库/阅读/搜索/Pro） |
-| `share_landing_events` | 分享落地页公开埋点（进来 / 点下载；访客去重） |
+| `share_landing_events` | 分享落地页公开埋点（进来 / 点下载 / 点阅读原文；访客去重） |
 | `subscriptions` | 订阅（Pro；支付前可有 `source=dev`） |
 | `home_roam_cache` | 首页漫游缓存 |
 | `agent_conversations` | AI Agent 会话（迁移 `039`/`040`；`focus_item_id` 按篇隔离） |
@@ -266,7 +266,7 @@ append-only：`op`=`ingest`/`lint` 等，便于排障（不进 App）。
 | 字段 | 说明 |
 | --- | --- |
 | code | 分享短码 |
-| name | `share_open`（快照加载成功）/ `share_download`（点下载） |
+| name | `share_open`（快照加载成功）/ `share_download`（点下载）/ `share_read_original`（点阅读原文） |
 | visitor_id | 浏览器本地访客 id，用于人数去重 |
 
 公开上报：`POST /api/public/shares/:code/events`。迁移 `052_share_landing_events.sql`。

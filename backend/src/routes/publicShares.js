@@ -6,7 +6,7 @@ const router = express.Router();
 
 /**
  * POST /api/public/shares/:code/events
- * 落地页公开埋点：{ name: share_open|share_download, visitorId }
+ * 落地页公开埋点：{ name: share_open|share_download|share_read_original, visitorId }
  */
 router.post('/:code/events', async (req, res, next) => {
   try {

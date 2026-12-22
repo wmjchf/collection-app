@@ -792,6 +792,12 @@
       bindDownloadTrack(ios);
       bindDownloadTrack(android);
       bindDownloadTrack(storeFallback);
+      var readOriginal = document.getElementById("read-original");
+      if (readOriginal) {
+        readOriginal.addEventListener("click", function () {
+          trackShare("share_read_original");
+        });
+      }
 
       function codeFromPath() {
         var m = location.pathname.match(/\/s\/([0-9A-Za-z]{6,16})\/?$/);

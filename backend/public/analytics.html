@@ -676,6 +676,7 @@
         $('shareLandingKpis').innerHTML = [
           kpi('进来人数', sl.openUsers ?? 0, `次数 ${fmtNum(sl.openCount ?? 0)}`),
           kpi('下载人数', sl.downloadUsers ?? 0, `次数 ${fmtNum(sl.downloadCount ?? 0)}`),
+          kpi('阅读原文人数', sl.readOriginalUsers ?? 0, `次数 ${fmtNum(sl.readOriginalCount ?? 0)}`),
         ].join('');
 
         usageTable(data);

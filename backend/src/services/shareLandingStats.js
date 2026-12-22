@@ -1,7 +1,7 @@
 const { pool } = require('../db');
 const shareSnapshotService = require('./shareSnapshotService');
 
-const ALLOWED = new Set(['share_open', 'share_download']);
+const ALLOWED = new Set(['share_open', 'share_download', 'share_read_original']);
 const VISITOR_RE = /^[A-Za-z0-9_-]{8,64}$/;
 
 function normalizeCode(code) {
@@ -50,6 +50,8 @@ async function getSummary(start) {
     openCount: 0,
     downloadUsers: 0,
     downloadCount: 0,
+    readOriginalUsers: 0,
+    readOriginalCount: 0,
   };
   try {
     const [rows] = await pool.execute(
@@ -69,6 +71,9 @@ async function getSummary(start) {
       } else if (r.name === 'share_download') {
         out.downloadUsers = Number(r.visitors) || 0;
         out.downloadCount = Number(r.events) || 0;
+      } else if (r.name === 'share_read_original') {
+        out.readOriginalUsers = Number(r.visitors) || 0;
+        out.readOriginalCount = Number(r.events) || 0;
       }
     }
     return out;
