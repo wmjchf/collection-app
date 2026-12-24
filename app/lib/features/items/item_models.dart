@@ -1,3 +1,4 @@
+import 'package:super_collection/features/home/roam_models.dart';
 import 'package:super_collection/features/items/ai_meta_models.dart';
 import 'package:super_collection/features/items/transcript_models.dart';
 
@@ -390,10 +391,20 @@ class SearchHit {
   const SearchHit({
     required this.item,
     required this.matchedLabels,
+    this.matchedFields = const [],
   });
 
   final CollectionItem item;
   final List<String> matchedLabels;
+  final List<String> matchedFields;
+
+  /// 标题/正文/文稿/链接/来源/标签等收藏命中；仅笔记命中不算内容卡。
+  bool get isContentHit {
+    if (matchedFields.isEmpty) return true;
+    return matchedFields.any(
+      (f) => f != 'note' && f != 'annotation',
+    );
+  }
 
   factory SearchHit.fromJson(Map<String, dynamic> json) {
     final labels = <String>[];
@@ -404,9 +415,47 @@ class SearchHit {
         if (s != null && s.isNotEmpty) labels.add(s);
       }
     }
+    final fields = <String>[];
+    final rawFields = json['matchedFields'];
+    if (rawFields is List) {
+      for (final e in rawFields) {
+        final s = e?.toString().trim();
+        if (s != null && s.isNotEmpty) fields.add(s);
+      }
+    }
     return SearchHit(
       item: CollectionItem.fromJson(json),
       matchedLabels: labels,
+      matchedFields: fields,
+    );
+  }
+}
+
+/// 搜索命中的笔记卡：结构同漫游摘录，另带所属收藏标签供筛选。
+class SearchNoteHit {
+  const SearchNoteHit({
+    required this.snippet,
+    this.tags = const [],
+  });
+
+  final RoamSnippet snippet;
+  final List<ItemTagBrief> tags;
+
+  factory SearchNoteHit.fromJson(Map<String, dynamic> json) {
+    final tags = <ItemTagBrief>[];
+    final rawTags = json['tags'];
+    if (rawTags is List) {
+      for (final e in rawTags) {
+        if (e is Map<String, dynamic>) {
+          tags.add(ItemTagBrief.fromJson(e));
+        } else if (e is Map) {
+          tags.add(ItemTagBrief.fromJson(Map<String, dynamic>.from(e)));
+        }
+      }
+    }
+    return SearchNoteHit(
+      snippet: RoamSnippet.fromJson(json),
+      tags: tags,
     );
   }
 }

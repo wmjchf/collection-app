@@ -67,6 +67,7 @@ router.get('/', async (req, res, next) => {
  * GET /api/items/search?q=
  * Query: limit, offset
  * 另返回 tags：全部命中内容上的标签（id / name / itemCount）
+ * 另返回 notes：命中的高亮 / 批注 / 想法 / 文章；contentTotal 不含仅笔记命中的条目
  */
 router.get('/search', async (req, res, next) => {
   try {

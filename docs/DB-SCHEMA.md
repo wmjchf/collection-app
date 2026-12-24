@@ -316,7 +316,7 @@ append-only：`op`=`ingest`/`lint` 等，便于排障（不进 App）。
 | `GET /api/home/roam` | 漫游摘录分页（`limit`/`offset`） |
 | `GET /api/items/:id` | 单条详情；含 `tags` |
 | `GET /api/tags/:id/items` | 标签下条目列表；含 `tags` |
-| `GET /api/items/search` | 全文搜索；命中条目含 `tags` |
+| `GET /api/items/search` | 全文搜索；命中条目含 `tags`；`notes` 为命中的高亮/批注/想法/文章；`contentTotal` 不含仅笔记命中的条目 |
 
 未读无数据时 `countLabel` 为「无」；列表默认排除已删除与已归档。
 

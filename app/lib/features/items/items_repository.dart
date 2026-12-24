@@ -62,8 +62,15 @@ class ItemsRepository {
     return WikiRelatePayload.fromJson(json);
   }
 
-  Future<({List<SearchHit> items, List<Tag> tags, int total, String query})>
-      search(
+  Future<
+      ({
+        List<SearchHit> items,
+        List<SearchNoteHit> notes,
+        List<Tag> tags,
+        int total,
+        int contentTotal,
+        String query
+      })> search(
     String q, {
     int limit = 50,
     int offset = 0,
@@ -75,17 +82,25 @@ class ItemsRepository {
       accessToken: token,
     );
     final list = json['items'] as List<dynamic>? ?? const [];
+    final rawNotes = json['notes'] as List<dynamic>? ?? const [];
     final rawTags = json['tags'] as List<dynamic>? ?? const [];
     return (
       items: list
           .whereType<Map<String, dynamic>>()
           .map(SearchHit.fromJson)
           .toList(),
+      notes: rawNotes
+          .whereType<Map<String, dynamic>>()
+          .map(SearchNoteHit.fromJson)
+          .toList(),
       tags: rawTags
           .whereType<Map<String, dynamic>>()
           .map(Tag.fromJson)
           .toList(),
       total: (json['total'] as num?)?.toInt() ?? 0,
+      contentTotal: (json['contentTotal'] as num?)?.toInt() ??
+          (json['total'] as num?)?.toInt() ??
+          0,
       query: json['query'] as String? ?? q,
     );
   }

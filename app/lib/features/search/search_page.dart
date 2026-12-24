@@ -10,6 +10,9 @@ import 'package:super_collection/features/agent/agent_split_inset.dart';
 import 'package:super_collection/features/collection/tag_models.dart';
 import 'package:super_collection/features/collection/tags_repository.dart';
 import 'package:super_collection/features/home/home_format.dart';
+import 'package:super_collection/features/home/roam_models.dart';
+import 'package:super_collection/features/home/roam_open.dart';
+import 'package:super_collection/features/home/widgets/roam_quote_card.dart';
 import 'package:super_collection/features/items/item_models.dart';
 import 'package:super_collection/features/items/item_reading_page.dart';
 import 'package:super_collection/features/items/items_feed_body.dart';
@@ -61,7 +64,9 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
   List<Tag> _tagSearchTags = const [];
   Set<int> _selectedTagIds = {};
   List<SearchHit> _textHits = const [];
+  List<SearchNoteHit> _noteHits = const [];
   int _textTotal = 0;
+  int _contentHitTotal = 0;
   /// 名称/释义命中的标签下的条目，与全文结果合并去重。
   List<CollectionItem> _matchedTagItems = const [];
   bool _loading = false;
@@ -75,13 +80,26 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
 
   int get _contentCount => _visibleContent.length;
 
+  int get _noteCount => _visibleNotes.length;
+
+  int get _resultCount => _contentCount + _noteCount;
+
+  bool _noteOnlyHitCovered(SearchHit hit) {
+    return _noteHits.any((n) => n.snippet.itemId == hit.item.id);
+  }
+
+  bool _isContentHit(SearchHit hit) {
+    if (hit.isContentHit) return true;
+    return !_noteOnlyHitCovered(hit);
+  }
+
   List<CollectionItem> get _baseContent {
     final seen = <int>{};
     return [
       for (final item in _matchedTagItems)
         if (seen.add(item.id)) item,
       for (final hit in _textHits)
-        if (seen.add(hit.item.id)) hit.item,
+        if (_isContentHit(hit) && seen.add(hit.item.id)) hit.item,
     ];
   }
 
@@ -95,12 +113,24 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
     ];
   }
 
+  List<SearchNoteHit> get _visibleNotes {
+    if (!_filteringByTags) return _noteHits;
+    return [
+      for (final hit in _noteHits)
+        if (_selectedTagIds.every((id) => hit.tags.any((t) => t.id == id)))
+          hit,
+    ];
+  }
+
   int get _contentTotal {
     if (_filteringByTags) return _visibleContent.length;
-    final textIds = _textHits.map((h) => h.item.id).toSet();
+    final contentIds = _textHits
+        .where(_isContentHit)
+        .map((h) => h.item.id)
+        .toSet();
     final extra =
-        _matchedTagItems.where((item) => !textIds.contains(item.id)).length;
-    return _textTotal + extra;
+        _matchedTagItems.where((item) => !contentIds.contains(item.id)).length;
+    return _contentHitTotal + extra;
   }
 
   bool get _hasMore => _textHits.length < _textTotal;
@@ -151,7 +181,9 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
     _tagSearchTags = const [];
     _selectedTagIds = {};
     _textHits = const [];
+    _noteHits = const [];
     _textTotal = 0;
+    _contentHitTotal = 0;
     _matchedTagItems = const [];
     _loading = false;
     _loadingMore = false;
@@ -192,7 +224,9 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
     if (id == null) return;
     setState(() {
       _textHits = _textHits.where((e) => e.item.id != id).toList();
+      _noteHits = _noteHits.where((e) => e.snippet.itemId != id).toList();
       _textTotal = (_textTotal - 1).clamp(0, 1 << 30);
+      _contentHitTotal = (_contentHitTotal - 1).clamp(0, 1 << 30);
       _matchedTagItems = _matchedTagItems.where((e) => e.id != id).toList();
       _contentTags = _mergeContentTags(
         textFacet: _textFacetTags,
@@ -228,7 +262,9 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
       _selectedTagIds = {};
       _matchedTagItems = const [];
       _textHits = const [];
+      _noteHits = const [];
       _textTotal = 0;
+      _contentHitTotal = 0;
     });
 
     try {
@@ -250,7 +286,9 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
         _tagSearchTags = tags.tags;
         _matchedTagItems = tags.items;
         _textHits = text.items;
+        _noteHits = text.notes;
         _textTotal = text.total;
+        _contentHitTotal = text.contentTotal;
         _contentTags = _mergeContentTags(
           textFacet: text.tags,
           tagSearchTags: tags.tags,
@@ -264,9 +302,10 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
       });
       Analytics.instance.searchSubmit(
         hasResult: text.total > 0 ||
+            text.notes.isNotEmpty ||
             tags.tags.isNotEmpty ||
             text.tags.isNotEmpty,
-        resultCount: text.total,
+        resultCount: text.contentTotal + text.notes.length,
       );
       _scheduleFill();
     } on ApiException catch (e) {
@@ -279,7 +318,9 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
         _tagSearchTags = const [];
         _matchedTagItems = const [];
         _textHits = const [];
+        _noteHits = const [];
         _textTotal = 0;
+        _contentHitTotal = 0;
       });
       Analytics.instance.searchSubmit(hasResult: false, resultCount: 0);
     } catch (_) {
@@ -292,7 +333,9 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
         _tagSearchTags = const [];
         _matchedTagItems = const [];
         _textHits = const [];
+        _noteHits = const [];
         _textTotal = 0;
+        _contentHitTotal = 0;
       });
     }
   }
@@ -315,6 +358,7 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
           ...result.items.where((e) => !seen.contains(e.item.id)),
         ];
         _textTotal = result.total;
+        _contentHitTotal = result.contentTotal;
         if (_textFacetTags.isEmpty && result.tags.isNotEmpty) {
           _textFacetTags = result.tags;
         }
@@ -445,7 +489,10 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
     if (deleted == true) {
       setState(() {
         _textHits = _textHits.where((e) => e.item.id != item.id).toList();
+        _noteHits =
+            _noteHits.where((e) => e.snippet.itemId != item.id).toList();
         _textTotal = (_textTotal - 1).clamp(0, 1 << 30);
+        _contentHitTotal = (_contentHitTotal - 1).clamp(0, 1 << 30);
         _matchedTagItems =
             _matchedTagItems.where((e) => e.id != item.id).toList();
         _contentTags = _mergeContentTags(
@@ -471,7 +518,11 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
         _textHits = [
           for (final hit in _textHits)
             if (hit.item.id == itemId)
-              SearchHit(item: updated, matchedLabels: hit.matchedLabels)
+              SearchHit(
+                item: updated,
+                matchedLabels: hit.matchedLabels,
+                matchedFields: hit.matchedFields,
+              )
             else
               hit,
         ];
@@ -492,6 +543,43 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
     final day = formatRelativeDay(item.createdAt);
     if (day.isEmpty) return platform;
     return '$platform · $day';
+  }
+
+  Future<void> _openNote(RoamSnippet snippet) async {
+    await openRoamSnippet(
+      context,
+      snippet,
+      itemsRepository: _itemsRepo,
+    );
+    if (!mounted) return;
+    await _refreshOpenedItem(snippet.itemId);
+  }
+
+  Future<void> _openNoteTitle(RoamSnippet snippet) async {
+    if (widget.embedded) {
+      CollectionItem? item;
+      for (final hit in _textHits) {
+        if (hit.item.id == snippet.itemId) {
+          item = hit.item;
+          break;
+        }
+      }
+      try {
+        item ??= await _itemsRepo.getItem(snippet.itemId);
+      } catch (_) {
+        return;
+      }
+      if (!mounted) return;
+      _selectEmbedded(item);
+      return;
+    }
+    await openRoamItemReading(
+      context,
+      snippet,
+      itemsRepository: _itemsRepo,
+    );
+    if (!mounted) return;
+    await _refreshOpenedItem(snippet.itemId);
   }
 
   String _hashName(String name) {
@@ -687,10 +775,10 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
         ),
       );
     }
-    if (_loading && _contentTags.isEmpty && _contentCount == 0) {
+    if (_loading && _contentTags.isEmpty && _resultCount == 0) {
       return const Center(child: CircularProgressIndicator());
     }
-    if (_error != null && _contentTags.isEmpty && _contentCount == 0) {
+    if (_error != null && _contentTags.isEmpty && _resultCount == 0) {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -704,7 +792,7 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
         ),
       );
     }
-    if (_contentTags.isEmpty && _contentCount == 0 && !_loading) {
+    if (_contentTags.isEmpty && _resultCount == 0 && !_loading) {
       return Center(
         child: Text(
           '没有「$_query」相关的标签或内容',
@@ -714,6 +802,9 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
     }
 
     final contentItems = _visibleContent;
+    final noteHits = _visibleNotes;
+    final hasNotes = noteHits.isNotEmpty;
+    final hasContent = _contentCount > 0;
 
     return CustomScrollView(
       controller: _scroll,
@@ -731,12 +822,12 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
               ),
             ),
           ),
-        if (_loading && _contentCount == 0)
+        if (_loading && _resultCount == 0)
           const SliverFillRemaining(
             hasScrollBody: false,
             child: Center(child: CircularProgressIndicator()),
           )
-        else if (_contentCount == 0)
+        else if (_resultCount == 0)
           SliverFillRemaining(
             hasScrollBody: false,
             child: Center(
@@ -747,41 +838,92 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
             ),
           )
         else ...[
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 22, 16, 0),
-            sliver: SliverToBoxAdapter(
-              child: ItemsFeedCountRow(
-                label: _filteringByTags
-                    ? '内容 · $_contentTotal（按所选标签）'
-                    : '内容 · $_contentTotal',
-                labelStyle: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: _muted,
+          if (hasNotes) ...[
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                16,
+                hasContent || _contentTags.isNotEmpty ? 22 : 8,
+                16,
+                0,
+              ),
+              sliver: SliverToBoxAdapter(
+                child: Text(
+                  _filteringByTags
+                      ? '笔记 · $_noteCount（按所选标签）'
+                      : '笔记 · $_noteCount',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: _muted,
+                  ),
                 ),
               ),
             ),
-          ),
-          ItemsFeedContentSliver(
-            items: contentItems,
-            subtitleOf: _subtitle,
-            selectedId: _selectedId,
-            highlightSelected: widget.embedded,
-            highlightColor: _brand,
-            onItemTap: (item) => unawaited(
-              _openItem(item, entry: 'search'),
-            ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-            sliver: SliverToBoxAdapter(
-              child: pagedListFooter(
-                loadingMore: _loadingMore,
-                hasMore: _hasMore,
-                isEmpty: false,
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+              sliver: SliverList(
+                delegate: SliverChildBuilderDelegate(
+                  (context, index) {
+                    final snippet = noteHits[index].snippet;
+                    return Padding(
+                      padding: EdgeInsets.only(
+                        bottom: index == noteHits.length - 1 ? 0 : 10,
+                      ),
+                      child: RoamQuoteCard(
+                        snippet: snippet,
+                        maxLines: 6,
+                        onTap: () => unawaited(_openNote(snippet)),
+                        onTitleTap: () => unawaited(_openNoteTitle(snippet)),
+                      ),
+                    );
+                  },
+                  childCount: noteHits.length,
+                ),
               ),
             ),
-          ),
+          ],
+          if (hasContent) ...[
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 22, 16, 0),
+              sliver: SliverToBoxAdapter(
+                child: ItemsFeedCountRow(
+                  label: _filteringByTags
+                      ? '内容 · $_contentTotal（按所选标签）'
+                      : '内容 · $_contentTotal',
+                  labelStyle: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: _muted,
+                  ),
+                ),
+              ),
+            ),
+            ItemsFeedContentSliver(
+              items: contentItems,
+              subtitleOf: _subtitle,
+              selectedId: _selectedId,
+              highlightSelected: widget.embedded,
+              highlightColor: _brand,
+              onItemTap: (item) => unawaited(
+                _openItem(item, entry: 'search'),
+              ),
+            ),
+          ],
+          if (hasContent || _hasMore)
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+              sliver: SliverToBoxAdapter(
+                child: pagedListFooter(
+                  loadingMore: _loadingMore,
+                  hasMore: _hasMore,
+                  isEmpty: false,
+                ),
+              ),
+            )
+          else
+            const SliverPadding(
+              padding: EdgeInsets.only(bottom: 24),
+            ),
         ],
       ],
     );

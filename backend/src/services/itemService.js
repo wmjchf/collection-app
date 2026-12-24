@@ -42,6 +42,7 @@ const {
 } = require('./parser/adapters/registry');
 const transcriptSegments = require('./transcriptSegments');
 const aiMeta = require('./aiMeta');
+const { parseItemThoughts } = require('./itemThoughts');
 const guideItemService = require('./guideItemService');
 const mediaProxy = require('./mediaProxy');
 const itemMediaOss = require('./itemMediaOss');
@@ -1976,6 +1977,126 @@ function escapeLike(text) {
   return String(text).replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');
 }
 
+function textIncludesQuery(value, query) {
+  return value != null && String(value).toLowerCase().includes(query);
+}
+
+function mapSearchAnnotationNote(row) {
+  const extra = row.extra != null ? String(row.extra).trim() : '';
+  const text = String(row.text || '').trim();
+  const annotationSource =
+    row.annotation_source != null
+      ? String(row.annotation_source).trim()
+      : '';
+  return {
+    id: `a:${row.annotation_id}`,
+    kind: extra ? 'note' : 'highlight',
+    text: extra ? extra : text,
+    quote: extra ? text : null,
+    itemId: Number(row.item_id),
+    annotationId: Number(row.annotation_id),
+    annotationSource: annotationSource || null,
+    itemTitle: row.item_title || null,
+    entryTitle: null,
+    createdAt: row.sort_at,
+    _sortAt: row.sort_at,
+  };
+}
+
+function mapSearchThoughtNote(row, thought) {
+  const kind = thought.kind === 'article' ? 'article' : 'thought';
+  const title = thought.title != null ? String(thought.title).trim() : '';
+  return {
+    id: `t:${row.item_id}:${thought.id}`,
+    kind,
+    text: String(thought.text || '').trim(),
+    quote: null,
+    itemId: Number(row.item_id),
+    annotationId: null,
+    annotationSource: null,
+    itemTitle: row.item_title || null,
+    entryTitle: title || null,
+    createdAt: thought.createdAt || row.sort_at,
+    _sortAt: thought.createdAt || row.sort_at,
+  };
+}
+
+function sortAtMs(value) {
+  if (value instanceof Date) return value.getTime();
+  const t = Date.parse(value);
+  return Number.isFinite(t) ? t : 0;
+}
+
+/**
+ * 搜索命中的笔记拆卡：高亮 / 批注 / 想法 / 文章。
+ * 与漫游不同：文章也出卡；含已归档条目，与全文搜索口径一致。
+ */
+async function searchNoteSnippets(userId, query, like) {
+  const q = String(query || '').toLowerCase();
+  const params = { userId, like };
+  const [annRows] = await pool.execute(
+    `SELECT
+       a.id AS annotation_id,
+       a.selected_text AS text,
+       a.note AS extra,
+       a.source AS annotation_source,
+       i.id AS item_id,
+       i.title AS item_title,
+       COALESCE(a.updated_at, a.created_at) AS sort_at
+     FROM annotations a
+     INNER JOIN items i ON i.id = a.item_id
+     WHERE i.user_id = :userId
+       AND i.deleted_at IS NULL
+       AND (a.selected_text LIKE :like OR a.note LIKE :like)
+     ORDER BY sort_at DESC, a.id DESC
+     LIMIT 80`,
+    params,
+  );
+
+  const [noteRows] = await pool.execute(
+    `SELECT i.id AS item_id, i.title AS item_title, i.note, i.updated_at AS sort_at
+     FROM items i
+     WHERE i.user_id = :userId
+       AND i.deleted_at IS NULL
+       AND i.note IS NOT NULL
+       AND TRIM(i.note) <> ''
+       AND i.note LIKE :like
+     ORDER BY i.updated_at DESC, i.id DESC
+     LIMIT 80`,
+    params,
+  );
+
+  const snippets = annRows.map(mapSearchAnnotationNote);
+  for (const row of noteRows) {
+    for (const thought of parseItemThoughts(row.note)) {
+      const titleHit = textIncludesQuery(thought.title, q);
+      const textHit = textIncludesQuery(thought.text, q);
+      if (!titleHit && !textHit) continue;
+      snippets.push(mapSearchThoughtNote(row, thought));
+    }
+  }
+
+  snippets.sort((a, b) => {
+    const byTime = sortAtMs(b._sortAt) - sortAtMs(a._sortAt);
+    if (byTime !== 0) return byTime;
+    return String(b.id).localeCompare(String(a.id));
+  });
+  const page = snippets.slice(0, 80).map(({ _sortAt, ...rest }) => rest);
+
+  const itemIds = [...new Set(page.map((s) => s.itemId))];
+  if (itemIds.length === 0) return page;
+
+  const tagged = await attachTagsToItems(
+    userId,
+    itemIds.map((id) => ({ id })),
+  );
+  const tagsByItem = new Map(tagged.map((it) => [it.id, it.tags || []]));
+  return page.map((s) => ({
+    ...s,
+    tags: tagsByItem.get(s.itemId) || [],
+  }));
+}
+
 function buildMatchedFields(row, query, platformAlias) {
   const q = query.toLowerCase();
   const hits = [];
@@ -2008,11 +2129,19 @@ function buildMatchedFields(row, query, platformAlias) {
 /**
  * 全局搜索（未删除条目）
  * 匹配：标题 / 正文 / 摘要 / 感想 / AI 解读 / 文稿 / 链接 / 来源 / 标签名 / 标注原文与短注
+ * 另返回 notes：命中的高亮 / 批注 / 想法 / 文章卡片；contentTotal 为不含仅笔记命中的条目数。
  */
 async function searchItems(userId, rawQuery, { limit = 50, offset = 0 } = {}) {
   const query = String(rawQuery || '').trim();
   if (!query) {
-    return { query: '', total: 0, items: [] };
+    return {
+      query: '',
+      total: 0,
+      contentTotal: 0,
+      items: [],
+      notes: [],
+      tags: [],
+    };
   }
   if (query.length > 100) {
     throw Object.assign(new Error('关键词过长'), { status: 400 });
@@ -2030,12 +2159,10 @@ async function searchItems(userId, rawQuery, { limit = 50, offset = 0 } = {}) {
     params.platformAlias = platformAlias;
   }
 
-  const matchClause = `
-    (
+  const contentMatchInner = `
       i.title LIKE :like
       OR i.summary LIKE :like
       OR i.content LIKE :like
-      OR i.note LIKE :like
       OR JSON_UNQUOTE(JSON_EXTRACT(i.ai_meta, '$.summary.text')) LIKE :like
       OR JSON_UNQUOTE(JSON_EXTRACT(i.ai_meta, '$.summary.brief')) LIKE :like
       OR CAST(i.transcript_segments AS CHAR) LIKE :like
@@ -2050,6 +2177,12 @@ async function searchItems(userId, rawQuery, { limit = 50, offset = 0 } = {}) {
           AND c.section = 'tag'
           AND c.name LIKE :like
       )
+  `;
+
+  const matchClause = `
+    (
+      ${contentMatchInner}
+      OR i.note LIKE :like
       OR EXISTS (
         SELECT 1 FROM annotations a
         WHERE a.item_id = i.id
@@ -2057,6 +2190,7 @@ async function searchItems(userId, rawQuery, { limit = 50, offset = 0 } = {}) {
       )
     )
   `;
+  const contentMatchClause = `(${contentMatchInner})`;
 
   const [countRows] = await pool.execute(
     `SELECT COUNT(*) AS cnt
@@ -2067,6 +2201,16 @@ async function searchItems(userId, rawQuery, { limit = 50, offset = 0 } = {}) {
     params,
   );
   const total = Number(countRows[0]?.cnt || 0);
+
+  const [contentCountRows] = await pool.execute(
+    `SELECT COUNT(*) AS cnt
+     FROM items i
+     WHERE i.user_id = :userId
+       AND i.deleted_at IS NULL
+       AND ${contentMatchClause}`,
+    params,
+  );
+  const contentTotal = Number(contentCountRows[0]?.cnt || 0);
 
   const [rows] = await pool.execute(
     `SELECT i.*,
@@ -2119,10 +2263,15 @@ async function searchItems(userId, rawQuery, { limit = 50, offset = 0 } = {}) {
     params,
   );
 
+  const notes =
+    safeOffset === 0 ? await searchNoteSnippets(userId, query, like) : [];
+
   return {
     query,
     total,
+    contentTotal,
     items: withTags,
+    notes,
     tags: tagRows.map((row) => ({
       id: Number(row.id),
       name: row.name,
