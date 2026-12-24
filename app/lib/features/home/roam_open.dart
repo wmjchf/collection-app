@@ -7,6 +7,26 @@ import 'package:super_collection/features/items/reading_item_notes_sheet.dart';
 import 'package:super_collection/features/items/reading_quote_share.dart';
 import 'package:super_collection/features/settings/usage_repository.dart';
 
+/// 漫游卡片文章标题：直接进该收藏阅读页。
+Future<bool?> openRoamItemReading(
+  BuildContext context,
+  RoamSnippet snippet, {
+  ItemsRepository? itemsRepository,
+}) async {
+  final repo = itemsRepository ?? ItemsRepository();
+  final item = await repo.getItem(snippet.itemId);
+  if (!context.mounted) return null;
+  return Navigator.of(context).push<bool>(
+    MaterialPageRoute(
+      builder: (_) => ItemReadingPage(
+        itemId: item.id,
+        initialItem: item,
+        openEntry: 'roam',
+      ),
+    ),
+  );
+}
+
 /// 漫游点开：想法/文章进独立笔记页；文稿标注底部滑出文稿；其余进阅读页。
 Future<bool?> openRoamSnippet(
   BuildContext context,

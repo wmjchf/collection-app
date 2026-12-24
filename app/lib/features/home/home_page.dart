@@ -25,6 +25,7 @@ import 'package:super_collection/features/home/home_unread_section.dart';
 import 'package:super_collection/features/home/roam_list_page.dart';
 import 'package:super_collection/features/home/roam_models.dart';
 import 'package:super_collection/features/home/roam_mute.dart';
+import 'package:super_collection/features/home/roam_open.dart';
 import 'package:super_collection/features/home/roam_player_page.dart';
 import 'package:super_collection/features/home/roam_stats.dart';
 import 'package:super_collection/features/home/widgets/roam_stack_preview.dart';
@@ -656,6 +657,18 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> _openRoamItem(RoamSnippet snippet) async {
+    try {
+      await openRoamItemReading(context, snippet);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      AppToast.show(context, e.message);
+    } catch (_) {
+      if (!mounted) return;
+      AppToast.show(context, '打开失败');
+    }
+  }
+
   Future<void> _openRoamFull(RoamSnippet snippet) async {
     final result = await showRoamQuoteDetail(context, snippet: snippet);
     if (!mounted) return;
@@ -966,6 +979,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   moreLabel: roamMoreLabel(isPro: _isPro),
                   onMore: _openRoamList,
                   onOpenFull: (s) => unawaited(_openRoamFull(s)),
+                  onOpenItem: (s) => unawaited(_openRoamItem(s)),
                   onSwiped: _onRoamSwiped,
                 ),
               ),
@@ -985,6 +999,7 @@ class _HomeRoamSection extends StatelessWidget {
     required this.swipeGen,
     required this.onMore,
     required this.onOpenFull,
+    required this.onOpenItem,
     required this.onSwiped,
     this.moreLabel = '全部 ›',
   });
@@ -995,6 +1010,7 @@ class _HomeRoamSection extends StatelessWidget {
   final int swipeGen;
   final VoidCallback onMore;
   final ValueChanged<RoamSnippet> onOpenFull;
+  final ValueChanged<RoamSnippet> onOpenItem;
   final void Function(RoamSnippet snippet, RoamSwipeDir dir) onSwiped;
   final String moreLabel;
 
@@ -1073,6 +1089,7 @@ class _HomeRoamSection extends StatelessWidget {
                 swipeGen: swipeGen,
                 height: height,
                 onOpenFull: onOpenFull,
+                onOpenItem: onOpenItem,
                 onSwiped: onSwiped,
               );
             },

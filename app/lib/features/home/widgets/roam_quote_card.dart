@@ -11,6 +11,7 @@ class RoamQuoteCard extends StatelessWidget {
     super.key,
     required this.snippet,
     this.onTap,
+    this.onTitleTap,
     this.onMute,
     this.onDelete,
     this.maxLines = 4,
@@ -23,6 +24,8 @@ class RoamQuoteCard extends StatelessWidget {
 
   final RoamSnippet snippet;
   final VoidCallback? onTap;
+  /// 底部文章标题：进阅读页；与整卡点击分开
+  final VoidCallback? onTitleTap;
   /// 弹层：元信息右侧「不再回顾」
   final VoidCallback? onMute;
 
@@ -180,12 +183,40 @@ class RoamQuoteCard extends StatelessWidget {
                 Expanded(
                   child: metaText.isEmpty
                       ? const SizedBox.shrink()
-                      : Text(
-                          metaText,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12, color: _meta),
-                        ),
+                      : onTitleTap != null && titleStr.isNotEmpty
+                          ? Row(
+                              children: [
+                                if (timeStr.isNotEmpty)
+                                  Text(
+                                    '$timeStr · ',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: _meta,
+                                    ),
+                                  ),
+                                Expanded(
+                                  child: GestureDetector(
+                                    onTap: onTitleTap,
+                                    behavior: HitTestBehavior.opaque,
+                                    child: Text(
+                                      titleStr,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: _meta,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            )
+                          : Text(
+                              metaText,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 12, color: _meta),
+                            ),
                 ),
                 if (onDelete != null) ...[
                   const SizedBox(width: 12),

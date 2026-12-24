@@ -107,6 +107,32 @@ class _RoamListPageState extends State<RoamListPage> with ScreenDwellMixin {
     }
   }
 
+  Future<void> _openItem(RoamSnippet snippet) async {
+    try {
+      final deleted = await openRoamItemReading(
+        context,
+        snippet,
+        itemsRepository: _items,
+      );
+      if (!mounted) return;
+      if (deleted == true) {
+        setState(() {
+          _itemsList =
+              _itemsList.where((e) => e.itemId != snippet.itemId).toList();
+          _total = (_total - 1).clamp(0, 1 << 30);
+        });
+      } else {
+        await _load(reset: true);
+      }
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      AppToast.show(context, e.message);
+    } catch (_) {
+      if (!mounted) return;
+      AppToast.show(context, '打开失败');
+    }
+  }
+
   Future<void> _open(RoamSnippet snippet) async {
     try {
       final deleted = await openRoamSnippet(
@@ -199,6 +225,7 @@ class _RoamListPageState extends State<RoamListPage> with ScreenDwellMixin {
                         snippet: snippet,
                         maxLines: 6,
                         onTap: () => _open(snippet),
+                        onTitleTap: () => _openItem(snippet),
                       );
                     },
                   ),

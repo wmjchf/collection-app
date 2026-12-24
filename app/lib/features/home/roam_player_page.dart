@@ -75,6 +75,22 @@ class _RoamQuoteDetailPageState extends State<RoamQuoteDetailPage>
     }
   }
 
+  Future<void> _openItem() async {
+    try {
+      await openRoamItemReading(
+        context,
+        widget.snippet,
+        itemsRepository: _items,
+      );
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      AppToast.show(context, e.message);
+    } catch (_) {
+      if (!mounted) return;
+      AppToast.show(context, '打开失败');
+    }
+  }
+
   Future<void> _mute() async {
     if (_muting) return;
     _muting = true;
@@ -129,6 +145,7 @@ class _RoamQuoteDetailPageState extends State<RoamQuoteDetailPage>
                         elevation: 12,
                         scrollBody: true,
                         onTap: () => unawaited(_openSource()),
+                        onTitleTap: () => unawaited(_openItem()),
                         onMute: () => unawaited(_mute()),
                       ),
                     ),

@@ -299,6 +299,16 @@ function placeholderTitle(url) {
   }
 }
 
+function isXiaohongshuUrl(raw) {
+  const text = String(raw || '').trim();
+  if (!text) return false;
+  try {
+    return detectPlatform(text) === 'xiaohongshu';
+  } catch {
+    return /xiaohongshu\.com|xhslink\./i.test(text);
+  }
+}
+
 /** 解析正文时优先用仍带 content id 的链接（infzm hash 规范化后会丢 id）。 */
 function resolveParseUrl(canonicalUrl, rawUrl) {
   const canonical = String(canonicalUrl || '').trim();
@@ -307,6 +317,10 @@ function resolveParseUrl(canonicalUrl, rawUrl) {
   if (infzmContentId(raw)) return raw;
   if (xinhuaxmtDocId(canonical)) return canonical;
   if (xinhuaxmtDocId(raw)) return raw;
+  // 小红书 canonical 去掉 xsec_token 后抽不出笔记；解析走收藏原始链接
+  if (raw && (isXiaohongshuUrl(raw) || isXiaohongshuUrl(canonical))) {
+    return raw;
+  }
   return canonical || raw;
 }
 

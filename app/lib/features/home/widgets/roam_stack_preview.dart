@@ -9,6 +9,7 @@ class RoamStackPreview extends StatefulWidget {
     super.key,
     required this.items,
     required this.onOpenFull,
+    required this.onOpenItem,
     required this.onSwiped,
     this.swipeGen = 0,
     this.height = defaultHeight,
@@ -18,6 +19,7 @@ class RoamStackPreview extends StatefulWidget {
   /// 父级每次换卡递增，保证循环到同一张时也会重建手势层
   final int swipeGen;
   final ValueChanged<RoamSnippet> onOpenFull;
+  final ValueChanged<RoamSnippet> onOpenItem;
   final void Function(RoamSnippet snippet, RoamSwipeDir dir) onSwiped;
   final double height;
 
@@ -58,6 +60,7 @@ class _RoamStackPreviewState extends State<RoamStackPreview> {
       showMeta: showMeta,
       elevation: elevation,
       fillHeight: true,
+      onTitleTap: showMeta ? () => widget.onOpenItem(snippet) : null,
     );
   }
 
