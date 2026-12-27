@@ -71,13 +71,13 @@ class RoamSwipeCardState extends State<RoamSwipeCard>
     });
   }
 
-  void _onPanUpdate(DragUpdateDetails d) {
+  void _onHorizontalDragUpdate(DragUpdateDetails d) {
     if (_settling) return;
-    setState(() => _offset += d.delta);
+    setState(() => _offset += Offset(d.delta.dx, 0));
     _emit();
   }
 
-  void _onPanEnd(DragEndDetails d) {
+  void _onHorizontalDragEnd(DragEndDetails d) {
     if (_settling) return;
     final w = MediaQuery.sizeOf(context).width;
     final vx = d.velocity.pixelsPerSecond.dx;
@@ -125,8 +125,8 @@ class RoamSwipeCardState extends State<RoamSwipeCard>
               widget.onTap?.call();
             }
           : null,
-      onPanUpdate: _onPanUpdate,
-      onPanEnd: _onPanEnd,
+      onHorizontalDragUpdate: _onHorizontalDragUpdate,
+      onHorizontalDragEnd: _onHorizontalDragEnd,
       child: Transform.translate(
         offset: _offset,
         child: Transform.rotate(

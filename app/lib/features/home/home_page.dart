@@ -855,9 +855,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               roam: const <RoamSnippet>[],
             );
           } else if (_loading && _data == null) {
-            content = const Padding(
-              padding: EdgeInsets.only(top: 12),
-              child: HomeUnreadRoamLoadingSkeleton(),
+            content = _unreadRefreshScroll(
+              child: const Padding(
+                padding: EdgeInsets.only(top: 12),
+                child: HomeUnreadRoamLoadingSkeleton(),
+              ),
             );
           } else if (_error != null && _data == null) {
             content = ListView(
@@ -881,7 +883,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           }
           // 整库模式由 HomeLibrarySection 自带下拉刷新，避免叠两个指示器
           if (library) return content;
-          return RefreshIndicator(onRefresh: _load, child: content);
+          return RefreshIndicator(
+            onRefresh: () => _load(quiet: true),
+            child: content,
+          );
         },
       ),
     );
@@ -938,26 +943,43 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     final library = HomeModulesPrefs.instance.showLibrary;
     final padBottom = 12.0 + MediaQuery.paddingOf(context).bottom;
 
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: TrialExpiryBannerHost(
-              margin: const EdgeInsets.only(bottom: 12),
-              refreshTick: widget.refreshTick + _trialRefreshTick,
+    if (library) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: TrialExpiryBannerHost(
+                margin: const EdgeInsets.only(bottom: 12),
+                refreshTick: widget.refreshTick + _trialRefreshTick,
+              ),
             ),
-          ),
-          if (library)
             Expanded(
               child: HomeLibrarySection(
                 isActive: widget.isActive,
                 refreshTick: widget.refreshTick,
               ),
-            )
-          else ...[
+            ),
+          ],
+        ),
+      );
+    }
+
+    return _unreadRefreshScroll(
+      child: Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: TrialExpiryBannerHost(
+                margin: const EdgeInsets.only(bottom: 12),
+                refreshTick: widget.refreshTick + _trialRefreshTick,
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: HomeUnreadSection(
@@ -985,8 +1007,24 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               ),
             ),
           ],
-        ],
+        ),
       ),
+    );
+  }
+
+  /// 未读首页一屏定高，但仍可竖向过冲，供下拉刷新。
+  Widget _unreadRefreshScroll({required Widget child}) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: SizedBox(
+            height: constraints.maxHeight,
+            width: constraints.maxWidth,
+            child: child,
+          ),
+        );
+      },
     );
   }
 }
