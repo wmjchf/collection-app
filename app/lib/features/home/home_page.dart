@@ -43,6 +43,7 @@ import 'package:super_collection/features/shell/user_avatar_button.dart';
 import 'package:super_collection/features/settings/quota_gate.dart';
 import 'package:super_collection/features/settings/trial_expiry_banner.dart';
 import 'package:super_collection/features/settings/usage_repository.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 一级页：首页 — 「所有」整库，或「未读 + 漫游」（底栏再点切换）
 class HomePage extends StatefulWidget {
@@ -67,9 +68,9 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
-  static const _bg = Color(0xFFF7F7FA);
-  static const _text = Color(0xFF1F242E);
-  static const _blue = Color(0xFF2F6FED);
+  Color get _bg => AppColors.of(context).bg;
+  Color get _text => AppColors.of(context).text;
+  Color get _blue => AppColors.of(context).blue;
 
   final _repo = HomeRepository();
   final _items = ItemsRepository();
@@ -320,12 +321,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           top: top,
           width: 188,
           child: Material(
-            color: Colors.white,
+            color: AppColors.of(context).card,
             elevation: 8,
             shadowColor: Colors.black.withValues(alpha: 0.14),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
-              side: const BorderSide(color: Color(0xFFE6E8EB)),
+              side: BorderSide(color: AppColors.of(context).line),
             ),
             clipBehavior: Clip.antiAlias,
             child: Column(
@@ -336,14 +337,14 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   title: '添加链接',
                   subtitle: '手动输入或编辑链接',
                 ),
-                const Divider(height: 1, color: Color(0xFFE6E8EB)),
+                Divider(height: 1, color: AppColors.of(context).line),
                 _CoachMenuItem(
                   key: _pasteItemKey,
                   title: '粘贴链接',
                   subtitle: '从剪贴板直接保存',
                   onTap: () => unawaited(_coachTapPaste()),
                 ),
-                const Divider(height: 1, color: Color(0xFFE6E8EB)),
+                Divider(height: 1, color: AppColors.of(context).line),
                 const _CoachMenuItem(
                   title: '快捷指令',
                   subtitle: '说明与一键添加',
@@ -449,14 +450,14 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       context: context,
       position: position,
       elevation: 8,
-      color: Colors.white,
+      color: AppColors.of(context).card,
       shadowColor: Colors.black.withValues(alpha: 0.14),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: Color(0xFFE6E8EB)),
+        side: BorderSide(color: AppColors.of(context).line),
       ),
       constraints: const BoxConstraints(minWidth: 188, maxWidth: 188),
-      items: const [
+      items: [
         PopupMenuItem<String>(
           value: 'add',
           height: 64,
@@ -470,7 +471,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF1F242E),
+                  color: AppColors.of(context).text,
                 ),
               ),
               SizedBox(height: 4),
@@ -478,7 +479,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 '手动输入或编辑链接',
                 style: TextStyle(
                   fontSize: 12,
-                  color: Color(0xFF737A85),
+                  color: AppColors.of(context).muted,
                 ),
               ),
             ],
@@ -497,7 +498,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF1F242E),
+                  color: AppColors.of(context).text,
                 ),
               ),
               SizedBox(height: 4),
@@ -505,7 +506,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 '从剪贴板直接保存',
                 style: TextStyle(
                   fontSize: 12,
-                  color: Color(0xFF737A85),
+                  color: AppColors.of(context).muted,
                 ),
               ),
             ],
@@ -524,7 +525,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF1F242E),
+                  color: AppColors.of(context).text,
                 ),
               ),
               SizedBox(height: 4),
@@ -532,7 +533,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 '说明与一键添加',
                 style: TextStyle(
                   fontSize: 12,
-                  color: Color(0xFF737A85),
+                  color: AppColors.of(context).muted,
                 ),
               ),
             ],
@@ -784,7 +785,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       backgroundColor: _bg,
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.of(context).card,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -869,7 +870,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 Center(
                   child: Text(
                     _error!,
-                    style: const TextStyle(color: Color(0xFF737A85)),
+                    style: TextStyle(color: AppColors.of(context).muted),
                   ),
                 ),
                 TextButton(onPressed: _load, child: const Text('重试')),
@@ -1052,8 +1053,6 @@ class _HomeRoamSection extends StatelessWidget {
   final void Function(RoamSnippet snippet, RoamSwipeDir dir) onSwiped;
   final String moreLabel;
 
-  static const _muted = Color(0xFF737A85);
-  static const _iconMuted = Color(0xFFC5CAD3);
 
   @override
   Widget build(BuildContext context) {
@@ -1064,10 +1063,10 @@ class _HomeRoamSection extends StatelessWidget {
           children: [
             Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
-                color: _HomePageState._text,
+                color: AppColors.of(context).text,
               ),
             ),
             const Spacer(),
@@ -1078,10 +1077,10 @@ class _HomeRoamSection extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 2),
                 child: Text(
                   moreLabel,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w400,
-                    color: _HomePageState._blue,
+                    color: AppColors.of(context).blue,
                   ),
                 ),
               ),
@@ -1098,16 +1097,16 @@ class _HomeRoamSection extends StatelessWidget {
                   height: height,
                   width: double.infinity,
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.of(context).card,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.format_quote_rounded,
                         size: 42,
-                        color: _iconMuted,
+                        color: AppColors.of(context).iconMuted,
                       ),
                       const SizedBox(height: 10),
                       Padding(
@@ -1115,7 +1114,7 @@ class _HomeRoamSection extends StatelessWidget {
                         child: Text(
                           emptyText,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 14, color: _muted),
+                          style: TextStyle(fontSize: 14, color: AppColors.of(context).muted),
                         ),
                       ),
                     ],
@@ -1161,18 +1160,18 @@ class _CoachMenuItem extends StatelessWidget {
           children: [
             Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
-                color: Color(0xFF1F242E),
+                color: AppColors.of(context).text,
               ),
             ),
             const SizedBox(height: 4),
             Text(
               subtitle,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
-                color: Color(0xFF737A85),
+                color: AppColors.of(context).muted,
               ),
             ),
           ],

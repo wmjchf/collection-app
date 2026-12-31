@@ -15,6 +15,7 @@ import 'package:super_collection/features/items/reading_regenerate_confirm_dialo
 import 'package:super_collection/features/items/transcript_models.dart';
 import 'package:super_collection/features/settings/quota_gate.dart';
 import 'package:super_collection/features/settings/usage_repository.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 Future<void> showReadingMindmapSheet(
   BuildContext context, {
@@ -52,12 +53,11 @@ class _ReadingMindmapSheet extends StatefulWidget {
 }
 
 class _ReadingMindmapSheetState extends State<_ReadingMindmapSheet> {
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _blue = Color(0xFF2F6FED);
-  static const _handle = Color(0xFFE5E8ED);
-  static const _surface = Color(0xFFF3F6FA);
-
+  Color get _text => AppColors.of(context).text;
+  Color get _muted => AppColors.of(context).muted;
+  Color get _blue => AppColors.of(context).blue;
+  Color get _handle => AppColors.of(context).handle;
+  Color get _surface => AppColors.of(context).inputBg;
   final _repo = ItemsRepository();
   late CollectionItem _item;
   bool _requesting = false;
@@ -285,7 +285,7 @@ class _ReadingMindmapSheetState extends State<_ReadingMindmapSheet> {
     final showRegen = _hasResult && !_meta.isPending && !_requesting;
 
     return Material(
-      color: Colors.white,
+      color: AppColors.of(context).card,
       borderRadius: BorderRadius.circular(24),
       clipBehavior: Clip.antiAlias,
       child: ConstrainedBox(
@@ -309,7 +309,7 @@ class _ReadingMindmapSheetState extends State<_ReadingMindmapSheet> {
               const SizedBox(height: 12),
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       '思维导图',
                       style: TextStyle(
@@ -323,7 +323,7 @@ class _ReadingMindmapSheetState extends State<_ReadingMindmapSheet> {
                     GestureDetector(
                       onTap: () => unawaited(_generate(force: true)),
                       behavior: HitTestBehavior.opaque,
-                      child: const Padding(
+                      child: Padding(
                         padding: EdgeInsets.all(4),
                         child: Icon(
                           Icons.refresh_rounded,
@@ -398,7 +398,7 @@ class _ReadingMindmapSheetState extends State<_ReadingMindmapSheet> {
           children: [
             Text(
               err.isEmpty ? '思维导图生成失败' : '生成失败：$err',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 color: _muted,
                 height: 1.4,
@@ -407,7 +407,7 @@ class _ReadingMindmapSheetState extends State<_ReadingMindmapSheet> {
             const SizedBox(height: 10),
             GestureDetector(
               onTap: () => unawaited(_generate(force: true)),
-              child: const Text(
+              child: Text(
                 '重试',
                 style: TextStyle(
                   fontSize: 14,
@@ -449,7 +449,7 @@ class _ReadingMindmapSheetState extends State<_ReadingMindmapSheet> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
                     '点击思维导图进入全屏；全屏内可折叠节点、双指缩放',
                     style: TextStyle(
@@ -513,7 +513,7 @@ class _SheetMindmapShareButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: _ReadingMindmapSheetState._blue.withValues(alpha: 0.1),
+          color: AppColors.of(context).blue.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(6),
         ),
         child: Row(
@@ -525,22 +525,22 @@ class _SheetMindmapShareButton extends StatelessWidget {
                 height: 16,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: _ReadingMindmapSheetState._blue.withValues(alpha: 0.85),
+                  color: AppColors.of(context).blue.withValues(alpha: 0.85),
                 ),
               )
             else
-              const Icon(
+              Icon(
                 Icons.ios_share_rounded,
                 size: 18,
-                color: _ReadingMindmapSheetState._blue,
+                color: AppColors.of(context).blue,
               ),
             const SizedBox(width: 4),
-            const Text(
+            Text(
               '分享',
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: _ReadingMindmapSheetState._blue,
+                color: AppColors.of(context).blue,
               ),
             ),
           ],

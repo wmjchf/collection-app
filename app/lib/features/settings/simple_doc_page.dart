@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:super_collection/features/settings/settings_modal.dart';
 import 'package:super_collection/core/analytics/screen_dwell_tracker.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 简易说明文稿页（协议 / 隐私等）
 class SimpleDocPage extends StatelessWidget {
@@ -13,9 +14,6 @@ class SimpleDocPage extends StatelessWidget {
   final String title;
   final String body;
 
-  static const _bg = Color(0xFFF7F7FA);
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
 
   @override
   Widget build(BuildContext context) {
@@ -23,9 +21,9 @@ class SimpleDocPage extends StatelessWidget {
       screen: AnalyticsScreens.doc,
       props: {'doc': title},
       child: Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: AppColors.of(context).bg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.of(context).card,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
@@ -33,10 +31,10 @@ class SimpleDocPage extends StatelessWidget {
         leading: const SettingsBackButton(),
         title: Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w700,
-            color: _text,
+            color: AppColors.of(context).text,
           ),
         ),
       ),
@@ -46,9 +44,9 @@ class SimpleDocPage extends StatelessWidget {
           children: [
             Text(
               body.trim(),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
-                color: _muted,
+                color: AppColors.of(context).muted,
                 height: 1.65,
               ),
             ),

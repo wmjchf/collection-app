@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 import 'package:super_collection/features/shell/home_nav_swap_icon.dart';
 
 /// 底部导航：首页 | 搜索 | 标签（齐平；搜索用原凸起圆钮样式，嵌入栏内）
@@ -20,8 +21,6 @@ class AppBottomNavBar extends StatelessWidget {
   /// 首页 Tab（引导镂空用）
   final GlobalKey? homeTabKey;
 
-  static const active = Color(0xFF2F6FED);
-  static const _inactive = Color(0xFF737A85);
 
   static const barH = kBottomNavigationBarHeight;
   static const searchSize = 48.0;
@@ -81,8 +80,8 @@ class _SearchItem extends StatelessWidget {
           child: Container(
             width: AppBottomNavBar.searchSize,
             height: AppBottomNavBar.searchSize,
-            decoration: const BoxDecoration(
-              color: AppBottomNavBar.active,
+            decoration: BoxDecoration(
+              color: AppColors.of(context).blue,
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
@@ -120,8 +119,8 @@ class _TabItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color =
-        selected ? AppBottomNavBar.active : AppBottomNavBar._inactive;
+    final c = AppColors.of(context);
+    final color = selected ? c.blue : c.muted;
 
     final Widget mark = glyph ??
         SvgPicture.asset(

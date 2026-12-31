@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:super_collection/features/items/items_layout_prefs.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 「共 N 条」右侧：左单列 / 右双列，选中态高亮，一眼可点。
 class ItemsLayoutToggleButton extends StatelessWidget {
@@ -16,10 +17,6 @@ class ItemsLayoutToggleButton extends StatelessWidget {
   /// 缺省全局偏好；首页整库传 [ItemsLayoutPrefs.homeLibrary]。
   final ItemsLayoutPrefs? layoutPrefs;
 
-  static const _muted = Color(0xFF9AA0A8);
-  static const _track = Color(0xFFF0F2F5);
-  static const _selectedFill = Color(0xFFFFFFFF);
-  static const _accent = Color(0xFF2F6FED);
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +29,7 @@ class ItemsLayoutToggleButton extends StatelessWidget {
           opacity: enabled ? 1 : 0.45,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: _track,
+              color: AppColors.of(context).inputBg,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Padding(
@@ -89,7 +86,7 @@ class _Segment extends StatelessWidget {
       message: tooltip,
       child: Material(
         color: selected
-            ? ItemsLayoutToggleButton._selectedFill
+            ? AppColors.of(context).card
             : Colors.transparent,
         borderRadius: BorderRadius.circular(6),
         elevation: selected ? 0.5 : 0,
@@ -104,8 +101,8 @@ class _Segment extends StatelessWidget {
               icon,
               size: 16,
               color: selected
-                  ? ItemsLayoutToggleButton._accent
-                  : ItemsLayoutToggleButton._muted,
+                  ? AppColors.of(context).blue
+                  : AppColors.of(context).muted,
             ),
           ),
         ),
@@ -121,23 +118,27 @@ class ItemsFeedCountRow extends StatelessWidget {
     required this.label,
     this.enabled = true,
     this.layoutPrefs,
-    this.labelStyle = const TextStyle(
-      fontSize: 13,
-      color: Color(0xFF737A85),
-    ),
+    this.labelStyle,
   });
 
   final String label;
   final bool enabled;
   final ItemsLayoutPrefs? layoutPrefs;
-  final TextStyle labelStyle;
+  final TextStyle? labelStyle;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
         Expanded(
-          child: Text(label, style: labelStyle),
+          child: Text(
+            label,
+            style: labelStyle ??
+                TextStyle(
+                  fontSize: 13,
+                  color: AppColors.of(context).muted,
+                ),
+          ),
         ),
         ItemsLayoutToggleButton(
           enabled: enabled,

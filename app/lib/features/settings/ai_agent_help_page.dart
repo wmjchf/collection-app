@@ -1,35 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:super_collection/core/analytics/screen_dwell_tracker.dart';
 import 'package:super_collection/features/settings/settings_modal.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 设置 → 使用帮助 → AI Agent（文案本地写死）
 class AiAgentHelpPage extends StatelessWidget {
   const AiAgentHelpPage({super.key});
 
-  static const _bg = Color(0xFFF7F7FA);
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _blue = Color(0xFF2F6FED);
 
   @override
   Widget build(BuildContext context) {
     return ScreenDwellScope(
       screen: AnalyticsScreens.aiAgentHelp,
       child: Scaffold(
-        backgroundColor: _bg,
+        backgroundColor: AppColors.of(context).bg,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.of(context).card,
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           centerTitle: true,
           leadingWidth: SettingsBackButton.leadingWidth,
           leading: const SettingsBackButton(),
-          title: const Text(
+          title: Text(
             'AI Agent',
             style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w700,
-              color: _text,
+              color: AppColors.of(context).text,
             ),
           ),
         ),
@@ -77,12 +74,12 @@ class AiAgentHelpPage extends StatelessWidget {
             const SizedBox(height: 24),
             const _SectionHeading('从哪里打开'),
             const SizedBox(height: 10),
-            const _WhiteCard(
+            _WhiteCard(
               child: Text(
                 '手机：首页、收藏顶栏或阅读页底栏全屏打开；'
                 'iPad：列表|阅读时从列表右缘顶入；收藏枢纽则把主区压一半。'
                 '不联网搜库外网页。',
-                style: TextStyle(fontSize: 15, color: _text, height: 1.55),
+                style: TextStyle(fontSize: 15, color: AppColors.of(context).text, height: 1.55),
               ),
             ),
             const SizedBox(height: 24),
@@ -115,10 +112,10 @@ class AiAgentHelpPage extends StatelessWidget {
               '划选助手回复可复制，或做成分享海报。',
             ),
             const SizedBox(height: 20),
-            const Text(
+            Text(
               'AI Agent · 功能指引',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: _muted),
+              style: TextStyle(fontSize: 12, color: AppColors.of(context).muted),
             ),
           ],
         ),
@@ -136,10 +133,10 @@ class _SectionHeading extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 13,
         fontWeight: FontWeight.w600,
-        color: AiAgentHelpPage._muted,
+        color: AppColors.of(context).muted,
       ),
     );
   }
@@ -150,7 +147,7 @@ class _IntroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const _WhiteCard(
+    return _WhiteCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -159,7 +156,7 @@ class _IntroCard extends StatelessWidget {
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,
-              color: AiAgentHelpPage._text,
+              color: AppColors.of(context).text,
               height: 1.45,
             ),
           ),
@@ -169,7 +166,7 @@ class _IntroCard extends StatelessWidget {
             '音视频、知识类图片也可整理成文章，沉淀为你的个人资产。',
             style: TextStyle(
               fontSize: 14,
-              color: AiAgentHelpPage._muted,
+              color: AppColors.of(context).muted,
               height: 1.55,
             ),
           ),
@@ -196,18 +193,18 @@ class _CapabilityCard extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
-              color: AiAgentHelpPage._text,
+              color: AppColors.of(context).text,
             ),
           ),
           const SizedBox(height: 6),
           Text(
             desc,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
-              color: AiAgentHelpPage._muted,
+              color: AppColors.of(context).muted,
               height: 1.5,
             ),
           ),
@@ -229,21 +226,21 @@ class _TipCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 2),
             child: Icon(
               Icons.check_circle_outline_rounded,
               size: 18,
-              color: AiAgentHelpPage._blue,
+              color: AppColors.of(context).blue,
             ),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
-                color: AiAgentHelpPage._text,
+                color: AppColors.of(context).text,
                 height: 1.5,
               ),
             ),
@@ -269,7 +266,7 @@ class _WhiteCard extends StatelessWidget {
       width: double.infinity,
       padding: padding,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.of(context).card,
         borderRadius: BorderRadius.circular(14),
       ),
       child: child,
@@ -288,7 +285,7 @@ class _ProCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
       decoration: BoxDecoration(
-        color: AiAgentHelpPage._blue,
+        color: AppColors.of(context).blue,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(

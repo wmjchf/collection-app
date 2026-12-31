@@ -16,6 +16,7 @@ import 'package:super_collection/features/items/ai_meta_models.dart';
 import 'package:super_collection/features/items/items_repository.dart';
 import 'package:super_collection/features/onboarding/home_coach_overlay.dart';
 import 'package:super_collection/features/onboarding/reading_tags_long_press_tip_prefs.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 class _TagsSheetSession {
   final Set<int> selectedIds = {};
@@ -81,13 +82,13 @@ class _ReadingTagsSheet extends StatefulWidget {
 }
 
 class _ReadingTagsSheetState extends State<_ReadingTagsSheet> {
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _pathMuted = Color(0xFF8B929C);
-  static const _blue = Color(0xFF2F6FED);
-  static const _chipBg = Color(0xFFF5F7FA);
-  static const _surface = Color(0xFFF3F6FA);
-  static const _handle = Color(0xFFE5E8ED);
+  Color get _text => AppColors.of(context).text;
+  Color get _muted => AppColors.of(context).muted;
+  Color get _pathMuted => AppColors.of(context).muted;
+  Color get _blue => AppColors.of(context).blue;
+  Color get _chipBg => AppColors.of(context).inputBg;
+  Color get _surface => AppColors.of(context).inputBg;
+  Color get _handle => AppColors.of(context).handle;
 
   final _modulesRepo = TagModulesRepository();
   final _tagsRepo = TagsRepository();
@@ -515,7 +516,7 @@ class _ReadingTagsSheetState extends State<_ReadingTagsSheet> {
           borderRadius: BorderRadius.circular(999),
           border: selected
               ? null
-              : Border.all(color: const Color(0xFFE8EAF0)),
+              : Border.all(color: AppColors.of(context).hairline),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -528,7 +529,7 @@ class _ReadingTagsSheetState extends State<_ReadingTagsSheet> {
                 decoration: BoxDecoration(
                   color: selected
                       ? Colors.white.withValues(alpha: 0.22)
-                      : const Color(0xFFE8F0FE),
+                      : AppColors.of(context).blueSoft,
                   borderRadius: BorderRadius.circular(5),
                 ),
                 child: Text(
@@ -579,7 +580,7 @@ class _ReadingTagsSheetState extends State<_ReadingTagsSheet> {
   }
 
   Widget _buildTitleRow() {
-    return const Text(
+    return Text(
       '选择标签',
       style: TextStyle(
         fontSize: 16,
@@ -602,11 +603,11 @@ class _ReadingTagsSheetState extends State<_ReadingTagsSheet> {
         textCapitalization: TextCapitalization.none,
         autocorrect: false,
         enableSuggestions: false,
-        style: const TextStyle(fontSize: 14, color: _text),
+        style: TextStyle(fontSize: 14, color: _text),
         decoration: InputDecoration(
           hintText: '搜索或新建标签',
-          hintStyle: const TextStyle(fontSize: 14, color: _muted),
-          prefixIcon: const Icon(
+          hintStyle: TextStyle(fontSize: 14, color: _muted),
+          prefixIcon: Icon(
             Icons.search_rounded,
             color: _muted,
             size: 20,
@@ -618,7 +619,7 @@ class _ReadingTagsSheetState extends State<_ReadingTagsSheet> {
           suffixIcon: _query.isEmpty
               ? null
               : IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.close_rounded,
                     color: _muted,
                     size: 18,
@@ -641,8 +642,8 @@ class _ReadingTagsSheetState extends State<_ReadingTagsSheet> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(999),
-            borderSide: const BorderSide(
-              color: Color(0xFFB8CCFA),
+            borderSide: BorderSide(
+              color: AppColors.of(context).blueSoft,
               width: 1,
             ),
           ),
@@ -656,7 +657,7 @@ class _ReadingTagsSheetState extends State<_ReadingTagsSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
+        Text(
           '已选标签',
           style: TextStyle(
             fontSize: 15,
@@ -666,7 +667,7 @@ class _ReadingTagsSheetState extends State<_ReadingTagsSheet> {
         ),
         const SizedBox(height: 10),
         if (items.isEmpty)
-          const Text(
+          Text(
             '从下方选择或搜索新建',
             style: TextStyle(fontSize: 13, color: _muted, height: 1.4),
           )
@@ -768,7 +769,7 @@ class _ReadingTagsSheetState extends State<_ReadingTagsSheet> {
 
   Widget _buildLevelChips(List<Tag> tags) {
     if (tags.isEmpty) {
-      return const Text(
+      return Text(
         '这一层还没有子标签',
         style: TextStyle(fontSize: 13, color: _muted, height: 1.4),
       );
@@ -828,7 +829,7 @@ class _ReadingTagsSheetState extends State<_ReadingTagsSheet> {
           GestureDetector(
             onTap: _browseBack,
             behavior: HitTestBehavior.opaque,
-            child: const Padding(
+            child: Padding(
               padding: EdgeInsets.only(right: 2),
               child: Icon(
                 Icons.chevron_left_rounded,
@@ -844,7 +845,7 @@ class _ReadingTagsSheetState extends State<_ReadingTagsSheet> {
                 children: [
                   for (var s = 0; s < segments.length; s++) ...[
                     if (s > 0)
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.symmetric(horizontal: 4),
                         child: Text(
                           '/',
@@ -937,7 +938,7 @@ class _ReadingTagsSheetState extends State<_ReadingTagsSheet> {
                         path,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           height: 1.2,
                           color: _pathMuted,
@@ -958,7 +959,7 @@ class _ReadingTagsSheetState extends State<_ReadingTagsSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
+        Text(
           '我的标签',
           style: TextStyle(
             fontSize: 15,
@@ -1007,14 +1008,14 @@ class _ReadingTagsSheetState extends State<_ReadingTagsSheet> {
             ),
           ),
         if (_allTags.isEmpty)
-          const Text(
+          Text(
             '还没有标签，可搜索新建',
             style: TextStyle(fontSize: 13, color: _muted, height: 1.4),
           )
         else if (!_allTags.any(_tagMatches) && !_canCreateFromQuery)
           Text(
             '没有「$_query」相关的标签',
-            style: const TextStyle(fontSize: 13, color: _muted, height: 1.4),
+            style: TextStyle(fontSize: 13, color: _muted, height: 1.4),
           )
         else if (_queryKey.isNotEmpty)
           _buildSearchHits()
@@ -1036,7 +1037,7 @@ class _ReadingTagsSheetState extends State<_ReadingTagsSheet> {
         padding: const EdgeInsets.symmetric(vertical: 24),
         child: Column(
           children: [
-            Text(_error!, style: const TextStyle(color: _muted)),
+            Text(_error!, style: TextStyle(color: _muted)),
             TextButton(onPressed: _load, child: const Text('重试')),
           ],
         ),
@@ -1065,7 +1066,7 @@ class _ReadingTagsSheetState extends State<_ReadingTagsSheet> {
         : const BorderRadius.vertical(top: Radius.circular(20));
 
     return Material(
-      color: Colors.white,
+      color: AppColors.of(context).card,
       borderRadius: sheetRadius,
       clipBehavior: Clip.antiAlias,
       child: SizedBox(
@@ -1073,7 +1074,7 @@ class _ReadingTagsSheetState extends State<_ReadingTagsSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 12),
               child: Center(
                 child: SizedBox(

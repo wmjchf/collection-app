@@ -19,6 +19,7 @@ import 'package:super_collection/features/items/reading_font_prefs.dart';
 import 'package:super_collection/features/items/transcript_display.dart';
 import 'package:super_collection/features/items/transcript_models.dart';
 import 'package:super_collection/features/settings/usage_repository.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 转写文稿全文：底部滑出（可划线高亮 / 批注 / 复制 / 删除）
 Future<void> showItemTranscriptSheet(
@@ -98,10 +99,11 @@ class ItemTranscriptPage extends StatefulWidget {
 }
 
 class _ItemTranscriptPageState extends State<ItemTranscriptPage> {
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _highlight = AnnotationNoteStyle.highlight;
-  static const _handle = Color(0xFFD9DBE0);
+  Color get _text => AppColors.of(context).text;
+  Color get _muted => AppColors.of(context).muted;
+  Color get _highlight => AppColors.of(context).highlight;
+  Color get _handle => AppColors.of(context).handle;
+  Color get _blue => AppColors.of(context).blue;
 
   final _repo = ItemsRepository();
   final _scrollController = ScrollController();
@@ -126,7 +128,7 @@ class _ItemTranscriptPageState extends State<ItemTranscriptPage> {
       fontSize: size,
       height: 2.0,
       letterSpacing: 0.15,
-      color: const Color(0xFF2A3038),
+      color: AppColors.of(context).text,
     );
   }
 
@@ -275,7 +277,7 @@ class _ItemTranscriptPageState extends State<ItemTranscriptPage> {
       fontSize: (size - 2).clamp(12, size),
       height: 1.45,
       fontWeight: FontWeight.w700,
-      color: const Color(0xFF3D5A80),
+      color: AppColors.of(context).blue,
       letterSpacing: 0.15,
       backgroundColor: null,
     );
@@ -321,7 +323,7 @@ class _ItemTranscriptPageState extends State<ItemTranscriptPage> {
         s = s.copyWith(
           decoration: TextDecoration.underline,
           decorationStyle: TextDecorationStyle.dotted,
-          decorationColor: AnnotationNoteStyle.blue,
+          decorationColor: _blue,
           decorationThickness: 1.6,
           backgroundColor: null,
         );
@@ -568,7 +570,7 @@ class _ItemTranscriptPageState extends State<ItemTranscriptPage> {
               anchorBelow: Offset(globalRect.center.dx, globalRect.bottom),
               toolbarBuilder: (context, child) {
                 return Material(
-                  color: const Color(0xFF1F242E),
+                  color: AppColors.of(context).text,
                   elevation: 6,
                   shadowColor: Colors.black26,
                   borderRadius: BorderRadius.circular(8),
@@ -664,7 +666,7 @@ class _ItemTranscriptPageState extends State<ItemTranscriptPage> {
       anchorBelow: anchors.secondaryAnchor ?? anchors.primaryAnchor,
       toolbarBuilder: (context, child) {
         return Material(
-          color: const Color(0xFF1F242E),
+          color: AppColors.of(context).text,
           elevation: 6,
           shadowColor: Colors.black26,
           borderRadius: BorderRadius.circular(8),
@@ -744,7 +746,7 @@ class _ItemTranscriptPageState extends State<ItemTranscriptPage> {
         : const BorderRadius.vertical(top: Radius.circular(20));
 
     return Material(
-      color: Colors.white,
+      color: AppColors.of(context).card,
       borderRadius: sheetRadius,
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
@@ -767,7 +769,7 @@ class _ItemTranscriptPageState extends State<ItemTranscriptPage> {
               padding: const EdgeInsets.fromLTRB(22, 10, 10, 4),
               child: Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       '文稿',
                       style: TextStyle(
@@ -780,7 +782,7 @@ class _ItemTranscriptPageState extends State<ItemTranscriptPage> {
                   TextButton(
                     onPressed: body.isEmpty ? null : _copyAll,
                     style: TextButton.styleFrom(
-                      foregroundColor: const Color(0xFF2F6FED),
+                      foregroundColor: AppColors.of(context).blue,
                       disabledForegroundColor: _muted,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
@@ -843,8 +845,8 @@ class _TranscriptAnnotatedBodyState extends State<_TranscriptAnnotatedBody> {
   int _measureToken = 0;
   int _measureMisses = 0;
 
-  static const _blue = Color(0xFF2F6FED);
-  static const _highlight = AnnotationNoteStyle.highlight;
+  Color get _blue => AppColors.of(context).blue;
+  Color get _highlight => AppColors.of(context).highlight;
 
   @override
   void didUpdateWidget(covariant _TranscriptAnnotatedBody oldWidget) {
@@ -968,9 +970,12 @@ class _TranscriptAnnotatedBodyState extends State<_TranscriptAnnotatedBody> {
             children: [
               for (final hit in _hits)
                 if (AnnotationNoteStyle.isHighlightOnly(hit.ann))
-                  AnnotationNoteStyle.highlightChip(hit.rect),
+                  AnnotationNoteStyle.highlightChip(
+                    hit.rect,
+                    color: AppColors.of(context).highlight,
+                  ),
               TextSelectionTheme(
-                data: const TextSelectionThemeData(
+                data: TextSelectionThemeData(
                   selectionColor: _highlight,
                   selectionHandleColor: _blue,
                 ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:super_collection/core/ui/app_bottom_sheet.dart';
 import 'package:super_collection/core/ui/app_orientation.dart';
 import 'package:super_collection/features/items/transcript_models.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 Future<TranscriptTarget?> showTranscriptPickerSheet(
   BuildContext context, {
@@ -21,11 +22,6 @@ class _TranscriptPickerSheet extends StatelessWidget {
 
   final List<TranscriptTarget> targets;
 
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _handle = Color(0xFFEBEDF0);
-  static const _surface = Color(0xFFF7F8FA);
-  static const _border = Color(0xFFEBEDF0);
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +31,7 @@ class _TranscriptPickerSheet extends StatelessWidget {
         : const BorderRadius.vertical(top: Radius.circular(16));
 
     return Material(
-      color: Colors.white,
+      color: AppColors.of(context).card,
       borderRadius: radius,
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
@@ -51,7 +47,7 @@ class _TranscriptPickerSheet extends StatelessWidget {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: _handle,
+                    color: AppColors.of(context).line,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -59,20 +55,20 @@ class _TranscriptPickerSheet extends StatelessWidget {
               const SizedBox(height: 16),
               Row(
                 children: [
-                  const Text(
+                  Text(
                     '选择要生成文稿的内容',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: _text,
+                      color: AppColors.of(context).text,
                     ),
                   ),
                   const Spacer(),
                   GestureDetector(
                     onTap: () => Navigator.pop(context),
-                    child: const Text(
+                    child: Text(
                       '取消',
-                      style: TextStyle(fontSize: 14, color: _muted),
+                      style: TextStyle(fontSize: 14, color: AppColors.of(context).muted),
                     ),
                   ),
                 ],
@@ -80,7 +76,7 @@ class _TranscriptPickerSheet extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 '本篇含 ${targets.length} 段视频，请选择要生成文稿的内容',
-                style: const TextStyle(fontSize: 13, color: _muted, height: 1.4),
+                style: TextStyle(fontSize: 13, color: AppColors.of(context).muted, height: 1.4),
               ),
               const SizedBox(height: 16),
               ...targets.map((t) => Padding(
@@ -107,7 +103,7 @@ class _TargetRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: _TranscriptPickerSheet._surface,
+      color: AppColors.of(context).inputBg,
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
         onTap: onTap,
@@ -115,7 +111,7 @@ class _TargetRow extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: _TranscriptPickerSheet._border),
+            border: Border.all(color: AppColors.of(context).line),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           child: Row(
@@ -125,30 +121,30 @@ class _TargetRow extends StatelessWidget {
                 height: 32,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.of(context).card,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.play_arrow_rounded,
                   size: 22,
-                  color: Color(0xFF2F6FED),
+                  color: AppColors.of(context).blue,
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   target.label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
-                    color: _TranscriptPickerSheet._text,
+                    color: AppColors.of(context).text,
                   ),
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
                 size: 22,
-                color: _TranscriptPickerSheet._muted,
+                color: AppColors.of(context).muted,
               ),
             ],
           ),

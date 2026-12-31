@@ -6,6 +6,7 @@ import 'package:super_collection/features/home/home_format.dart';
 import 'package:super_collection/features/items/item_list_tile.dart';
 import 'package:super_collection/features/items/item_models.dart';
 import 'package:super_collection/features/items/item_reading_page.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 typedef TabletItemsLoader = Future<({List<CollectionItem> items, int total})>
     Function({
@@ -63,9 +64,9 @@ class TabletItemsSplit extends StatefulWidget {
 }
 
 class _TabletItemsSplitState extends State<TabletItemsSplit> {
-  static const _bg = Color(0xFFF7F7FA);
-  static const _muted = Color(0xFF737A85);
-  static const _hairline = Color(0xFFE9EBEF);
+  Color get _bg => AppColors.of(context).bg;
+  Color get _muted => AppColors.of(context).muted;
+  Color get _hairline => AppColors.of(context).hairline;
 
   static const _mediaKinds = <({String? code, String label})>[
     (code: null, label: '全部'),
@@ -266,7 +267,7 @@ class _TabletItemsSplitState extends State<TabletItemsSplit> {
         ),
         if (widget.showTimePeriods)
           Material(
-            color: Colors.white,
+            color: AppColors.of(context).card,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
               child: _MediaKindBar(
@@ -278,7 +279,7 @@ class _TabletItemsSplitState extends State<TabletItemsSplit> {
           )
         else if (widget.showMediaKinds)
           Material(
-            color: Colors.white,
+            color: AppColors.of(context).card,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
               child: _MediaKindBar(
@@ -297,7 +298,7 @@ class _TabletItemsSplitState extends State<TabletItemsSplit> {
       child: AgentSplitInset(
         listWidth: widget.listWidth,
         active: widget.agentHostActive,
-        listDecoration: const BoxDecoration(
+        listDecoration: BoxDecoration(
           color: _bg,
           border: Border(right: BorderSide(color: _hairline)),
         ),
@@ -324,7 +325,7 @@ class _TabletItemsSplitState extends State<TabletItemsSplit> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(_error!, style: const TextStyle(color: _muted)),
+              Text(_error!, style: TextStyle(color: _muted)),
               TextButton(
                 onPressed: () => _load(reset: true),
                 child: const Text('重试'),
@@ -345,7 +346,7 @@ class _TabletItemsSplitState extends State<TabletItemsSplit> {
               child: Center(
                 child: Text(
                   widget.emptyText,
-                  style: const TextStyle(color: _muted, fontSize: 14),
+                  style: TextStyle(color: _muted, fontSize: 14),
                 ),
               ),
             ),
@@ -382,7 +383,7 @@ class _TabletItemsSplitState extends State<TabletItemsSplit> {
                 borderRadius: BorderRadius.circular(12),
                 border: selected
                     ? Border.all(
-                        color: const Color(0xFF2F6FED).withValues(alpha: 0.35),
+                        color: AppColors.of(context).blue.withValues(alpha: 0.35),
                       )
                     : null,
               ),
@@ -402,8 +403,8 @@ class _TabletItemsSplitState extends State<TabletItemsSplit> {
   Widget _buildReading() {
     final id = _selectedId;
     if (id == null) {
-      return const ColoredBox(
-        color: Colors.white,
+      return ColoredBox(
+        color: AppColors.of(context).card,
         child: Center(
           child: Text(
             '选择左侧条目开始阅读',
@@ -440,7 +441,7 @@ class _ListHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
     return Material(
-      color: Colors.white,
+      color: AppColors.of(context).card,
       child: Padding(
         padding: EdgeInsets.fromLTRB(8, 8 + top, 8, 10),
         child: Row(
@@ -460,10 +461,10 @@ class _ListHeader extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF1F242E),
+                        color: AppColors.of(context).text,
                       ),
                     ),
             ),
@@ -486,10 +487,6 @@ class _MediaKindBar extends StatelessWidget {
   final String? selected;
   final ValueChanged<String?> onSelect;
 
-  static const _ink = Color(0xFF1F242E);
-  static const _fill = Color(0xFFF0F2F5);
-  static const _onFill = Color(0xFFE5EDFF);
-  static const _onInk = Color(0xFF2F6FED);
 
   @override
   Widget build(BuildContext context) {
@@ -504,7 +501,7 @@ class _MediaKindBar extends StatelessWidget {
               duration: const Duration(milliseconds: 160),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
               decoration: BoxDecoration(
-                color: selected == k.code ? _onFill : _fill,
+                color: selected == k.code ? AppColors.of(context).blueSoft : AppColors.of(context).inputBg,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
@@ -515,8 +512,8 @@ class _MediaKindBar extends StatelessWidget {
                   fontWeight:
                       selected == k.code ? FontWeight.w600 : FontWeight.w500,
                   color: selected == k.code
-                      ? _onInk
-                      : _ink.withValues(alpha: 0.78),
+                      ? AppColors.of(context).blue
+                      : AppColors.of(context).text.withValues(alpha: 0.78),
                 ),
               ),
             ),

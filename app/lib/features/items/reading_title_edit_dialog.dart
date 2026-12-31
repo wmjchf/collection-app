@@ -4,6 +4,7 @@ import 'package:super_collection/core/ui/app_bottom_sheet.dart';
 import 'package:super_collection/core/ui/app_toast.dart';
 import 'package:super_collection/features/items/item_models.dart';
 import 'package:super_collection/features/items/items_repository.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 阅读页修改标题（底部 sheet，对齐感想）
 Future<CollectionItem?> showReadingTitleEditDialog(
@@ -34,11 +35,11 @@ class _ReadingTitleEditSheet extends StatefulWidget {
 }
 
 class _ReadingTitleEditSheetState extends State<_ReadingTitleEditSheet> {
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _blue = Color(0xFF2F6FED);
-  static const _fieldBg = Color(0xFFF5F7FA);
-  static const _handle = Color(0xFFE5E8ED);
+  Color get _text => AppColors.of(context).text;
+  Color get _muted => AppColors.of(context).muted;
+  Color get _blue => AppColors.of(context).blue;
+  Color get _fieldBg => AppColors.of(context).inputBg;
+  Color get _handle => AppColors.of(context).handle;
   static const _maxLen = 500;
 
   late final TextEditingController _controller;
@@ -93,7 +94,7 @@ class _ReadingTitleEditSheetState extends State<_ReadingTitleEditSheet> {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: AppColors.of(context).card,
       borderRadius: BorderRadius.circular(24),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
@@ -113,7 +114,7 @@ class _ReadingTitleEditSheetState extends State<_ReadingTitleEditSheet> {
               height: 40,
               child: Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       '修改标题',
                       style: TextStyle(
@@ -163,7 +164,7 @@ class _ReadingTitleEditSheetState extends State<_ReadingTitleEditSheet> {
                   if (!_saving) _save();
                 },
                 onChanged: (_) => setState(() {}),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   color: _text,
                   height: 1.5,
@@ -173,7 +174,7 @@ class _ReadingTitleEditSheetState extends State<_ReadingTitleEditSheet> {
                   isCollapsed: true,
                   border: InputBorder.none,
                   hintText: '输入标题',
-                  hintStyle: const TextStyle(
+                  hintStyle: TextStyle(
                     color: _muted,
                     fontSize: 14,
                   ),
@@ -187,7 +188,7 @@ class _ReadingTitleEditSheetState extends State<_ReadingTitleEditSheet> {
               alignment: Alignment.centerRight,
               child: Text(
                 '${_controller.text.characters.length}/$_maxLen',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   color: _muted,
                 ),

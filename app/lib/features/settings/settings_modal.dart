@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 import 'package:super_collection/core/ui/app_orientation.dart';
 
 /// 设置子页 AppBar 返回：左侧留白，弹框内也不贴边。
 class SettingsBackButton extends StatelessWidget {
   const SettingsBackButton({
     super.key,
-    this.color = const Color(0xFF1F242E),
+    this.color,
     this.onPressed,
   });
 
-  final Color color;
+  final Color? color;
   final VoidCallback? onPressed;
 
   /// 与 [SettingsBackButton] 搭配的 leading 槽宽
@@ -19,6 +20,7 @@ class SettingsBackButton extends StatelessWidget {
   Widget build(BuildContext context) {
     // 外层 Padding 保证弹框 / 全屏 AppBar 左侧都有可见边距
     // （仅靠 TextButton padding 在部分主题下会被挤掉）
+    final fg = color ?? AppColors.of(context).text;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 0, 8, 0),
       child: Align(
@@ -26,7 +28,7 @@ class SettingsBackButton extends StatelessWidget {
         child: TextButton.icon(
           onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
           style: TextButton.styleFrom(
-            foregroundColor: color,
+            foregroundColor: fg,
             padding: const EdgeInsets.fromLTRB(4, 0, 8, 0),
             minimumSize: const Size(0, 40),
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,

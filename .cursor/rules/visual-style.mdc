@@ -32,4 +32,4 @@ If using a grid: two-column masonry, rounded cards, image fills the card, metada
 
 ## Reading vs brand
 
-Long-form reading stays paper-white for legibility. Do not restyle the reading page to dark unless asked. The alignment rule above still applies.
+Long-form reading follows the in-app appearance: light paper-white, or the dark black-green field. Alignment still applies. Share quote / mindmap PNG palettes stay independent of the in-app theme.

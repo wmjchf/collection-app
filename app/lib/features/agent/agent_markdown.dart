@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:super_collection/features/items/article_markdown.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 助手划选工具条：anchors + 选中纯文本 + 清除选区。
 typedef AgentSelectionMenuBuilder = Widget Function(
@@ -17,17 +18,13 @@ class AgentMarkdown extends StatelessWidget {
   const AgentMarkdown(
     this.source, {
     super.key,
-    this.style = const TextStyle(
-      fontSize: 16,
-      color: Color(0xFF1F242E),
-      height: 1.55,
-    ),
+    this.style,
     this.selectionMenuBuilder,
     this.onQuoteTap,
   });
 
   final String source;
-  final TextStyle style;
+  final TextStyle? style;
   final AgentSelectionMenuBuilder? selectionMenuBuilder;
   /// 点引用块：把原句交回阅读页定位。
   final ValueChanged<String>? onQuoteTap;
@@ -46,6 +43,13 @@ class AgentMarkdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final style = this.style ??
+        TextStyle(
+          fontSize: 16,
+          color: colors.text,
+          height: 1.55,
+        );
     final blocks = _parseBlocks(source, onQuoteTap: onQuoteTap);
     final column = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,7 +72,7 @@ class AgentMarkdown extends StatelessWidget {
                 ),
               ),
             ],
-            blocks[i].build(style),
+            blocks[i].build(style, colors),
           ],
       ],
     );
@@ -258,7 +262,7 @@ class _AgentSelectableMarkdownState extends State<_AgentSelectableMarkdown> {
 
 abstract class _Block {
   double get gapBefore => 10;
-  Widget build(TextStyle base);
+  Widget build(TextStyle base, AppColors colors);
 }
 
 Widget _richText(TextSpan span, {required TextStyle base}) {
@@ -271,13 +275,13 @@ class _HrBlock extends _Block {
   @override
   double get gapBefore => 14;
   @override
-  Widget build(TextStyle base) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 4),
+  Widget build(TextStyle base, AppColors colors) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Divider(
         height: 1,
         thickness: 1,
-        color: Color(0xFFE6E8EB),
+        color: colors.line,
       ),
     );
   }
@@ -289,9 +293,13 @@ class _ParagraphBlock extends _Block {
   @override
   final double gapBefore;
   @override
-  Widget build(TextStyle base) {
+  Widget build(TextStyle base, AppColors colors) {
     return _richText(
-      TextSpan(children: ArticleMarkdown.inlineSpans(text, style: base)),
+      TextSpan(children: ArticleMarkdown.inlineSpans(
+        text,
+        style: base,
+        codeBackground: colors.inputBg,
+      )),
       base: base,
     );
   }
@@ -305,7 +313,7 @@ class _HeadingBlock extends _Block {
   @override
   double get gapBefore => 14;
   @override
-  Widget build(TextStyle base) {
+  Widget build(TextStyle base, AppColors colors) {
     final size = switch (level) {
       1 => 20.0,
       2 => 17.0,
@@ -317,7 +325,13 @@ class _HeadingBlock extends _Block {
       height: 1.35,
     );
     return _richText(
-      TextSpan(children: ArticleMarkdown.inlineSpans(text, style: s)),
+      TextSpan(
+        children: ArticleMarkdown.inlineSpans(
+          text,
+          style: s,
+          codeBackground: colors.inputBg,
+        ),
+      ),
       base: s,
     );
   }
@@ -332,7 +346,7 @@ class _ListItemBlock extends _Block {
   double get gapBefore => 4;
 
   @override
-  Widget build(TextStyle base) {
+  Widget build(TextStyle base, AppColors colors) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -342,7 +356,11 @@ class _ListItemBlock extends _Block {
         ),
         Expanded(
           child: _richText(
-            TextSpan(children: ArticleMarkdown.inlineSpans(text, style: base)),
+            TextSpan(children: ArticleMarkdown.inlineSpans(
+        text,
+        style: base,
+        codeBackground: colors.inputBg,
+      )),
             base: base,
           ),
         ),
@@ -356,20 +374,24 @@ class _QuoteBlock extends _Block {
   final String text;
   final ValueChanged<String>? onTap;
   @override
-  Widget build(TextStyle base) {
-    final s = base.copyWith(color: const Color(0xFF5C6675));
+  Widget build(TextStyle base, AppColors colors) {
+    final s = base.copyWith(color: colors.note);
     final body = Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(
-          left: BorderSide(color: Color(0xFFD0D5DD), width: 3),
+          left: BorderSide(color: colors.handle, width: 3),
         ),
-        color: Color(0xFFF5F7FA),
+        color: colors.inputBg,
       ),
       child: _richText(
         TextSpan(
-          children: ArticleMarkdown.inlineSpans(text, style: s),
+          children: ArticleMarkdown.inlineSpans(
+            text,
+            style: s,
+            codeBackground: colors.inputBg,
+          ),
         ),
         base: s,
       ),
@@ -392,20 +414,20 @@ class _CodeBlock extends _Block {
   _CodeBlock(this.text);
   final String text;
   @override
-  Widget build(TextStyle base) {
+  Widget build(TextStyle base, AppColors colors) {
     final s = base.copyWith(
       fontFamily: 'Menlo',
       fontSize: (base.fontSize ?? 15) - 1,
       height: 1.45,
-      color: const Color(0xFF1F242E),
+      color: colors.text,
     );
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F5F8),
+        color: colors.inputBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFE6E8EB)),
+        border: Border.all(color: colors.line),
       ),
       child: Text(text, style: s),
     );
@@ -416,14 +438,11 @@ class _TableBlock extends _Block {
   _TableBlock(this.rows);
   final List<List<String>> rows;
 
-  static const _border = Color(0xFFE6E8EB);
-  static const _headerBg = Color(0xFFF5F7FA);
-
   @override
   double get gapBefore => 12;
 
   @override
-  Widget build(TextStyle base) {
+  Widget build(TextStyle base, AppColors colors) {
     final colCount = rows.fold<int>(
       0,
       (m, r) => r.length > m ? r.length : m,
@@ -441,12 +460,12 @@ class _TableBlock extends _Block {
         constraints: const BoxConstraints(minWidth: 36),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
-          color: header ? _headerBg : null,
+          color: header ? colors.inputBg : null,
           border: Border(
             right: lastCol
                 ? BorderSide.none
-                : const BorderSide(color: _border, width: 1),
-            bottom: const BorderSide(color: _border, width: 1),
+                : BorderSide(color: colors.line, width: 1),
+            bottom: BorderSide(color: colors.line, width: 1),
           ),
         ),
         child: _richText(
@@ -454,6 +473,7 @@ class _TableBlock extends _Block {
             children: ArticleMarkdown.inlineSpans(
               text,
               style: header ? headerStyle : cellStyle,
+              codeBackground: colors.inputBg,
             ),
           ),
           base: header ? headerStyle : cellStyle,
@@ -483,7 +503,7 @@ class _TableBlock extends _Block {
       width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: _border),
+        border: Border.all(color: colors.line),
       ),
       clipBehavior: Clip.antiAlias,
       child: SingleChildScrollView(

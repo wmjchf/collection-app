@@ -11,6 +11,7 @@ import 'package:super_collection/features/items/items_batch_delete.dart';
 import 'package:super_collection/features/items/items_feed_body.dart';
 import 'package:super_collection/features/items/items_layout_toggle_button.dart';
 import 'package:super_collection/features/items/items_repository.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 系统筛选条目列表（未读 / 所有 / 今天 …）
 class SystemFilterListPage extends StatefulWidget {
@@ -29,8 +30,8 @@ class SystemFilterListPage extends StatefulWidget {
 
 class _SystemFilterListPageState extends State<SystemFilterListPage>
     with ScreenDwellMixin {
-  static const _bg = Color(0xFFF7F7FA);
-  static const _muted = Color(0xFF737A85);
+  Color get _bg => AppColors.of(context).bg;
+  Color get _muted => AppColors.of(context).muted;
 
   static const _mediaKinds = <({String? code, String label})>[
     (code: null, label: '全部'),
@@ -367,6 +368,7 @@ class _SystemFilterListPageState extends State<SystemFilterListPage>
       backgroundColor: _bg,
       appBar: _selecting
           ? itemsBatchSelectAppBar(
+              context: context,
               selectedCount: _selectedIds.length,
               allSelected: _allSelected,
               onCancel: _exitSelecting,
@@ -376,6 +378,7 @@ class _SystemFilterListPageState extends State<SystemFilterListPage>
               title: widget.title,
               actions: [
                 itemsBatchEnterSelectAction(
+                  context: context,
                   onPressed: _items.isEmpty ? null : () => _enterSelecting(),
                 ),
               ],
@@ -398,7 +401,7 @@ class _SystemFilterListPageState extends State<SystemFilterListPage>
                     children: [
                       const SizedBox(height: 80),
                       Center(
-                        child: Text(_error!, style: const TextStyle(color: _muted)),
+                        child: Text(_error!, style: TextStyle(color: _muted)),
                       ),
                       TextButton(
                         onPressed: () => _load(reset: true),
@@ -459,8 +462,6 @@ class _ListEmptyHint extends StatelessWidget {
 
   final IconData icon;
 
-  static const _muted = Color(0xFF737A85);
-  static const _iconMuted = Color(0xFFC5CAD3);
 
   @override
   Widget build(BuildContext context) {
@@ -468,11 +469,11 @@ class _ListEmptyHint extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 42, color: _iconMuted),
+          Icon(icon, size: 42, color: AppColors.of(context).iconMuted),
           const SizedBox(height: 10),
-          const Text(
+          Text(
             '暂无内容',
-            style: TextStyle(fontSize: 14, color: _muted),
+            style: TextStyle(fontSize: 14, color: AppColors.of(context).muted),
           ),
         ],
       ),
@@ -491,10 +492,6 @@ class _MediaKindBar extends StatelessWidget {
   final String? selected;
   final ValueChanged<String?> onSelect;
 
-  static const _ink = Color(0xFF1F242E);
-  static const _fill = Color(0xFFF0F2F5);
-  static const _onFill = Color(0xFFE5EDFF);
-  static const _onInk = Color(0xFF2F6FED);
 
   @override
   Widget build(BuildContext context) {
@@ -509,7 +506,7 @@ class _MediaKindBar extends StatelessWidget {
               duration: const Duration(milliseconds: 160),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
               decoration: BoxDecoration(
-                color: selected == k.code ? _onFill : _fill,
+                color: selected == k.code ? AppColors.of(context).blueSoft : AppColors.of(context).inputBg,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
@@ -519,7 +516,7 @@ class _MediaKindBar extends StatelessWidget {
                   height: 1.2,
                   fontWeight:
                       selected == k.code ? FontWeight.w600 : FontWeight.w500,
-                  color: selected == k.code ? _onInk : _ink.withValues(alpha: 0.78),
+                  color: selected == k.code ? AppColors.of(context).blue : AppColors.of(context).text.withValues(alpha: 0.78),
                 ),
               ),
             ),

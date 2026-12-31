@@ -13,6 +13,7 @@ import 'package:super_collection/features/items/items_feed_body.dart';
 import 'package:super_collection/features/items/items_layout_prefs.dart';
 import 'package:super_collection/features/items/items_layout_toggle_button.dart';
 import 'package:super_collection/features/items/items_repository.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 首页整库：全部收藏 + 今天/本周/本月时间筛选，可滚动分页。
 class HomeLibrarySection extends StatefulWidget {
@@ -207,7 +208,7 @@ class _HomeLibrarySectionState extends State<HomeLibrarySection> {
           Center(
             child: Text(
               _error!,
-              style: const TextStyle(color: Color(0xFF737A85)),
+              style: TextStyle(color: AppColors.of(context).muted),
             ),
           ),
           TextButton(
@@ -251,17 +252,17 @@ class _HomeLibrarySectionState extends State<HomeLibrarySection> {
             ],
           ),
         ),
-        empty: const Padding(
+        empty: Padding(
           padding: EdgeInsets.only(top: 48),
           child: Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.inbox_outlined, size: 42, color: Color(0xFFC5CAD3)),
+                Icon(Icons.inbox_outlined, size: 42, color: AppColors.of(context).iconMuted),
                 SizedBox(height: 10),
                 Text(
                   '暂无收藏',
-                  style: TextStyle(fontSize: 14, color: Color(0xFF737A85)),
+                  style: TextStyle(fontSize: 14, color: AppColors.of(context).muted),
                 ),
               ],
             ),
@@ -283,10 +284,6 @@ class _TimeRangeBar extends StatelessWidget {
   final String? selected;
   final ValueChanged<String?> onSelect;
 
-  static const _ink = Color(0xFF1F242E);
-  static const _fill = Color(0xFFF0F2F5);
-  static const _onFill = Color(0xFFE5EDFF);
-  static const _onInk = Color(0xFF2F6FED);
 
   @override
   Widget build(BuildContext context) {
@@ -301,7 +298,7 @@ class _TimeRangeBar extends StatelessWidget {
               duration: const Duration(milliseconds: 160),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
               decoration: BoxDecoration(
-                color: selected == r.code ? _onFill : _fill,
+                color: selected == r.code ? AppColors.of(context).blueSoft : AppColors.of(context).inputBg,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
@@ -312,8 +309,8 @@ class _TimeRangeBar extends StatelessWidget {
                   fontWeight:
                       selected == r.code ? FontWeight.w600 : FontWeight.w500,
                   color: selected == r.code
-                      ? _onInk
-                      : _ink.withValues(alpha: 0.78),
+                      ? AppColors.of(context).blue
+                      : AppColors.of(context).text.withValues(alpha: 0.78),
                 ),
               ),
             ),

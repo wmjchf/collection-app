@@ -4,6 +4,7 @@ import 'package:super_collection/core/ui/pro_copy.dart';
 import 'package:super_collection/features/home/home_format.dart';
 import 'package:super_collection/features/items/item_list_tile.dart';
 import 'package:super_collection/features/items/item_models.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 首页「未读」三格预览（未读+漫游模式）。
 class HomeUnreadSection extends StatelessWidget {
@@ -20,10 +21,6 @@ class HomeUnreadSection extends StatelessWidget {
   final VoidCallback onMore;
   final ValueChanged<CollectionItem> onOpen;
 
-  static const _text = Color(0xFF1F242E);
-  static const _blue = Color(0xFF2F6FED);
-  static const _muted = Color(0xFF737A85);
-  static const _iconMuted = Color(0xFFC5CAD3);
 
   static const tileH = 88.0;
   static const tileGap = 8.0;
@@ -53,10 +50,10 @@ class HomeUnreadSection extends StatelessWidget {
           children: [
             Text(
               unreadSectionTitle(isPro: isPro),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
-                color: _text,
+                color: AppColors.of(context).text,
               ),
             ),
             const Spacer(),
@@ -66,14 +63,14 @@ class HomeUnreadSection extends StatelessWidget {
                 onMore();
               },
               behavior: HitTestBehavior.opaque,
-              child: const Padding(
+              child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 2),
                 child: Text(
                   '查看更多 ›',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w400,
-                    color: _blue,
+                    color: AppColors.of(context).blue,
                   ),
                 ),
               ),
@@ -82,7 +79,7 @@ class HomeUnreadSection extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         ColoredBox(
-          color: Colors.white,
+          color: AppColors.of(context).card,
           child: SizedBox(
             height: bodyH,
             width: double.infinity,
@@ -90,16 +87,16 @@ class HomeUnreadSection extends StatelessWidget {
                 ? Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.mark_email_unread_outlined,
                         size: 42,
-                        color: _iconMuted,
+                        color: AppColors.of(context).iconMuted,
                       ),
                       const SizedBox(height: 10),
                       Text(
                         unreadEmptyText(isPro: isPro),
                         textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 14, color: _muted),
+                        style: TextStyle(fontSize: 14, color: AppColors.of(context).muted),
                       ),
                     ],
                   )
@@ -118,11 +115,11 @@ class HomeUnreadSection extends StatelessWidget {
                         ),
                       ],
                       if (items.length < slotCount)
-                        const Expanded(
+                        Expanded(
                           child: Center(
                             child: Text(
                               '未读就这些了',
-                              style: TextStyle(fontSize: 13, color: _muted),
+                              style: TextStyle(fontSize: 13, color: AppColors.of(context).muted),
                             ),
                           ),
                         ),

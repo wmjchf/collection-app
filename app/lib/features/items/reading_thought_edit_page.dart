@@ -10,6 +10,7 @@ import 'package:super_collection/features/items/item_thoughts.dart';
 import 'package:super_collection/features/items/items_repository.dart';
 import 'package:super_collection/features/items/reading_font_prefs.dart';
 import 'package:super_collection/features/items/reading_wiki_relate_sheet.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 class ThoughtEditResult {
   const ThoughtEditResult({
@@ -151,8 +152,8 @@ class ReadingThoughtEditPage extends StatefulWidget {
 }
 
 class _ReadingThoughtEditPageState extends State<ReadingThoughtEditPage> {
-  static const _text = Color(0xFF1F242E);
-  static const _blue = Color(0xFF2F6FED);
+  Color get _text => AppColors.of(context).text;
+  Color get _blue => AppColors.of(context).blue;
 
   late final TextEditingController _title;
   late final TextEditingController _body;
@@ -263,7 +264,7 @@ class _ReadingThoughtEditPageState extends State<ReadingThoughtEditPage> {
       anchorBelow: anchors.secondaryAnchor ?? anchors.primaryAnchor,
       toolbarBuilder: (context, child) {
         return Material(
-          color: const Color(0xFF1F242E),
+          color: AppColors.of(context).text,
           elevation: 6,
           shadowColor: Colors.black26,
           borderRadius: BorderRadius.circular(8),
@@ -324,7 +325,7 @@ class _ReadingThoughtEditPageState extends State<ReadingThoughtEditPage> {
         await _close();
       },
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.of(context).card,
         appBar: AppSubpageAppBar(
           title: '写点什么吧',
           onLeadingPressed: () => unawaited(_close()),
@@ -333,10 +334,10 @@ class _ReadingThoughtEditPageState extends State<ReadingThoughtEditPage> {
                   IconButton(
                     tooltip: '删除',
                     onPressed: () => unawaited(_onDelete()),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.delete_outline_rounded,
                       size: 22,
-                      color: Color(0xFFE34D59),
+                      color: AppColors.of(context).danger,
                     ),
                   ),
                 ]
@@ -356,7 +357,7 @@ class _ReadingThoughtEditPageState extends State<ReadingThoughtEditPage> {
                 textInputAction: TextInputAction.next,
                 onSubmitted: (_) => _bodyFocus.requestFocus(),
                 contextMenuBuilder: _contextMenu,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.w700,
                   color: _text,
@@ -364,7 +365,7 @@ class _ReadingThoughtEditPageState extends State<ReadingThoughtEditPage> {
                   letterSpacing: -0.3,
                 ),
                 cursorColor: _blue,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   isDense: true,
                   border: InputBorder.none,
                   counterText: '',
@@ -372,7 +373,7 @@ class _ReadingThoughtEditPageState extends State<ReadingThoughtEditPage> {
                   hintStyle: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFFC5CAD3),
+                    color: AppColors.of(context).iconMuted,
                     height: 1.25,
                     letterSpacing: -0.3,
                   ),

@@ -8,6 +8,7 @@ import 'package:super_collection/features/onboarding/onboarding_flow.dart';
 import 'package:super_collection/features/onboarding/onboarding_survey_repository.dart';
 import 'package:super_collection/features/onboarding/survey_catalog.dart';
 import 'package:super_collection/features/onboarding/survey_prefs.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 首次问卷：三页（年龄 / 来源 / 兴趣类），可跳过
 class FirstSurveyPage extends StatefulWidget {
@@ -20,9 +21,9 @@ class FirstSurveyPage extends StatefulWidget {
 }
 
 class _FirstSurveyPageState extends State<FirstSurveyPage> {
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _blue = Color(0xFF2F6FED);
+  Color get _text => AppColors.of(context).text;
+  Color get _muted => AppColors.of(context).muted;
+  Color get _blue => AppColors.of(context).blue;
   static const _stepCount = 3;
 
   final _repo = OnboardingSurveyRepository();
@@ -128,7 +129,7 @@ class _FirstSurveyPageState extends State<FirstSurveyPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.of(context).card,
       body: SafeArea(
         child: wrapAppFormWidth(
           child: Column(
@@ -256,7 +257,7 @@ class _FirstSurveyPageState extends State<FirstSurveyPage> {
                   const SizedBox(height: 8),
                   TextButton(
                     onPressed: _busy ? null : _onSkip,
-                    child: const Text(
+                    child: Text(
                       '跳过',
                       style: TextStyle(fontSize: 14, color: _muted),
                     ),
@@ -286,8 +287,6 @@ class _StepDots extends StatelessWidget {
   final int step;
   final int count;
 
-  static const _blue = Color(0xFF2F6FED);
-  static const _idle = Color(0xFFE6E8EB);
 
   @override
   Widget build(BuildContext context) {
@@ -301,7 +300,7 @@ class _StepDots extends StatelessWidget {
             width: i == step ? 18 : 6,
             height: 6,
             decoration: BoxDecoration(
-              color: i <= step ? _blue : _idle,
+              color: i <= step ? AppColors.of(context).blue : AppColors.of(context).line,
               borderRadius: BorderRadius.circular(999),
             ),
           ),
@@ -326,9 +325,6 @@ class _SurveyStep extends StatelessWidget {
   final String? hint;
   final Widget child;
 
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-
   @override
   Widget build(BuildContext context) {
     return ListView(
@@ -337,19 +333,19 @@ class _SurveyStep extends StatelessWidget {
         if (brand != null) ...[
           Text(
             brand!,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.w700,
-              color: _text,
+              color: AppColors.of(context).text,
             ),
           ),
           if (subtitle != null) ...[
             const SizedBox(height: 8),
             Text(
               subtitle!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
-                color: _muted,
+                color: AppColors.of(context).muted,
                 height: 1.4,
               ),
             ),
@@ -359,10 +355,10 @@ class _SurveyStep extends StatelessWidget {
           const SizedBox(height: 12),
         Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w600,
-            color: _text,
+            color: AppColors.of(context).text,
             height: 1.3,
           ),
         ),
@@ -370,7 +366,7 @@ class _SurveyStep extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             hint!,
-            style: const TextStyle(fontSize: 13, color: _muted, height: 1.35),
+            style: TextStyle(fontSize: 13, color: AppColors.of(context).muted, height: 1.35),
           ),
         ],
         const SizedBox(height: 16),
@@ -391,15 +387,11 @@ class _ChoiceChip extends StatelessWidget {
   final bool selected;
   final VoidCallback? onTap;
 
-  static const _text = Color(0xFF1F242E);
-  static const _blue = Color(0xFF2F6FED);
-  static const _chipBg = Color(0xFFF5F7FA);
-  static const _chipBorder = Color(0xFFE6E8EB);
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? const Color(0xFFE8F0FF) : _chipBg,
+      color: selected ? AppColors.of(context).blueSoft : AppColors.of(context).inputBg,
       borderRadius: BorderRadius.circular(999),
       child: InkWell(
         onTap: onTap,
@@ -409,7 +401,7 @@ class _ChoiceChip extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
-              color: selected ? _blue : _chipBorder,
+              color: selected ? AppColors.of(context).blue : AppColors.of(context).line,
             ),
           ),
           child: Text(
@@ -417,7 +409,7 @@ class _ChoiceChip extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-              color: selected ? _blue : _text,
+              color: selected ? AppColors.of(context).blue : AppColors.of(context).text,
             ),
           ),
         ),

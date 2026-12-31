@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 子页顶栏：标题居中，返回与详情页一致（‹ 返回）。
 class AppSubpageAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -20,7 +21,6 @@ class AppSubpageAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// 默认 [Navigator.maybePop]；嵌入页等可改走自定义关闭。
   final VoidCallback? onLeadingPressed;
 
-  static const _text = Color(0xFF1F242E);
   static const _side = 88.0;
 
   @override
@@ -28,12 +28,13 @@ class AppSubpageAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     final titleText = Text(
       title,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 17,
         fontWeight: FontWeight.w700,
-        color: _text,
+        color: c.text,
       ),
     );
     final titleWidget = titleTrailing == null
@@ -48,7 +49,7 @@ class AppSubpageAppBar extends StatelessWidget implements PreferredSizeWidget {
           );
 
     return AppBar(
-      backgroundColor: Colors.white,
+      backgroundColor: c.card,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
@@ -58,7 +59,7 @@ class AppSubpageAppBar extends StatelessWidget implements PreferredSizeWidget {
         onPressed: onLeadingPressed ??
             () => Navigator.of(context).maybePop(),
         style: TextButton.styleFrom(
-          foregroundColor: _text,
+          foregroundColor: c.text,
           padding: const EdgeInsets.symmetric(horizontal: 8),
         ),
         icon: const Icon(Icons.chevron_left, size: 28),

@@ -14,6 +14,7 @@ import 'package:super_collection/features/items/reading_regenerate_confirm_dialo
 import 'package:super_collection/features/items/transcript_models.dart';
 import 'package:super_collection/features/settings/quota_gate.dart';
 import 'package:super_collection/features/settings/usage_repository.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 Future<void> showReadingSummarySheet(
   BuildContext context, {
@@ -47,12 +48,11 @@ class _ReadingSummarySheet extends StatefulWidget {
 }
 
 class _ReadingSummarySheetState extends State<_ReadingSummarySheet> {
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _blue = Color(0xFF2F6FED);
-  static const _handle = Color(0xFFE5E8ED);
-  static const _surface = Color(0xFFF3F6FA);
-
+  Color get _text => AppColors.of(context).text;
+  Color get _muted => AppColors.of(context).muted;
+  Color get _blue => AppColors.of(context).blue;
+  Color get _handle => AppColors.of(context).handle;
+  Color get _surface => AppColors.of(context).inputBg;
   final _repo = ItemsRepository();
   late CollectionItem _item;
   bool _requesting = false;
@@ -281,7 +281,7 @@ class _ReadingSummarySheetState extends State<_ReadingSummarySheet> {
     final showRegen = _hasResult && !_meta.isPending && !_requesting;
 
     return Material(
-      color: Colors.white,
+      color: AppColors.of(context).card,
       borderRadius: BorderRadius.circular(24),
       clipBehavior: Clip.antiAlias,
       child: ConstrainedBox(
@@ -305,7 +305,7 @@ class _ReadingSummarySheetState extends State<_ReadingSummarySheet> {
               const SizedBox(height: 12),
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'AI 解读',
                       style: TextStyle(
@@ -319,7 +319,7 @@ class _ReadingSummarySheetState extends State<_ReadingSummarySheet> {
                     GestureDetector(
                       onTap: () => unawaited(_generate(force: true)),
                       behavior: HitTestBehavior.opaque,
-                      child: const Padding(
+                      child: Padding(
                         padding: EdgeInsets.all(4),
                         child: Icon(
                           Icons.refresh_rounded,
@@ -350,7 +350,7 @@ class _ReadingSummarySheetState extends State<_ReadingSummarySheet> {
           children: [
             Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 letterSpacing: 0.6,
@@ -372,7 +372,7 @@ class _ReadingSummarySheetState extends State<_ReadingSummarySheet> {
   Widget _bodyText(String body) {
     return SelectableText(
       body,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 15,
         color: _text,
         height: 1.65,
@@ -390,7 +390,7 @@ class _ReadingSummarySheetState extends State<_ReadingSummarySheet> {
               : null;
           unawaited(_shareSummary(origin));
         },
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
@@ -466,7 +466,7 @@ class _ReadingSummarySheetState extends State<_ReadingSummarySheet> {
           children: [
             Text(
               err.isEmpty ? 'AI 解读生成失败' : 'AI 解读失败：$err',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 color: _muted,
                 height: 1.4,
@@ -475,7 +475,7 @@ class _ReadingSummarySheetState extends State<_ReadingSummarySheet> {
             const SizedBox(height: 10),
             GestureDetector(
               onTap: () => unawaited(_generate(force: true)),
-              child: const Text(
+              child: Text(
                 '重试',
                 style: TextStyle(
                   fontSize: 14,

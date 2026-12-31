@@ -3,6 +3,7 @@ import 'package:super_collection/core/ui/app_haptics.dart';
 import 'package:super_collection/features/collection/tag_canvas_view.dart';
 import 'package:super_collection/features/collection/tag_models.dart';
 import 'package:super_collection/features/collection/tag_module_models.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 标签页：只画当前层（短拖改位 / 捏合缩放 / 长按挂下级）；
 /// 单击看列表；双击进子层（叶子也可进空层加子）；删除在列表页；「+」挂当前面包屑层。
@@ -45,14 +46,6 @@ class CollectionTagModulesSection extends StatefulWidget {
   final Key? addTagKey;
   final Key? sampleTagKey;
 
-  static const ink = Color(0xFF1F242E);
-  static const muted = Color(0xFF8B929C);
-  static const brand = Color(0xFF2F6FED);
-  static const brandSoft = Color(0xFFE5EDFF);
-  static const panel = Color(0xFFFFFFFF);
-  static const chipFill = Color(0xFFF5F7FA);
-  static const caseLine = Color(0xFFE8EAF0);
-  static const accent = Color(0xFF3D9B6E);
 
   @override
   State<CollectionTagModulesSection> createState() =>
@@ -224,7 +217,7 @@ class _CollectionTagModulesSectionState
           height: fill ? minH : null,
           alignment: Alignment.topCenter,
           decoration: BoxDecoration(
-            color: CollectionTagModulesSection.panel,
+            color: AppColors.of(context).card,
             borderRadius: radius,
           ),
           padding: widget.bodyOnly
@@ -290,11 +283,11 @@ class _CollectionTagModulesSectionState
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [
-                              CollectionTagModulesSection.panel
+                              AppColors.of(context).card
                                   .withValues(alpha: 0.94),
-                              CollectionTagModulesSection.panel
+                              AppColors.of(context).card
                                   .withValues(alpha: 0.70),
-                              CollectionTagModulesSection.panel
+                              AppColors.of(context).card
                                   .withValues(alpha: 0.0),
                             ],
                             stops: const [0.0, 0.52, 1.0],
@@ -360,7 +353,7 @@ class _BreadcrumbBar extends StatelessWidget {
               child: Icon(
                 Icons.chevron_right_rounded,
                 size: 18,
-                color: CollectionTagModulesSection.muted.withValues(alpha: 0.7),
+                color: AppColors.of(context).muted.withValues(alpha: 0.7),
               ),
             ),
             _Crumb(
@@ -407,8 +400,8 @@ class _Crumb extends StatelessWidget {
             fontSize: 15,
             fontWeight: active ? FontWeight.w600 : FontWeight.w500,
             color: active
-                ? CollectionTagModulesSection.ink.withValues(alpha: 0.88)
-                : CollectionTagModulesSection.muted.withValues(alpha: 0.85),
+                ? AppColors.of(context).text.withValues(alpha: 0.88)
+                : AppColors.of(context).muted.withValues(alpha: 0.85),
           ),
         ),
       ),
@@ -426,7 +419,7 @@ class _Crumb extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 6),
           decoration: BoxDecoration(
             color: hover
-                ? CollectionTagModulesSection.brandSoft
+                ? AppColors.of(context).blueSoft
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(8),
           ),
@@ -457,14 +450,14 @@ class _EmptyTags extends StatelessWidget {
           Icon(
             Icons.sell_outlined,
             size: 36,
-            color: CollectionTagModulesSection.muted.withValues(alpha: 0.45),
+            color: AppColors.of(context).muted.withValues(alpha: 0.45),
           ),
           const SizedBox(height: 10),
           Text(
             label,
             style: TextStyle(
               fontSize: 14,
-              color: CollectionTagModulesSection.muted.withValues(alpha: 0.9),
+              color: AppColors.of(context).muted.withValues(alpha: 0.9),
             ),
           ),
           const SizedBox(height: 14),
@@ -473,8 +466,8 @@ class _EmptyTags extends StatelessWidget {
             child: TextButton(
               onPressed: onAdd,
               style: TextButton.styleFrom(
-                foregroundColor: CollectionTagModulesSection.brand,
-                backgroundColor: CollectionTagModulesSection.brandSoft,
+                foregroundColor: AppColors.of(context).blue,
+                backgroundColor: AppColors.of(context).blueSoft,
                 shape: const StadiumBorder(),
               ),
               child: const Text('添加标签'),
@@ -512,7 +505,7 @@ class CollectionTagsSectionHeader extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   '标签',
                   style: TextStyle(
@@ -520,7 +513,7 @@ class CollectionTagsSectionHeader extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                     letterSpacing: 0.6,
                     height: 1.2,
-                    color: CollectionTagModulesSection.ink,
+                    color: AppColors.of(context).text,
                   ),
                 ),
               ),
@@ -538,7 +531,7 @@ class CollectionTagsSectionHeader extends StatelessWidget {
               fontSize: 12,
               height: 1.35,
               letterSpacing: 0.2,
-              color: CollectionTagModulesSection.muted.withValues(
+              color: AppColors.of(context).muted.withValues(
                 alpha: 0.9,
               ),
             ),
@@ -573,13 +566,13 @@ class CollectionCreateModuleButton extends StatelessWidget {
             onPressed();
           },
           style: TextButton.styleFrom(
-            foregroundColor: CollectionTagModulesSection.brand,
-            backgroundColor: CollectionTagModulesSection.brandSoft,
+            foregroundColor: AppColors.of(context).blue,
+            backgroundColor: AppColors.of(context).blueSoft,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             minimumSize: Size.zero,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            shape: const StadiumBorder(
-              side: BorderSide(color: Color(0xFFD0DFFC)),
+            shape: StadiumBorder(
+              side: BorderSide(color: AppColors.of(context).blueSoft),
             ),
           ),
           child: const Row(

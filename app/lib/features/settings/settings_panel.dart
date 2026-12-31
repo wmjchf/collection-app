@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 import 'package:super_collection/features/auth/auth_repository.dart';
 import 'package:super_collection/features/auth/login_page.dart';
 import 'package:super_collection/features/onboarding/shortcuts_help_page.dart';
 import 'package:super_collection/features/settings/account_page.dart';
+import 'package:super_collection/features/settings/appearance_prefs.dart';
+import 'package:super_collection/features/settings/appearance_settings_page.dart';
 import 'package:super_collection/features/settings/ai_agent_help_page.dart';
 import 'package:super_collection/features/settings/feedback_page.dart';
 import 'package:super_collection/features/settings/how_to_add_link_page.dart';
@@ -26,8 +31,26 @@ class SettingsPanel extends StatefulWidget {
 
 class _SettingsPanelState extends State<SettingsPanel> {
   final _auth = AuthRepository();
+  final _appearance = AppearancePrefs.instance;
 
   static const _version = 'v1.9.3';
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_appearance.ensureLoaded());
+    _appearance.addListener(_onAppearance);
+  }
+
+  @override
+  void dispose() {
+    _appearance.removeListener(_onAppearance);
+    super.dispose();
+  }
+
+  void _onAppearance() {
+    if (mounted) setState(() {});
+  }
 
   Future<void> _logout() async {
     final ok = await showLogoutConfirmDialog(context);
@@ -46,6 +69,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return Column(
       children: [
         Expanded(
@@ -64,6 +88,25 @@ class _SettingsPanelState extends State<SettingsPanel> {
                 ),
                 const SizedBox(height: 16),
               ],
+              const _SectionLabel('通用'),
+              const SizedBox(height: 8),
+              _CardGroup(
+                children: [
+                  _SettingsRow(
+                    title: '外观',
+                    showChevron: true,
+                    trailing: Text(
+                      _appearance.mode.label,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: AppColors.of(context).muted,
+                      ),
+                    ),
+                    onTap: () => _open(const AppearanceSettingsPage()),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
               const _SectionLabel('支持'),
               const SizedBox(height: 8),
               _CardGroup(
@@ -115,11 +158,11 @@ class _SettingsPanelState extends State<SettingsPanel> {
                       ),
                     ),
                   ),
-                  const _SettingsRow(
+                  _SettingsRow(
                     title: '版本',
                     trailing: Text(
                       _version,
-                      style: TextStyle(fontSize: 14, color: Color(0xFF737A85)),
+                      style: TextStyle(fontSize: 14, color: c.muted),
                     ),
                   ),
                   if (kDebugMode)
@@ -143,18 +186,18 @@ class _SettingsPanelState extends State<SettingsPanel> {
               child: TextButton(
                 onPressed: _logout,
                 style: TextButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: const Color(0xFFD14343),
+                  backgroundColor: c.card,
+                  foregroundColor: c.danger,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: const Text(
+                child: Text(
                   '退出账户',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFFD14343),
+                    color: c.danger,
                   ),
                 ),
               ),
@@ -175,10 +218,10 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 13,
         fontWeight: FontWeight.w500,
-        color: Color(0xFF737A85),
+        color: AppColors.of(context).muted,
       ),
     );
   }
@@ -194,7 +237,7 @@ class _CardGroup extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.of(context).card,
         borderRadius: BorderRadius.circular(12),
       ),
       clipBehavior: Clip.antiAlias,
@@ -218,6 +261,7 @@ class _SettingsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     final row = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       child: Row(
@@ -225,20 +269,20 @@ class _SettingsRow extends StatelessWidget {
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
-                color: Color(0xFF1F242E),
+                color: c.text,
               ),
             ),
           ),
           if (trailing != null) trailing!,
           if (showChevron)
-            const Padding(
-              padding: EdgeInsets.only(left: 4),
+            Padding(
+              padding: const EdgeInsets.only(left: 4),
               child: Icon(
                 Icons.chevron_right,
                 size: 22,
-                color: Color(0xFF737A85),
+                color: c.muted,
               ),
             ),
         ],

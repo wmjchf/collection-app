@@ -19,6 +19,7 @@ import 'package:super_collection/features/items/items_feed_body.dart';
 import 'package:super_collection/features/items/items_layout_prefs.dart';
 import 'package:super_collection/features/items/items_layout_toggle_button.dart';
 import 'package:super_collection/features/items/items_repository.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 统一搜索：结果区可按标签筛选（弹框多选），下方为匹配内容。
 ///
@@ -40,13 +41,13 @@ class SearchPage extends StatefulWidget {
 }
 
 class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
-  static const _bg = Color(0xFFF7F7FA);
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _inputBg = Color(0xFFF5F7FA);
-  static const _brand = Color(0xFF2F6FED);
-  static const _brandSoft = Color(0xFFE5EDFF);
-  static const _hairline = Color(0xFFD5DAE2);
+  Color get _bg => AppColors.of(context).bg;
+  Color get _text => AppColors.of(context).text;
+  Color get _muted => AppColors.of(context).muted;
+  Color get _inputBg => AppColors.of(context).inputBg;
+  Color get _brand => AppColors.of(context).blue;
+  Color get _brandSoft => AppColors.of(context).blueSoft;
+  Color get _hairline => AppColors.of(context).hairline;
   static const _searchRadius = 20.0;
   static const _tabletListWidth = 360.0;
 
@@ -599,14 +600,14 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
         color: _inputBg,
         borderRadius: BorderRadius.circular(_searchRadius),
         border: Border.all(
-          color: const Color(0xFFB8CCFA),
+          color: AppColors.of(context).blueSoft,
           width: 1,
         ),
       ),
       clipBehavior: Clip.antiAlias,
       child: Row(
         children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(left: 12),
             child: Icon(
               Icons.search_rounded,
@@ -627,14 +628,14 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
                 if (q.isNotEmpty) unawaited(_search(q));
                 _unfocusSearch();
               },
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 color: _text,
                 height: 1.2,
               ),
               decoration: InputDecoration(
                 hintText: _hintText,
-                hintStyle: const TextStyle(
+                hintStyle: TextStyle(
                   fontSize: 15,
                   color: _muted,
                 ),
@@ -651,7 +652,7 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
           ),
           if (_controller.text.isNotEmpty)
             IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.close_rounded,
                 color: _muted,
                 size: 22,
@@ -688,7 +689,7 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
                     minimumSize: const Size(0, 36),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  child: const Text(
+                  child: Text(
                     '取消',
                     style: TextStyle(
                       fontSize: 15,
@@ -714,8 +715,8 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
   Widget _buildEmbeddedReading() {
     final id = _selectedId;
     if (id == null) {
-      return const ColoredBox(
-        color: Colors.white,
+      return ColoredBox(
+        color: AppColors.of(context).card,
         child: Center(
           child: Text(
             '选择左侧结果开始阅读',
@@ -742,10 +743,10 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
         child: AgentSplitInset(
           listWidth: _tabletListWidth,
           active: widget.isActive,
-          listDecoration: const BoxDecoration(
+          listDecoration: BoxDecoration(
             color: _bg,
             border: Border(
-              right: BorderSide(color: Color(0xFFE9EBEF)),
+              right: BorderSide(color: AppColors.of(context).hairline),
             ),
           ),
           list: SafeArea(
@@ -771,7 +772,7 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
       return Center(
         child: Text(
           _idleHint,
-          style: const TextStyle(fontSize: 14, color: _muted),
+          style: TextStyle(fontSize: 14, color: _muted),
         ),
       );
     }
@@ -783,7 +784,7 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(_error!, style: const TextStyle(color: _muted)),
+            Text(_error!, style: TextStyle(color: _muted)),
             TextButton(
               onPressed: () => unawaited(_search(_query)),
               child: const Text('重试'),
@@ -796,7 +797,7 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
       return Center(
         child: Text(
           '没有「$_query」相关的标签或内容',
-          style: const TextStyle(fontSize: 14, color: _muted),
+          style: TextStyle(fontSize: 14, color: _muted),
         ),
       );
     }
@@ -833,7 +834,7 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
             child: Center(
               child: Text(
                 _filteringByTags ? '没有相关标签的内容' : '没有相关内容',
-                style: const TextStyle(fontSize: 14, color: _muted),
+                style: TextStyle(fontSize: 14, color: _muted),
               ),
             ),
           )
@@ -851,7 +852,7 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
                   _filteringByTags
                       ? '笔记 · $_noteCount（按所选标签）'
                       : '笔记 · $_noteCount',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: _muted,
@@ -890,7 +891,7 @@ class _SearchPageState extends State<SearchPage> with ScreenDwellMixin {
                   label: _filteringByTags
                       ? '内容 · $_contentTotal（按所选标签）'
                       : '内容 · $_contentTotal',
-                  labelStyle: const TextStyle(
+                  labelStyle: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: _muted,
@@ -968,12 +969,12 @@ class _SearchTagFilterBar extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Text(
+            Text(
               '标签',
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: _SearchPageState._muted,
+                color: AppColors.of(context).muted,
               ),
             ),
             if (showFilter) ...[
@@ -991,17 +992,17 @@ class _SearchTagFilterBar extends StatelessWidget {
                       children: [
                         Text(
                           filterLabel,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
-                            color: _SearchPageState._brand,
+                            color: AppColors.of(context).blue,
                           ),
                         ),
                         const SizedBox(width: 2),
-                        const Icon(
+                        Icon(
                           Icons.keyboard_arrow_down,
                           size: 16,
-                          color: _SearchPageState._brand,
+                          color: AppColors.of(context).blue,
                         ),
                       ],
                     ),
@@ -1052,10 +1053,10 @@ class _SearchTagFilterSheet extends StatefulWidget {
 }
 
 class _SearchTagFilterSheetState extends State<_SearchTagFilterSheet> {
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _blue = Color(0xFF2F6FED);
-  static const _handle = Color(0xFFE5E8ED);
+  Color get _text => AppColors.of(context).text;
+  Color get _muted => AppColors.of(context).muted;
+  Color get _blue => AppColors.of(context).blue;
+  Color get _handle => AppColors.of(context).handle;
 
   late Set<int> _selected;
 
@@ -1087,7 +1088,7 @@ class _SearchTagFilterSheetState extends State<_SearchTagFilterSheet> {
     // 内容区上限，避免少量标签时 Flexible 把整页撑高留下大块空白
     final scrollMaxH = MediaQuery.sizeOf(context).height * 0.42;
     return Material(
-      color: Colors.white,
+      color: AppColors.of(context).card,
       borderRadius: BorderRadius.circular(24),
       clipBehavior: Clip.antiAlias,
       child: Padding(
@@ -1106,7 +1107,7 @@ class _SearchTagFilterSheetState extends State<_SearchTagFilterSheet> {
             const SizedBox(height: 12),
             Row(
               children: [
-                const Text(
+                Text(
                   '按标签筛选',
                   style: TextStyle(
                     fontSize: 16,
@@ -1118,7 +1119,7 @@ class _SearchTagFilterSheetState extends State<_SearchTagFilterSheet> {
                   const Spacer(),
                   GestureDetector(
                     onTap: _clear,
-                    child: const Text(
+                    child: Text(
                       '清除',
                       style: TextStyle(fontSize: 14, color: _muted),
                     ),
@@ -1197,8 +1198,8 @@ class _FilterTagChip extends StatelessWidget {
     final radius = BorderRadius.circular(12);
     return Material(
       color: selected
-          ? _SearchPageState._brandSoft
-          : Colors.white,
+          ? AppColors.of(context).blueSoft
+          : AppColors.of(context).card,
       borderRadius: radius,
       child: InkWell(
         onTap: onTap,
@@ -1209,8 +1210,8 @@ class _FilterTagChip extends StatelessWidget {
             borderRadius: radius,
             border: Border.all(
               color: selected
-                  ? _SearchPageState._brand
-                  : _SearchPageState._hairline,
+                  ? AppColors.of(context).blue
+                  : AppColors.of(context).hairline,
               width: 1,
             ),
           ),
@@ -1223,8 +1224,8 @@ class _FilterTagChip extends StatelessWidget {
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
                   color: selected
-                      ? _SearchPageState._brand
-                      : _SearchPageState._text,
+                      ? AppColors.of(context).blue
+                      : AppColors.of(context).text,
                 ),
               ),
               if (count > 0) ...[
@@ -1235,8 +1236,8 @@ class _FilterTagChip extends StatelessWidget {
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: selected
-                        ? _SearchPageState._brand
-                        : _SearchPageState._muted,
+                        ? AppColors.of(context).blue
+                        : AppColors.of(context).muted,
                   ),
                 ),
               ],

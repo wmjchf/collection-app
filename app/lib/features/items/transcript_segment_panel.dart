@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:super_collection/features/items/item_transcript_page.dart';
 import 'package:super_collection/features/items/reading_font_prefs.dart';
 import 'package:super_collection/features/items/transcript_models.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 转写 pending 步骤条（准备 / 提交 / 识别）；阅读页与助手共用。
 class TranscriptPendingProgress extends StatefulWidget {
@@ -17,8 +18,8 @@ class TranscriptPendingProgress extends StatefulWidget {
 }
 
 class _TranscriptPendingProgressState extends State<TranscriptPendingProgress> {
-  static const _muted = Color(0xFF737A85);
-  static const _brand = Color(0xFF2F6FED);
+  Color get _muted => AppColors.of(context).muted;
+  Color get _brand => AppColors.of(context).blue;
 
   Timer? _tick;
 
@@ -74,10 +75,10 @@ class _TranscriptPendingProgressState extends State<TranscriptPendingProgress> {
     final steps = const ['准备', '提交', '识别'];
     final active = _stepIndex;
 
-    const text = Color(0xFF1F242E);
+    final text = AppColors.of(context).text;
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFEEF3FB),
+        color: AppColors.of(context).inputBg,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: _brand.withValues(alpha: 0.22)),
       ),
@@ -109,7 +110,7 @@ class _TranscriptPendingProgressState extends State<TranscriptPendingProgress> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       '正在生成文稿',
                       style: TextStyle(
                         fontSize: 16,
@@ -121,7 +122,7 @@ class _TranscriptPendingProgressState extends State<TranscriptPendingProgress> {
                     const SizedBox(height: 3),
                     Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         color: _muted,
                         height: 1.25,
@@ -153,7 +154,7 @@ class _TranscriptPendingProgressState extends State<TranscriptPendingProgress> {
                             margin: const EdgeInsets.symmetric(horizontal: 4),
                             color: i <= active
                                 ? _brand.withValues(alpha: 0.35)
-                                : const Color(0xFFE6E8EC),
+                                : AppColors.of(context).hairline,
                           ),
                         ),
                       Text(
@@ -214,10 +215,6 @@ class TranscriptSegmentPanel extends StatelessWidget {
   final double fontSize;
   final Future<void> Function(String quote, Rect? shareOrigin)? onShareQuote;
 
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _brand = Color(0xFF2F6FED);
-  static const _transcriptText = Color(0xFF3A404C);
 
   void _openTranscriptPage(BuildContext context, TranscriptSegment seg) {
     final text = (seg.text ?? '').trim();
@@ -256,14 +253,14 @@ class TranscriptSegmentPanel extends StatelessWidget {
         padding: const EdgeInsets.only(top: 14),
         child: Container(
           decoration: BoxDecoration(
-            color: const Color(0xFFEEF3FB),
+            color: AppColors.of(context).inputBg,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: _brand.withValues(alpha: 0.22)),
+            border: Border.all(color: AppColors.of(context).blue.withValues(alpha: 0.22)),
           ),
           padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
           child: Text(
             '生成文稿失败：$err',
-            style: const TextStyle(fontSize: 13, color: _muted, height: 1.4),
+            style: TextStyle(fontSize: 13, color: AppColors.of(context).muted, height: 1.4),
           ),
         ),
       );
@@ -278,7 +275,7 @@ class TranscriptSegmentPanel extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 14),
       child: Material(
-        color: const Color(0xFFEEF3FB),
+        color: AppColors.of(context).inputBg,
         borderRadius: BorderRadius.circular(12),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -286,7 +283,7 @@ class TranscriptSegmentPanel extends StatelessWidget {
           child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: _brand.withValues(alpha: 0.22)),
+              border: Border.all(color: AppColors.of(context).blue.withValues(alpha: 0.22)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -299,13 +296,13 @@ class TranscriptSegmentPanel extends StatelessWidget {
                         width: 36,
                         height: 36,
                         decoration: BoxDecoration(
-                          color: _brand.withValues(alpha: 0.12),
+                          color: AppColors.of(context).blue.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.article_outlined,
                           size: 20,
-                          color: _brand,
+                          color: AppColors.of(context).blue,
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -313,21 +310,21 @@ class TranscriptSegmentPanel extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               '文稿已生成',
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
-                                color: _text,
+                                color: AppColors.of(context).text,
                                 height: 1.2,
                               ),
                             ),
                             const SizedBox(height: 3),
                             Text(
                               '文稿已就绪 · $metaLabel',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
-                                color: _muted,
+                                color: AppColors.of(context).muted,
                                 height: 1.25,
                               ),
                             ),
@@ -340,7 +337,7 @@ class TranscriptSegmentPanel extends StatelessWidget {
                           vertical: 8,
                         ),
                         decoration: BoxDecoration(
-                          color: _brand,
+                          color: AppColors.of(context).blue,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Text(
@@ -371,7 +368,7 @@ class TranscriptSegmentPanel extends StatelessWidget {
                       style: TextStyle(
                         fontSize: previewSize,
                         height: 1.55,
-                        color: _transcriptText,
+                        color: AppColors.of(context).text,
                       ),
                     ),
                   ),

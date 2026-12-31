@@ -15,6 +15,7 @@ import 'package:super_collection/features/settings/legal_docs.dart';
 import 'package:super_collection/features/settings/simple_doc_page.dart';
 import 'package:super_collection/features/settings/usage_repository.dart';
 import 'package:super_collection/features/settings/wechat_pay_service.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 订阅升级页（普通 / 太子 / 帝王；iOS StoreKit / Android 微信）
 class UpgradeProPage extends StatefulWidget {
@@ -35,12 +36,12 @@ class UpgradeProPage extends StatefulWidget {
 }
 
 class _UpgradeProPageState extends State<UpgradeProPage> with ScreenDwellMixin {
-  static const _bg = Color(0xFFF7F7FA);
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _accent = Color(0xFF2F6FED);
-  static const _accentSoft = Color(0xFFE8F0FF);
-  static const _border = Color(0xFFE8EBF0);
+  Color get _bg => AppColors.of(context).bg;
+  Color get _text => AppColors.of(context).text;
+  Color get _muted => AppColors.of(context).muted;
+  Color get _accent => AppColors.of(context).blue;
+  Color get _accentSoft => AppColors.of(context).blueSoft;
+  Color get _border => AppColors.of(context).skeleton;
 
   final _iap = AppleIapService();
   final _wechat = WechatPayService();
@@ -784,7 +785,7 @@ class _UpgradeProPageState extends State<UpgradeProPage> with ScreenDwellMixin {
     return Scaffold(
       backgroundColor: _bg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.of(context).card,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: !tablet,
@@ -792,7 +793,7 @@ class _UpgradeProPageState extends State<UpgradeProPage> with ScreenDwellMixin {
         leading: const SettingsBackButton(),
         title: tablet
             ? null
-            : const Text(
+            : Text(
                 '订阅会员',
                 style: TextStyle(
                   fontSize: 17,
@@ -883,7 +884,7 @@ class _UpgradeProPageState extends State<UpgradeProPage> with ScreenDwellMixin {
               const SizedBox(height: 8),
               Text(
                 '免费上限 ${_quotas.free.itemLimit ?? 100} 条；普通买断永久不限；太子/帝王订阅期内不限；AI Agent / 转写按自然月重置',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   color: _muted,
                   height: 1.45,
@@ -901,7 +902,7 @@ class _UpgradeProPageState extends State<UpgradeProPage> with ScreenDwellMixin {
                   Text(
                     _error!,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       color: _muted,
                       height: 1.4,
@@ -921,7 +922,7 @@ class _UpgradeProPageState extends State<UpgradeProPage> with ScreenDwellMixin {
                   ),
                 ],
               ] else if (!_isAndroid)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(vertical: 12),
                   child: Text(
                     '请在 iPhone 上通过 App Store 订阅。',
@@ -1026,7 +1027,7 @@ class _UpgradeProPageState extends State<UpgradeProPage> with ScreenDwellMixin {
                       Expanded(
                         child: Text(
                           _error!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             color: _muted,
                             height: 1.4,
@@ -1238,12 +1239,12 @@ class _BillingPeriodToggle extends StatelessWidget {
       decoration: BoxDecoration(
         color: onDark
             ? Colors.white.withValues(alpha: 0.10)
-            : Colors.white,
+            : AppColors.of(context).card,
         borderRadius: BorderRadius.circular(onDark ? 12 : 10),
         border: Border.all(
           color: onDark
               ? Colors.white.withValues(alpha: 0.16)
-              : _UpgradeProPageState._border,
+              : AppColors.of(context).skeleton,
         ),
       ),
       child: Padding(
@@ -1294,13 +1295,13 @@ class _BillingPeriodChip extends StatelessWidget {
     if (onDark) {
       bg = selected ? Colors.white : Colors.transparent;
       fg = selected
-          ? _UpgradeProPageState._accent
+          ? AppColors.of(context).blue
           : Colors.white.withValues(alpha: 0.75);
     } else {
-      bg = selected ? _UpgradeProPageState._accentSoft : Colors.transparent;
+      bg = selected ? AppColors.of(context).blueSoft : Colors.transparent;
       fg = selected
-          ? _UpgradeProPageState._accent
-          : _UpgradeProPageState._muted;
+          ? AppColors.of(context).blue
+          : AppColors.of(context).muted;
     }
     return Material(
       color: bg,
@@ -1338,9 +1339,6 @@ class _TierProductsSyncHint extends StatelessWidget {
   final List<String> missingIds;
   final VoidCallback? onRetry;
 
-  static const _muted = Color(0xFF737A85);
-  static const _accent = Color(0xFF2F6FED);
-
   @override
   Widget build(BuildContext context) {
     final ids = missingIds.isEmpty ? '（商品 id 未配置）' : missingIds.join('\n');
@@ -1348,36 +1346,36 @@ class _TierProductsSyncHint extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF0F4FA),
+        color: AppColors.of(context).inputBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFD5DAE8)),
+        border: Border.all(color: AppColors.of(context).line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             '$tierLabel 商品尚未从 App Store 同步',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF1F242E),
+              color: AppColors.of(context).text,
               height: 1.4,
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'ASC 新建商品后，沙盒通常需数小时才能查到。'
             '请确认商品已「准备提交」、id 与后端一致，稍后点重试；'
             '太子Pro档不受影响，可先订阅太子Pro。',
-            style: TextStyle(fontSize: 13, color: _muted, height: 1.45),
+            style: TextStyle(fontSize: 13, color: AppColors.of(context).muted, height: 1.45),
           ),
           if (missingIds.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
               ids,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
-                color: _muted,
+                color: AppColors.of(context).muted,
                 height: 1.35,
                 fontFamily: 'Menlo',
               ),
@@ -1388,7 +1386,7 @@ class _TierProductsSyncHint extends StatelessWidget {
             TextButton(
               onPressed: onRetry,
               style: TextButton.styleFrom(
-                foregroundColor: _accent,
+                foregroundColor: AppColors.of(context).blue,
                 padding: EdgeInsets.zero,
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -1411,15 +1409,15 @@ class _AlreadyTopPlanHint extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFE8F0FF),
+        color: AppColors.of(context).blueSoft,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFD0DFFC)),
+        border: Border.all(color: AppColors.of(context).blueSoft),
       ),
-      child: const Text(
+      child: Text(
         '你已开通最高档帝王Pro，下方可查看各档权益；管理续订请前往系统设置。',
         style: TextStyle(
           fontSize: 13,
-          color: Color(0xFF2F6FED),
+          color: AppColors.of(context).blue,
           height: 1.45,
           fontWeight: FontWeight.w500,
         ),
@@ -1438,11 +1436,11 @@ class _AndroidComingSoonHint extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F5F8),
+        color: AppColors.of(context).inputBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE0E4EA)),
+        border: Border.all(color: AppColors.of(context).hairline),
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
@@ -1450,7 +1448,7 @@ class _AndroidComingSoonHint extends StatelessWidget {
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF1F242E),
+              color: AppColors.of(context).text,
               height: 1.35,
             ),
           ),
@@ -1459,7 +1457,7 @@ class _AndroidComingSoonHint extends StatelessWidget {
             '会员方案可先在此了解；购买与续费将在后续版本开通，敬请期待。',
             style: TextStyle(
               fontSize: 13,
-              color: Color(0xFF737A85),
+              color: AppColors.of(context).muted,
               height: 1.45,
             ),
           ),
@@ -1502,11 +1500,11 @@ class _MembershipIntro extends StatelessWidget {
                 height: 90,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFF5B8FF9).withValues(alpha: 0.22),
+                  color: AppColors.of(context).blue.withValues(alpha: 0.22),
                 ),
               ),
             ),
-            const Column(
+            Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
@@ -1514,7 +1512,7 @@ class _MembershipIntro extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFFE8EEF8),
+                    color: AppColors.of(context).inputBg,
                     height: 1.2,
                   ),
                 ),
@@ -1582,7 +1580,7 @@ class _TabletMembershipHero extends StatelessWidget {
                 height: 120,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFF5B8FF9).withValues(alpha: 0.22),
+                  color: AppColors.of(context).blue.withValues(alpha: 0.22),
                 ),
               ),
             ),
@@ -1593,12 +1591,12 @@ class _TabletMembershipHero extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         '订阅会员',
                         style: TextStyle(
                           fontSize: 28,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFFE8EEF8),
+                          color: AppColors.of(context).inputBg,
                           height: 1.2,
                         ),
                       ),
@@ -1689,12 +1687,12 @@ class _TabletPlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final borderColor = selected || featured
-        ? _UpgradeProPageState._accent
-        : _UpgradeProPageState._border;
+        ? AppColors.of(context).blue
+        : AppColors.of(context).skeleton;
     return Opacity(
       opacity: owned && !selected ? 0.78 : 1,
       child: Material(
-        color: Colors.white,
+        color: AppColors.of(context).card,
         borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -1717,10 +1715,10 @@ class _TabletPlanCard extends StatelessWidget {
                     Flexible(
                       child: Text(
                         title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
-                          color: _UpgradeProPageState._text,
+                          color: AppColors.of(context).text,
                           height: 1.2,
                         ),
                       ),
@@ -1733,7 +1731,7 @@ class _TabletPlanCard extends StatelessWidget {
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: _UpgradeProPageState._accent,
+                          color: AppColors.of(context).blue,
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
@@ -1754,15 +1752,15 @@ class _TabletPlanCard extends StatelessWidget {
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF0F2F5),
+                          color: AppColors.of(context).inputBg,
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: const Text(
+                        child: Text(
                           '已开通',
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: _UpgradeProPageState._muted,
+                            color: AppColors.of(context).muted,
                           ),
                         ),
                       ),
@@ -1772,9 +1770,9 @@ class _TabletPlanCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   tagline,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: _UpgradeProPageState._muted,
+                    color: AppColors.of(context).muted,
                     height: 1.4,
                   ),
                 ),
@@ -1831,11 +1829,11 @@ class _TabletCardCta extends StatelessWidget {
         child: FilledButton(
           onPressed: canTap ? onPressed : null,
           style: FilledButton.styleFrom(
-            backgroundColor: _UpgradeProPageState._accent,
+            backgroundColor: AppColors.of(context).blue,
             foregroundColor: Colors.white,
             disabledBackgroundColor: busy
-                ? _UpgradeProPageState._accent
-                : _UpgradeProPageState._accent.withValues(alpha: 0.45),
+                ? AppColors.of(context).blue
+                : AppColors.of(context).blue.withValues(alpha: 0.45),
             disabledForegroundColor: Colors.white,
             elevation: 0,
             shape: RoundedRectangleBorder(
@@ -1867,12 +1865,12 @@ class _TabletCardCta extends StatelessWidget {
       child: OutlinedButton(
         onPressed: canTap ? onPressed : null,
         style: OutlinedButton.styleFrom(
-          foregroundColor: _UpgradeProPageState._accent,
-          backgroundColor: _UpgradeProPageState._accentSoft,
+          foregroundColor: AppColors.of(context).blue,
+          backgroundColor: AppColors.of(context).blueSoft,
           disabledForegroundColor:
-              _UpgradeProPageState._accent.withValues(alpha: 0.45),
+              AppColors.of(context).blue.withValues(alpha: 0.45),
           side: BorderSide(
-            color: _UpgradeProPageState._accent.withValues(alpha: 0.25),
+            color: AppColors.of(context).blue.withValues(alpha: 0.25),
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -1884,7 +1882,7 @@ class _TabletCardCta extends StatelessWidget {
                 height: 18,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: _UpgradeProPageState._accent,
+                  color: AppColors.of(context).blue,
                 ),
               )
             : Text(
@@ -1925,7 +1923,7 @@ class _TabletProFooter extends StatelessWidget {
             TextButton(
               onPressed: restoreEnabled ? onRestore : null,
               style: TextButton.styleFrom(
-                foregroundColor: _UpgradeProPageState._accent,
+                foregroundColor: AppColors.of(context).blue,
                 padding: EdgeInsets.zero,
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -1943,9 +1941,9 @@ class _TabletProFooter extends StatelessWidget {
           const Spacer(),
           Text.rich(
             TextSpan(
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
-                color: _UpgradeProPageState._muted,
+                color: AppColors.of(context).muted,
               ),
               children: [
                 WidgetSpan(
@@ -1953,11 +1951,11 @@ class _TabletProFooter extends StatelessWidget {
                   baseline: TextBaseline.alphabetic,
                   child: GestureDetector(
                     onTap: onUserAgreement,
-                    child: const Text(
+                    child: Text(
                       '用户协议',
                       style: TextStyle(
                         fontSize: 12,
-                        color: _UpgradeProPageState._muted,
+                        color: AppColors.of(context).muted,
                       ),
                     ),
                   ),
@@ -1968,11 +1966,11 @@ class _TabletProFooter extends StatelessWidget {
                   baseline: TextBaseline.alphabetic,
                   child: GestureDetector(
                     onTap: onPrivacy,
-                    child: const Text(
+                    child: Text(
                       '隐私政策',
                       style: TextStyle(
                         fontSize: 12,
-                        color: _UpgradeProPageState._muted,
+                        color: AppColors.of(context).muted,
                       ),
                     ),
                   ),
@@ -2017,8 +2015,6 @@ class _YearlySaveBadge extends StatelessWidget {
   final String saveAmount;
   final bool emphasized;
 
-  static const _save = Color(0xFFE4572E);
-  static const _saveSoft = Color(0xFFFFE8E1);
 
   @override
   Widget build(BuildContext context) {
@@ -2032,9 +2028,9 @@ class _YearlySaveBadge extends StatelessWidget {
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w600,
-            color: _UpgradeProPageState._muted.withValues(alpha: 0.85),
+            color: AppColors.of(context).muted.withValues(alpha: 0.85),
             decoration: TextDecoration.lineThrough,
-            decorationColor: _UpgradeProPageState._muted,
+            decorationColor: AppColors.of(context).muted,
             decorationThickness: 1.6,
             height: 1.2,
           ),
@@ -2042,12 +2038,12 @@ class _YearlySaveBadge extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
-            color: emphasized ? _save : _saveSoft,
+            color: emphasized ? AppColors.of(context).danger : AppColors.of(context).dangerSoft,
             borderRadius: BorderRadius.circular(999),
             boxShadow: emphasized
                 ? [
                     BoxShadow(
-                      color: _save.withValues(alpha: 0.28),
+                      color: AppColors.of(context).danger.withValues(alpha: 0.28),
                       blurRadius: 10,
                       offset: const Offset(0, 3),
                     ),
@@ -2060,7 +2056,7 @@ class _YearlySaveBadge extends StatelessWidget {
               fontSize: 16,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.2,
-              color: emphasized ? Colors.white : _save,
+              color: emphasized ? Colors.white : AppColors.of(context).danger,
               height: 1.15,
             ),
           ),
@@ -2092,16 +2088,16 @@ class _TierPlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final titleColor = selected
-        ? _UpgradeProPageState._accent
+        ? AppColors.of(context).blue
         : owned
-            ? _UpgradeProPageState._muted
-            : _UpgradeProPageState._text;
+            ? AppColors.of(context).muted
+            : AppColors.of(context).text;
     return Opacity(
       opacity: owned && !selected ? 0.72 : 1,
       child: Material(
         color: selected
-            ? _UpgradeProPageState._accentSoft
-            : Colors.white,
+            ? AppColors.of(context).blueSoft
+            : AppColors.of(context).card,
         borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -2113,8 +2109,8 @@ class _TierPlanCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: selected
-                    ? _UpgradeProPageState._accent
-                    : _UpgradeProPageState._border,
+                    ? AppColors.of(context).blue
+                    : AppColors.of(context).skeleton,
                 width: selected ? 2 : 1,
               ),
             ),
@@ -2150,9 +2146,9 @@ class _TierPlanCard extends StatelessWidget {
                                   ),
                                   decoration: BoxDecoration(
                                     color: selected
-                                        ? _UpgradeProPageState._accent
+                                        ? AppColors.of(context).blue
                                             .withValues(alpha: 0.12)
-                                        : const Color(0xFFF0F2F5),
+                                        : AppColors.of(context).inputBg,
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
@@ -2161,8 +2157,8 @@ class _TierPlanCard extends StatelessWidget {
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
                                       color: selected
-                                          ? _UpgradeProPageState._accent
-                                          : _UpgradeProPageState._muted,
+                                          ? AppColors.of(context).blue
+                                          : AppColors.of(context).muted,
                                     ),
                                   ),
                                 ),
@@ -2172,9 +2168,9 @@ class _TierPlanCard extends StatelessWidget {
                           const SizedBox(height: 4),
                           Text(
                             tagline,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
-                              color: _UpgradeProPageState._muted,
+                              color: AppColors.of(context).muted,
                               height: 1.4,
                             ),
                           ),
@@ -2217,12 +2213,12 @@ class _FeatureLine extends StatelessWidget {
         : Icons.remove_rounded;
     final color = included
         ? (feature.isQuota
-            ? _UpgradeProPageState._accent
-            : _UpgradeProPageState._text)
-        : _UpgradeProPageState._muted.withValues(alpha: 0.55);
+            ? AppColors.of(context).blue
+            : AppColors.of(context).text)
+        : AppColors.of(context).muted.withValues(alpha: 0.55);
     final childColor = included
-        ? _UpgradeProPageState._muted
-        : _UpgradeProPageState._muted.withValues(alpha: 0.5);
+        ? AppColors.of(context).muted
+        : AppColors.of(context).muted.withValues(alpha: 0.5);
     final labelStyle = TextStyle(
       fontSize: feature.isQuota ? 13 : 14,
       fontWeight: feature.isQuota ? FontWeight.w500 : FontWeight.w400,
@@ -2329,7 +2325,7 @@ class _TierRadioMark extends StatelessWidget {
         margin: const EdgeInsets.only(top: 2),
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: const Color(0xFFC7CCD4), width: 1.5),
+          border: Border.all(color: AppColors.of(context).iconMuted, width: 1.5),
         ),
       );
     }
@@ -2337,9 +2333,9 @@ class _TierRadioMark extends StatelessWidget {
       width: size,
       height: size,
       margin: const EdgeInsets.only(top: 2),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: _UpgradeProPageState._accent,
+        color: AppColors.of(context).blue,
       ),
       child: const Icon(Icons.check_rounded, size: 14, color: Colors.white),
     );
@@ -2371,7 +2367,7 @@ class _SubscribeButton extends StatelessWidget {
           boxShadow: (canTap || busy)
               ? [
                   BoxShadow(
-                    color: const Color(0xFF2F6FED).withValues(alpha: 0.22),
+                    color: AppColors.of(context).blue.withValues(alpha: 0.22),
                     blurRadius: 16,
                     offset: const Offset(0, 6),
                   ),
@@ -2381,11 +2377,11 @@ class _SubscribeButton extends StatelessWidget {
         child: FilledButton(
           onPressed: canTap ? onPressed : null,
           style: FilledButton.styleFrom(
-            backgroundColor: _UpgradeProPageState._accent,
+            backgroundColor: AppColors.of(context).blue,
             foregroundColor: Colors.white,
             disabledBackgroundColor: busy
-                ? _UpgradeProPageState._accent
-                : _UpgradeProPageState._accent.withValues(alpha: 0.5),
+                ? AppColors.of(context).blue
+                : AppColors.of(context).blue.withValues(alpha: 0.5),
             disabledForegroundColor: Colors.white,
             elevation: 0,
             shadowColor: Colors.transparent,
@@ -2476,11 +2472,11 @@ class _BottomActionBar extends StatelessWidget {
       return const SizedBox.shrink();
     }
     return Material(
-      color: Colors.white,
+      color: AppColors.of(context).card,
       child: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(top: BorderSide(color: Color(0xFFE8EBF0))),
+        decoration: BoxDecoration(
+          color: AppColors.of(context).card,
+          border: Border(top: BorderSide(color: AppColors.of(context).skeleton)),
         ),
         child: SafeArea(
           top: false,
@@ -2501,7 +2497,7 @@ class _BottomActionBar extends StatelessWidget {
                     TextButton(
                       onPressed: busy ? null : onRestore,
                       style: TextButton.styleFrom(
-                        foregroundColor: const Color(0xFF737A85),
+                        foregroundColor: AppColors.of(context).muted,
                         minimumSize: const Size(0, 36),
                       ),
                       child: Text(
@@ -2555,10 +2551,10 @@ class _SubscriptionLegalFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(fontSize: 12, color: Color(0xFF737A85), height: 1.55);
-    const linkStyle = TextStyle(
+    final style = TextStyle(fontSize: 12, color: AppColors.of(context).muted, height: 1.55);
+    final linkStyle = TextStyle(
       fontSize: 12,
-      color: Color(0xFF2F6FED),
+      color: AppColors.of(context).blue,
       height: 1.55,
     );
     final trial = trialOffer;
@@ -2600,7 +2596,7 @@ class _SubscriptionLegalFooter extends StatelessWidget {
             baseline: TextBaseline.alphabetic,
             child: GestureDetector(
               onTap: onPrivacy,
-              child: const Text('隐私政策', style: linkStyle),
+              child: Text('隐私政策', style: linkStyle),
             ),
           ),
           const TextSpan(text: '和'),
@@ -2609,7 +2605,7 @@ class _SubscriptionLegalFooter extends StatelessWidget {
             baseline: TextBaseline.alphabetic,
             child: GestureDetector(
               onTap: onUserAgreement,
-              child: const Text('用户条款', style: linkStyle),
+              child: Text('用户条款', style: linkStyle),
             ),
           ),
           TextSpan(text: trail),

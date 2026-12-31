@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:super_collection/core/ui/app_bottom_sheet.dart';
 import 'package:super_collection/core/ui/app_orientation.dart';
 import 'package:super_collection/features/items/reading_font_prefs.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 阅读页正文字号：A− / A+ 连续加减。
 Future<void> showReadingFontSizeSheet(
@@ -35,10 +36,10 @@ class _ReadingFontSizeSheet extends StatefulWidget {
 }
 
 class _ReadingFontSizeSheetState extends State<_ReadingFontSizeSheet> {
-  static const _text = Color(0xFF1F242E);
-  static const _blue = Color(0xFF2F6FED);
-  static const _handle = Color(0xFFD9DBE0);
-  static const _chipBg = Color(0xFFF5F7FA);
+  Color get _text => AppColors.of(context).text;
+  Color get _blue => AppColors.of(context).blue;
+  Color get _handle => AppColors.of(context).handle;
+  Color get _chipBg => AppColors.of(context).inputBg;
 
   late double _size;
 
@@ -66,7 +67,7 @@ class _ReadingFontSizeSheetState extends State<_ReadingFontSizeSheet> {
         : const BorderRadius.vertical(top: Radius.circular(20));
 
     return Material(
-      color: Colors.white,
+      color: AppColors.of(context).card,
       borderRadius: radius,
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
@@ -85,7 +86,7 @@ class _ReadingFontSizeSheetState extends State<_ReadingFontSizeSheet> {
                 ),
               ),
               const SizedBox(height: 12),
-              const Align(
+              Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
                   '文字大小',
@@ -119,7 +120,7 @@ class _ReadingFontSizeSheetState extends State<_ReadingFontSizeSheet> {
                       ),
                       child: Text(
                         '${_size.round()}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: _blue,
@@ -158,14 +159,11 @@ class _StepButton extends StatelessWidget {
   final bool enabled;
   final VoidCallback onTap;
 
-  static const _text = Color(0xFF1F242E);
-  static const _chipBg = Color(0xFFF5F7FA);
-
   @override
   Widget build(BuildContext context) {
-    final color = enabled ? _text : _text.withValues(alpha: 0.35);
+    final color = enabled ? AppColors.of(context).text : AppColors.of(context).text.withValues(alpha: 0.35);
     return Material(
-      color: _chipBg,
+      color: AppColors.of(context).inputBg,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: enabled ? onTap : null,

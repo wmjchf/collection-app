@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 定宽助手槽：外槽宽度按 [progress] 变化，内面板始终 [width] 布局，避免拉开时重排闪动。
 ///
@@ -10,7 +11,7 @@ class AgentPanelSlot extends StatelessWidget {
     required this.width,
     required this.alignment,
     required this.child,
-    this.color = Colors.white,
+    this.color,
     this.edgeColor,
     this.showLeftEdge = false,
     this.showRightEdge = false,
@@ -21,7 +22,7 @@ class AgentPanelSlot extends StatelessWidget {
   final double width;
   final Alignment alignment;
   final Widget child;
-  final Color color;
+  final Color? color;
 
   /// 左右分隔线颜色；为 null 时不画边。
   final Color? edgeColor;
@@ -46,7 +47,10 @@ class AgentPanelSlot extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                ColoredBox(color: color, child: child),
+                ColoredBox(
+                  color: color ?? AppColors.of(context).card,
+                  child: child,
+                ),
                 if (edge != null && showLeftEdge)
                   Positioned(
                     left: 0,

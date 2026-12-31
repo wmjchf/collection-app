@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:super_collection/features/agent/agent_host.dart';
 import 'package:super_collection/features/agent/agent_panel_slot.dart';
 import 'package:super_collection/features/shell/app_side_nav.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 三列场景：`list | (agent) | detail`。
 /// 助手宽 = 侧栏 + 列表，整块顶入；阅读列开合前后宽度不变。
@@ -25,7 +26,6 @@ class AgentSplitInset extends StatelessWidget {
 
   static const _anim = Duration(milliseconds: 340);
   static const _curve = Curves.easeOutCubic;
-  static const _hairline = Color(0xFFE9EBEF);
 
   /// 与前两列合计等宽，保证第三列不被挤。
   static double panelWidthFor(double listWidth) =>
@@ -73,9 +73,9 @@ class AgentSplitInset extends StatelessWidget {
                               width: listWidth,
                               child: DecoratedBox(
                                 decoration: listDecoration ??
-                                    const BoxDecoration(
+                                    BoxDecoration(
                                       border: Border(
-                                        right: BorderSide(color: _hairline),
+                                        right: BorderSide(color: AppColors.of(context).hairline),
                                       ),
                                     ),
                                 child: list,
@@ -90,7 +90,7 @@ class AgentSplitInset extends StatelessWidget {
                     progress: t,
                     width: panelW,
                     alignment: Alignment.centerLeft,
-                    edgeColor: _hairline,
+                    edgeColor: AppColors.of(context).hairline,
                     showLeftEdge: true,
                     showRightEdge: true,
                     child: child,

@@ -8,6 +8,7 @@ import 'package:super_collection/features/auth/login_page.dart';
 import 'package:super_collection/features/onboarding/onboarding_prefs.dart';
 import 'package:super_collection/features/onboarding/survey_prefs.dart';
 import 'package:super_collection/features/settings/delete_account_confirm_dialog.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 账号安全页：设置外层不出现「注销」字样，注销操作仅在此页内。
 class AccountSecurityPage extends StatefulWidget {
@@ -19,10 +20,10 @@ class AccountSecurityPage extends StatefulWidget {
 
 class _AccountSecurityPageState extends State<AccountSecurityPage>
     with ScreenDwellMixin {
-  static const _bg = Color(0xFFF7F7FA);
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _danger = Color(0xFFD14343);
+  Color get _bg => AppColors.of(context).bg;
+  Color get _text => AppColors.of(context).text;
+  Color get _muted => AppColors.of(context).muted;
+  Color get _danger => AppColors.of(context).danger;
 
   final _auth = AuthRepository();
   bool _deleting = false;
@@ -64,13 +65,13 @@ class _AccountSecurityPageState extends State<AccountSecurityPage>
     return Scaffold(
       backgroundColor: _bg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.of(context).card,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
         leadingWidth: SettingsBackButton.leadingWidth,
         leading: const SettingsBackButton(),
-        title: const Text(
+        title: Text(
           '账号安全',
           style: TextStyle(
             fontSize: 17,
@@ -82,7 +83,7 @@ class _AccountSecurityPageState extends State<AccountSecurityPage>
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 40),
         children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(left: 4, bottom: 8),
             child: Text(
               '危险操作',
@@ -97,10 +98,10 @@ class _AccountSecurityPageState extends State<AccountSecurityPage>
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.of(context).card,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Text(
+            child: Text(
               '永久删除当前账号及全部数据（收藏、标注、转写与 AI 相关数据等），且无法恢复。同一手机号之后可重新注册。\n\n若仅换设备使用，返回上一页选择「退出账户」即可。',
               style: TextStyle(fontSize: 14, color: _muted, height: 1.65),
             ),
@@ -112,7 +113,7 @@ class _AccountSecurityPageState extends State<AccountSecurityPage>
             child: TextButton(
               onPressed: _deleting ? null : _deleteAccount,
               style: TextButton.styleFrom(
-                backgroundColor: Colors.white,
+                backgroundColor: AppColors.of(context).card,
                 foregroundColor: _danger,
                 disabledForegroundColor: _danger.withValues(alpha: 0.5),
                 shape: RoundedRectangleBorder(

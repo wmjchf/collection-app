@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:super_collection/core/ui/app_bottom_sheet.dart';
 import 'package:super_collection/core/ui/app_orientation.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 enum ReadingMoreAction { mindmap }
 
@@ -29,10 +30,6 @@ class _ReadingMoreSheet extends StatelessWidget {
 
   final bool mindmapPending;
 
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _handle = Color(0xFFD9DBE0);
-  static const _iconBg = Color(0xFFF5F7FA);
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +39,7 @@ class _ReadingMoreSheet extends StatelessWidget {
         : const BorderRadius.vertical(top: Radius.circular(20));
 
     return Material(
-      color: Colors.white,
+      color: AppColors.of(context).card,
       borderRadius: radius,
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
@@ -56,17 +53,17 @@ class _ReadingMoreSheet extends StatelessWidget {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: _handle,
+                  color: AppColors.of(context).handle,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 '更多操作',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: _text,
+                  color: AppColors.of(context).text,
                 ),
               ),
               const SizedBox(height: 16),
@@ -78,7 +75,7 @@ class _ReadingMoreSheet extends StatelessWidget {
                     _GridItem(
                       icon: Icons.account_tree_outlined,
                       label: mindmapPending ? '生成中…' : '思维导图',
-                      color: mindmapPending ? _muted : _text,
+                      color: mindmapPending ? AppColors.of(context).muted : AppColors.of(context).text,
                       onTap: () =>
                           Navigator.pop(context, ReadingMoreAction.mindmap),
                     ),
@@ -99,20 +96,21 @@ class _GridItem extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
-    this.color = _ReadingMoreSheet._text,
+    this.color,
     this.enabled = true,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback? onTap;
-  final Color color;
+  final Color? color;
   final bool enabled;
 
   @override
   Widget build(BuildContext context) {
+    final resolved = color ?? AppColors.of(context).text;
     final effectiveColor =
-        enabled ? color : color.withValues(alpha: 0.35);
+        enabled ? resolved : resolved.withValues(alpha: 0.35);
     return SizedBox(
       width: 80,
       child: InkWell(
@@ -124,7 +122,7 @@ class _GridItem extends StatelessWidget {
               width: 56,
               height: 56,
               decoration: BoxDecoration(
-                color: _ReadingMoreSheet._iconBg,
+                color: AppColors.of(context).inputBg,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(icon, size: 26, color: effectiveColor),

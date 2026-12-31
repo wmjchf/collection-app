@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:super_collection/features/items/cover_aspect.dart';
 import 'package:super_collection/features/items/cover_image.dart';
 import 'package:super_collection/features/items/item_models.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 封面卡：上图下文（首页叠卡 / 列表瀑布流共用）。
 /// 列表行样式见 [ItemListTile]，两者并存。
@@ -80,7 +81,6 @@ class ItemCoverCard extends StatelessWidget {
   final double? coverHeight;
 
   static const defaultHeight = 196.0;
-  static const _selectedBorder = Color(0xFF2F6FED);
   static const _maxVisibleTags = 3;
 
   static String _hashLabel(String name) {
@@ -104,10 +104,10 @@ class ItemCoverCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tagsLine = showMeta ? _tagsLine(tags) : null;
-    return _buildCard(tagsLine: tagsLine);
+    return _buildCard(context, tagsLine: tagsLine);
   }
 
-  Widget _buildCard({required String? tagsLine}) {
+  Widget _buildCard(BuildContext context, {required String? tagsLine}) {
     final fixedCover = coverHeight != null && !fillHeight;
 
     late final Widget body;
@@ -189,13 +189,13 @@ class ItemCoverCard extends StatelessWidget {
     }
 
     final card = Material(
-      color: selected ? const Color(0xFFF0F5FF) : Colors.white,
+      color: selected ? AppColors.of(context).inputBg : AppColors.of(context).card,
       elevation: elevation,
       shadowColor: const Color(0x33000000),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: selected
-            ? const BorderSide(color: _selectedBorder, width: 1.5)
+            ? BorderSide(color: AppColors.of(context).blue, width: 1.5)
             : BorderSide.none,
       ),
       clipBehavior: Clip.antiAlias,
@@ -214,7 +214,7 @@ class ItemCoverCard extends StatelessWidget {
                       ? Icons.check_circle_rounded
                       : Icons.circle_outlined,
                   size: 24,
-                  color: selected ? _selectedBorder : Colors.white,
+                  color: selected ? AppColors.of(context).blue : Colors.white,
                   shadows: selected
                       ? null
                       : const [
@@ -255,9 +255,6 @@ class _MetaBlock extends StatelessWidget {
   final bool expandTitle;
   final int titleMaxLines;
 
-  static const _text = Color(0xFF1F242E);
-  static const _meta = Color(0xFF9AA0A8);
-  static const _tag = Color(0xFF2F6FED);
 
   @override
   Widget build(BuildContext context) {
@@ -265,11 +262,11 @@ class _MetaBlock extends StatelessWidget {
       title,
       maxLines: titleMaxLines,
       overflow: TextOverflow.ellipsis,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 14,
         fontWeight: FontWeight.w500,
         height: 1.3,
-        color: _text,
+        color: AppColors.of(context).text,
       ),
     );
 
@@ -286,10 +283,10 @@ class _MetaBlock extends StatelessWidget {
               tagsLine!,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
-                color: _tag,
+                color: AppColors.of(context).blue,
               ),
             ),
           ],
@@ -299,7 +296,7 @@ class _MetaBlock extends StatelessWidget {
               subtitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12, color: _meta),
+              style: TextStyle(fontSize: 12, color: AppColors.of(context).faint),
             ),
           ],
         ],

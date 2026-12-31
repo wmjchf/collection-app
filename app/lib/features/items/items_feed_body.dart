@@ -8,6 +8,7 @@ import 'package:super_collection/features/items/item_list_tile.dart';
 import 'package:super_collection/features/items/item_models.dart';
 import 'package:super_collection/features/items/items_layout_prefs.dart';
 import 'package:super_collection/features/items/items_layout_toggle_button.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 收藏浏览 / 系统筛选共用：单列 [ItemListTile] 或双列 [ItemCoverCard] 瀑布。
 class ItemsFeedBody extends StatefulWidget {
@@ -86,7 +87,7 @@ class _ItemsFeedBodyState extends State<ItemsFeedBody> {
             if (widget.items.isEmpty)
               SliverToBoxAdapter(
                 child: widget.empty ??
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(top: 48),
                       child: Center(
                         child: Column(
@@ -95,14 +96,14 @@ class _ItemsFeedBodyState extends State<ItemsFeedBody> {
                             Icon(
                               Icons.inbox_outlined,
                               size: 42,
-                              color: Color(0xFFC5CAD3),
+                              color: AppColors.of(context).iconMuted,
                             ),
                             SizedBox(height: 10),
                             Text(
                               '暂无内容',
                               style: TextStyle(
                                 fontSize: 14,
-                                color: Color(0xFF737A85),
+                                color: AppColors.of(context).muted,
                               ),
                             ),
                           ],

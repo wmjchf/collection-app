@@ -7,16 +7,12 @@ import 'package:super_collection/features/settings/help_assets_loader.dart';
 import 'package:super_collection/features/settings/help_assets_repository.dart';
 import 'package:super_collection/features/shortcuts/shortcut_config.dart';
 import 'package:super_collection/features/shortcuts/shortcut_install.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// iOS 快捷指令说明（文案本地写死，配图 OSS help/）
 class ShortcutsHelpPage extends StatelessWidget {
   const ShortcutsHelpPage({super.key});
 
-  static const _bg = Color(0xFFF7F7FA);
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _blue = Color(0xFF2F6FED);
-  static const _tint = Color(0xFFEAF1FE);
 
   @override
   Widget build(BuildContext context) {
@@ -26,20 +22,20 @@ class ShortcutsHelpPage extends StatelessWidget {
     return ScreenDwellScope(
       screen: AnalyticsScreens.shortcutsHelp,
       child: Scaffold(
-        backgroundColor: _bg,
+        backgroundColor: AppColors.of(context).bg,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.of(context).card,
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           centerTitle: true,
           leadingWidth: SettingsBackButton.leadingWidth,
           leading: const SettingsBackButton(),
-          title: const Text(
+          title: Text(
             '快捷指令',
             style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w700,
-              color: _text,
+              color: AppColors.of(context).text,
             ),
           ),
         ),
@@ -68,7 +64,7 @@ class ShortcutsHelpPage extends StatelessWidget {
             const SizedBox(height: 24),
             Text(
               '装好后，主屏幕、控制中心、轻点背面三种入口互不影响，任选其一或一起开。',
-              style: const TextStyle(fontSize: 14, color: _muted, height: 1.5),
+              style: TextStyle(fontSize: 14, color: AppColors.of(context).muted, height: 1.5),
             ),
             const SizedBox(height: 24),
             const _SectionHeading('加到主屏幕'),
@@ -123,10 +119,10 @@ class ShortcutsHelpPage extends StatelessWidget {
             const SizedBox(height: 10),
             _UsageTip('之后：复制链接 → 在手机背面连点两下。'),
             const SizedBox(height: 20),
-            const Text(
+            Text(
               '快捷指令设置指引 · 功能指引',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: _muted),
+              style: TextStyle(fontSize: 12, color: AppColors.of(context).muted),
             ),
           ],
         ),
@@ -145,10 +141,10 @@ class _SectionHeading extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 13,
         fontWeight: FontWeight.w600,
-        color: ShortcutsHelpPage._muted,
+        color: AppColors.of(context).muted,
       ),
     );
   }
@@ -165,7 +161,7 @@ class _InstallCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.of(context).card,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
@@ -176,19 +172,19 @@ class _InstallCard extends StatelessWidget {
                 ? '复制链接后，通过快捷指令一键保存到 ${AppBrand.name}。'
                 '只需安装一次，之后任选下面一种方式触发即可。'
                 : '预置安装链接配置后，点下方按钮即可一键添加，无需自己搜索拼接。',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
-              color: ShortcutsHelpPage._text,
+              color: AppColors.of(context).text,
               height: 1.55,
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             '只需一次，点击按钮添加快捷指令',
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: ShortcutsHelpPage._blue,
+              color: AppColors.of(context).blue,
             ),
           ),
           const SizedBox(height: 10),
@@ -198,7 +194,7 @@ class _InstallCard extends StatelessWidget {
             child: FilledButton(
               onPressed: hasOneTap ? () => openShortcutInstall(context) : null,
               style: FilledButton.styleFrom(
-                backgroundColor: ShortcutsHelpPage._blue,
+                backgroundColor: AppColors.of(context).blue,
                 disabledBackgroundColor: const Color(0xFFB8C4D9),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -216,11 +212,11 @@ class _InstallCard extends StatelessWidget {
           ),
           if (!hasOneTap) ...[
             const SizedBox(height: 8),
-            const Text(
+            Text(
               '开发者尚未配置 iCloud 预置链接，按钮暂不可用。',
               style: TextStyle(
                 fontSize: 12,
-                color: ShortcutsHelpPage._muted,
+                color: AppColors.of(context).muted,
                 height: 1.35,
               ),
             ),
@@ -242,14 +238,14 @@ class _UsageTip extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: ShortcutsHelpPage._tint,
+        color: AppColors.of(context).blueSoft,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 13,
-          color: ShortcutsHelpPage._text,
+          color: AppColors.of(context).text,
           height: 1.45,
         ),
       ),
@@ -268,14 +264,14 @@ class _TextGuideCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.of(context).card,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Text(
         body,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 14,
-          color: ShortcutsHelpPage._muted,
+          color: AppColors.of(context).muted,
           height: 1.5,
         ),
       ),
@@ -303,7 +299,7 @@ class _GuideStepCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.of(context).card,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
@@ -327,18 +323,18 @@ class _GuideStepCard extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: ShortcutsHelpPage._text,
+                      color: AppColors.of(context).text,
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     desc,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
-                      color: ShortcutsHelpPage._muted,
+                      color: AppColors.of(context).muted,
                       height: 1.45,
                     ),
                   ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 import 'package:super_collection/core/ui/parse_progress_controller.dart';
 
 /// 底部解析进度条（不确定进度，贴在底栏上方）
@@ -7,14 +8,9 @@ class ParseProgressBanner extends StatelessWidget {
 
   final ParseProgressController controller;
 
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _blue = Color(0xFF2F6FED);
-  static const _ok = Color(0xFF2E8C56);
-  static const _err = Color(0xFFBF3333);
-
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
@@ -22,18 +18,18 @@ class ParseProgressBanner extends StatelessWidget {
 
         final phase = controller.phase;
         final accent = switch (phase) {
-          ParseProgressPhase.success => _ok,
-          ParseProgressPhase.failed => _err,
-          _ => _blue,
+          ParseProgressPhase.success => c.ok,
+          ParseProgressPhase.failed => c.danger,
+          _ => c.blue,
         };
         final border = switch (phase) {
-          ParseProgressPhase.success => const Color(0xFFD1EBDA),
-          ParseProgressPhase.failed => const Color(0xFFF0D0D0),
-          _ => const Color(0xFFE0EAFB),
+          ParseProgressPhase.success => c.okSoft,
+          ParseProgressPhase.failed => c.dangerSoft,
+          _ => c.blueSoft,
         };
 
         return Material(
-          color: Colors.white,
+          color: c.card,
           elevation: 8,
           shadowColor: Colors.black.withValues(alpha: 0.14),
           borderRadius: BorderRadius.circular(14),
@@ -53,14 +49,14 @@ class ParseProgressBanner extends StatelessWidget {
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: phase == ParseProgressPhase.running
-                        ? _text
+                        ? c.text
                         : accent,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   controller.subtitle,
-                  style: const TextStyle(fontSize: 12, color: _muted),
+                  style: TextStyle(fontSize: 12, color: c.muted),
                 ),
                 const SizedBox(height: 10),
                 ClipRRect(
@@ -69,7 +65,7 @@ class ParseProgressBanner extends StatelessWidget {
                     // null = 不确定进度动画
                     value: phase == ParseProgressPhase.running ? null : 1,
                     minHeight: 6,
-                    backgroundColor: const Color(0xFFE8EBF0),
+                    backgroundColor: c.skeleton,
                     color: accent,
                   ),
                 ),

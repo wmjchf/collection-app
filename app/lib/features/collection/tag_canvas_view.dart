@@ -6,6 +6,7 @@ import 'package:super_collection/core/ui/app_haptics.dart';
 import 'package:super_collection/features/collection/tag_canvas_layout_prefs.dart';
 import 'package:super_collection/features/collection/tag_dot_colors.dart';
 import 'package:super_collection/features/collection/tag_models.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 二维画布：当前层标签散落（点上字下）；
 /// [childCounts] 越大圆点越大；短拖改位、长按挂下级、捏合/按钮缩放；
@@ -791,7 +792,10 @@ class _TagCanvasViewState extends State<TagCanvasView> {
                   child: ListenableBuilder(
                     listenable: _transform,
                     builder: (context, _) => CustomPaint(
-                      painter: _ViewportDotGridPainter(_transform.value),
+                      painter: _ViewportDotGridPainter(
+                        _transform.value,
+                        AppColors.of(context).muted,
+                      ),
                     ),
                   ),
                 ),
@@ -965,14 +969,14 @@ class _CanvasZoomControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white.withValues(alpha: 0.94),
+      color: AppColors.of(context).card.withValues(alpha: 0.94),
       elevation: 2,
       shadowColor: Colors.black.withValues(alpha: 0.12),
       borderRadius: BorderRadius.circular(12),
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFE6E9EF)),
+          border: Border.all(color: AppColors.of(context).hairline),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -982,18 +986,18 @@ class _CanvasZoomControls extends StatelessWidget {
               tooltip: '放大',
               onTap: onZoomIn,
             ),
-            const SizedBox(
+            SizedBox(
               width: 28,
-              child: Divider(height: 1, thickness: 1, color: Color(0xFFECEFF3)),
+              child: Divider(height: 1, thickness: 1, color: AppColors.of(context).hairline),
             ),
             _ZoomIconButton(
               icon: Icons.remove_rounded,
               tooltip: '缩小',
               onTap: onZoomOut,
             ),
-            const SizedBox(
+            SizedBox(
               width: 28,
-              child: Divider(height: 1, thickness: 1, color: Color(0xFFECEFF3)),
+              child: Divider(height: 1, thickness: 1, color: AppColors.of(context).hairline),
             ),
             _ZoomIconButton(
               icon: Icons.center_focus_weak_rounded,
@@ -1031,7 +1035,7 @@ class _ZoomIconButton extends StatelessWidget {
         child: SizedBox(
           width: 36,
           height: 36,
-          child: Icon(icon, size: 20, color: const Color(0xFF3A4452)),
+          child: Icon(icon, size: 20, color: AppColors.of(context).text),
         ),
       ),
     );
@@ -1040,9 +1044,10 @@ class _ZoomIconButton extends StatelessWidget {
 
 /// 视口点阵：铺满可见区；缩小时加大间距，避免大画布一次画爆。
 class _ViewportDotGridPainter extends CustomPainter {
-  const _ViewportDotGridPainter(this.matrix);
+  const _ViewportDotGridPainter(this.matrix, this.dotColor);
 
   final Matrix4 matrix;
+  final Color dotColor;
 
   static const _baseStep = 15.0;
   static const _radius = 1.15;
@@ -1089,7 +1094,7 @@ class _ViewportDotGridPainter extends CustomPainter {
     maxY += step;
 
     final paint = Paint()
-      ..color = const Color(0xFF6B7280).withValues(alpha: 0.28)
+      ..color = dotColor.withValues(alpha: 0.28)
       ..style = PaintingStyle.fill;
 
     canvas.save();
@@ -1109,7 +1114,7 @@ class _ViewportDotGridPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ViewportDotGridPainter oldDelegate) =>
-      oldDelegate.matrix != matrix;
+      oldDelegate.matrix != matrix || oldDelegate.dotColor != dotColor;
 }
 
 class _ParentChildLinkPainter extends CustomPainter {
@@ -1206,9 +1211,9 @@ class _CanvasTagNode extends StatelessWidget {
   final ValueChanged<Offset>? onPanUpdate;
   final VoidCallback? onPanEnd;
 
-  Widget _visual({required bool feedback}) {
+  Widget _visual(BuildContext context, {required bool feedback}) {
     final ink = Color.lerp(
-          softDim ? color : const Color(0xFF3A4452),
+          softDim ? color : AppColors.of(context).text,
           color,
           softDim ? 0.55 : 0.22,
         )!
@@ -1356,7 +1361,7 @@ class _CanvasTagNode extends StatelessWidget {
         onPanCancel: onPanEnd,
         child: Opacity(
           opacity: opacity,
-          child: _visual(feedback: lifting),
+          child: _visual(context, feedback: lifting),
         ),
       ),
     );
@@ -1373,7 +1378,7 @@ class _CanvasTagNode extends StatelessWidget {
         },
         onDragEnd: (_) => onDragEnded?.call(),
         onDraggableCanceled: (velocity, offset) => onDragEnded?.call(),
-        feedback: UnconstrainedBox(child: _visual(feedback: true)),
+        feedback: UnconstrainedBox(child: _visual(context, feedback: true)),
         childWhenDragging: child,
         child: child,
       );

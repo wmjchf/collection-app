@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:super_collection/features/items/cover_image.dart';
 import 'package:super_collection/features/items/item_models.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 列表行条目：左封面缩略图 + 标题/标签/副文案。
 /// 封面大卡 / 双列瀑布见 [ItemCoverCard]；布局偏好见 [ItemsLayoutPrefs]。
@@ -62,10 +63,6 @@ class ItemListTile extends StatelessWidget {
   final bool selected;
   final Color? backgroundColor;
 
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _tag = Color(0xFF2F6FED);
-  static const _selectedBorder = Color(0xFF2F6FED);
   /// 列表卡单行最多展示几个标签，超出用 +N
   static const _maxVisibleTags = 3;
 
@@ -106,7 +103,7 @@ class ItemListTile extends StatelessWidget {
                   ? Icons.check_circle_rounded
                   : Icons.circle_outlined,
               size: 24,
-              color: selected ? _selectedBorder : const Color(0xFFC5CAD3),
+              color: selected ? AppColors.of(context).blue : AppColors.of(context).iconMuted,
             ),
           ),
           const SizedBox(width: 10),
@@ -132,11 +129,11 @@ class ItemListTile extends StatelessWidget {
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
                           height: 20 / 15,
-                          color: _text,
+                          color: AppColors.of(context).text,
                         ),
                       ),
                       SizedBox(
@@ -146,11 +143,11 @@ class ItemListTile extends StatelessWidget {
                           tagsLine,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
                             height: 16 / 12,
-                            color: _tag,
+                            color: AppColors.of(context).blue,
                           ),
                         ),
                       ),
@@ -158,10 +155,10 @@ class ItemListTile extends StatelessWidget {
                         subtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w400,
-                          color: _muted,
+                          color: AppColors.of(context).muted,
                         ),
                       ),
                     ],
@@ -177,11 +174,11 @@ class ItemListTile extends StatelessWidget {
                             title,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w500,
                               height: 20 / 15,
-                              color: _text,
+                              color: AppColors.of(context).text,
                             ),
                           ),
                         ),
@@ -190,10 +187,10 @@ class ItemListTile extends StatelessWidget {
                         subtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w400,
-                          color: _muted,
+                          color: AppColors.of(context).muted,
                         ),
                       ),
                     ],
@@ -205,8 +202,8 @@ class ItemListTile extends StatelessWidget {
 
     return Material(
       color: selected
-          ? const Color(0xFFF0F5FF)
-          : (backgroundColor ?? Colors.white),
+          ? AppColors.of(context).inputBg
+          : (backgroundColor ?? AppColors.of(context).card),
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,

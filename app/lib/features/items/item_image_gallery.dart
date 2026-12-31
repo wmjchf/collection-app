@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:super_collection/core/network/media_http_headers.dart';
 import 'package:super_collection/features/items/cover_image.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 多图轮播；点击可全屏预览。
 class ItemImageGallery extends StatefulWidget {
@@ -28,8 +29,8 @@ class ItemImageGallery extends StatefulWidget {
 }
 
 class _ItemImageGalleryState extends State<ItemImageGallery> {
-  static const _dot = Color(0xFFD0D5DD);
-  static const _dotActive = Color(0xFF1F242E);
+  Color get _dot => AppColors.of(context).handle;
+  Color get _dotActive => AppColors.of(context).text;
 
   late final PageController _controller;
   int _index = 0;
@@ -213,7 +214,7 @@ class _CarouselImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final child = ColoredBox(
-      color: const Color(0xFFF0F2F5),
+      color: AppColors.of(context).inputBg,
       child: Image.network(
         resolveMediaUrl(url),
         width: double.infinity,

@@ -14,6 +14,7 @@ import 'package:super_collection/features/items/article_markdown.dart';
 import 'package:super_collection/features/items/cover_image.dart';
 import 'package:super_collection/features/items/items_repository.dart';
 import 'package:super_collection/features/items/justified_text.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 const _cardWidth = 360.0;
 const _quotePadX = 32.0;
@@ -692,12 +693,12 @@ class _SharePosterStyleSheet extends StatefulWidget {
 }
 
 class _SharePosterStyleSheetState extends State<_SharePosterStyleSheet> {
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _handle = Color(0xFFEBEDF0);
-  static const _surface = Color(0xFFF7F8FA);
-  static const _border = Color(0xFFEBEDF0);
-  static const _brand = Color(0xFF2F6FED);
+  Color get _text => AppColors.of(context).text;
+  Color get _muted => AppColors.of(context).muted;
+  Color get _handle => AppColors.of(context).line;
+  Color get _surface => AppColors.of(context).bg;
+  Color get _border => AppColors.of(context).line;
+  Color get _brand => AppColors.of(context).blue;
   static const _livePreviewHeight = 280.0;
 
   late SharePosterTheme _theme;
@@ -760,7 +761,7 @@ class _SharePosterStyleSheetState extends State<_SharePosterStyleSheet> {
     final maxSheetH = MediaQuery.sizeOf(context).height * 0.9;
 
     return Material(
-      color: Colors.white,
+      color: AppColors.of(context).card,
       borderRadius: radius,
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
@@ -786,7 +787,7 @@ class _SharePosterStyleSheetState extends State<_SharePosterStyleSheet> {
                 const SizedBox(height: 16),
                 Row(
                   children: [
-                    const Text(
+                    Text(
                       '选择海报样式',
                       style: TextStyle(
                         fontSize: 16,
@@ -797,7 +798,7 @@ class _SharePosterStyleSheetState extends State<_SharePosterStyleSheet> {
                     const Spacer(),
                     GestureDetector(
                       onTap: () => Navigator.pop(context),
-                      child: const Text(
+                      child: Text(
                         '取消',
                         style: TextStyle(fontSize: 14, color: _muted),
                       ),
@@ -820,7 +821,7 @@ class _SharePosterStyleSheetState extends State<_SharePosterStyleSheet> {
                           clipBehavior: Clip.antiAlias,
                           alignment: Alignment.center,
                           child: _previewBytes == null
-                              ? const SizedBox(
+                              ? SizedBox(
                                   width: 22,
                                   height: 22,
                                   child: CircularProgressIndicator(
@@ -840,7 +841,7 @@ class _SharePosterStyleSheetState extends State<_SharePosterStyleSheet> {
                                       ),
                                     ),
                                     if (_previewLoading)
-                                      const ColoredBox(
+                                      ColoredBox(
                                         color: Color(0x66FFFFFF),
                                         child: Center(
                                           child: SizedBox(
@@ -857,7 +858,7 @@ class _SharePosterStyleSheetState extends State<_SharePosterStyleSheet> {
                                 ),
                         ),
                         const SizedBox(height: 16),
-                        const Text(
+                        Text(
                           '主题',
                           style: TextStyle(
                             fontSize: 13,
@@ -933,8 +934,8 @@ class _StyleOptionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: selected
-          ? const Color(0xFFE8F0FF)
-          : _SharePosterStyleSheetState._surface,
+          ? AppColors.of(context).blueSoft
+          : AppColors.of(context).inputBg,
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
         onTap: onTap,
@@ -944,8 +945,8 @@ class _StyleOptionTile extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
               color: selected
-                  ? _SharePosterStyleSheetState._brand
-                  : _SharePosterStyleSheetState._border,
+                  ? AppColors.of(context).blue
+                  : AppColors.of(context).line,
             ),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -956,10 +957,10 @@ class _StyleOptionTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: _SharePosterStyleSheetState._text,
+                    color: AppColors.of(context).text,
                   ),
                 ),
               ),
@@ -985,7 +986,7 @@ class _ThemeThumb extends StatelessWidget {
       decoration: BoxDecoration(
         color: dark ? const Color(0xFF070B14) : Colors.white,
         borderRadius: BorderRadius.circular(7),
-        border: Border.all(color: _SharePosterStyleSheetState._border),
+        border: Border.all(color: AppColors.of(context).line),
       ),
       alignment: Alignment.center,
       child: Container(
@@ -994,7 +995,7 @@ class _ThemeThumb extends StatelessWidget {
         decoration: BoxDecoration(
           color: dark
               ? const Color(0xFFC8D9CC)
-              : _SharePosterStyleSheetState._text,
+              : AppColors.of(context).text,
           borderRadius: BorderRadius.circular(1),
         ),
       ),

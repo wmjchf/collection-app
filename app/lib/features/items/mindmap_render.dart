@@ -237,15 +237,50 @@ class MindmapNodeLayout {
   Offset get anchorLeft => Offset(rect.left, rect.center.dy);
 }
 
+/// 思维导图节点色。导出 PNG 用浅色默认；App 内预览传入当前外观。
+class MindmapPalette {
+  const MindmapPalette({
+    required this.line,
+    required this.rootBg,
+    required this.nodeBg,
+    required this.nodeBorder,
+    required this.nodeText,
+    required this.badgeText,
+    required this.badgeBg,
+  });
+
+  final Color line;
+  final Color rootBg;
+  final Color nodeBg;
+  final Color nodeBorder;
+  final Color nodeText;
+  final Color badgeText;
+  final Color badgeBg;
+
+  static const light = MindmapPalette(
+    line: Color(0xFFD9DBE0),
+    rootBg: Color(0xFF2F6FED),
+    nodeBg: Color(0xFFF5F7FA),
+    nodeBorder: Color(0xFFE8ECF0),
+    nodeText: Color(0xFF1F242E),
+    badgeText: Color(0xFF2F6FED),
+    badgeBg: Color(0xFFE8F0FF),
+  );
+}
+
 class MindmapPainter extends CustomPainter {
-  MindmapPainter({required this.layout});
+  MindmapPainter({
+    required this.layout,
+    this.palette = MindmapPalette.light,
+  });
 
   final MindmapLayout layout;
+  final MindmapPalette palette;
 
   @override
   void paint(Canvas canvas, Size size) {
     final linePaint = Paint()
-      ..color = const Color(0xFFD9DBE0)
+      ..color = palette.line
       ..strokeWidth = 1.5
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
@@ -265,9 +300,7 @@ class MindmapPainter extends CustomPainter {
         node.rect,
         Radius.circular(node.isRoot ? 10 : 8),
       );
-      final bg = node.isRoot
-          ? const Color(0xFF2F6FED)
-          : const Color(0xFFF5F7FA);
+      final bg = node.isRoot ? palette.rootBg : palette.nodeBg;
       canvas.drawRRect(
         r,
         Paint()..color = bg,
@@ -276,7 +309,7 @@ class MindmapPainter extends CustomPainter {
         canvas.drawRRect(
           r,
           Paint()
-            ..color = const Color(0xFFE8ECF0)
+            ..color = palette.nodeBorder
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1,
         );
@@ -289,7 +322,7 @@ class MindmapPainter extends CustomPainter {
             fontSize: 13,
             fontWeight: FontWeight.w500,
             height: 1.2,
-            color: node.isRoot ? Colors.white : const Color(0xFF1F242E),
+            color: node.isRoot ? Colors.white : palette.nodeText,
           ),
         ),
         textDirection: TextDirection.ltr,
@@ -309,11 +342,11 @@ class MindmapPainter extends CustomPainter {
       );
 
       if (hidden != null) {
-        const badgeStyle = TextStyle(
+        final badgeStyle = TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w600,
           height: 1,
-          color: Color(0xFF2F6FED),
+          color: palette.badgeText,
         );
         final badgeTp = TextPainter(
           text: TextSpan(
@@ -337,7 +370,7 @@ class MindmapPainter extends CustomPainter {
           Paint()
             ..color = node.isRoot
                 ? Colors.white.withValues(alpha: 0.22)
-                : const Color(0xFFE8F0FF),
+                : palette.badgeBg,
         );
         badgeTp.paint(
           canvas,

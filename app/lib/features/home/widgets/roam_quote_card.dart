@@ -5,6 +5,7 @@ import 'package:super_collection/features/agent/agent_markdown.dart';
 import 'package:super_collection/features/home/home_format.dart';
 import 'package:super_collection/features/home/roam_models.dart';
 import 'package:super_collection/features/items/annotation_note_style.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 class RoamQuoteCard extends StatelessWidget {
   const RoamQuoteCard({
@@ -17,7 +18,7 @@ class RoamQuoteCard extends StatelessWidget {
     this.maxLines = 4,
     this.showMeta = true,
     this.elevation = 0,
-    this.color = Colors.white,
+    this.color,
     this.fillHeight = false,
     this.scrollBody = false,
   });
@@ -36,7 +37,7 @@ class RoamQuoteCard extends StatelessWidget {
   final int? maxLines;
   final bool showMeta;
   final double elevation;
-  final Color color;
+  final Color? color;
 
   /// 叠卡预览等：铺满父级高度，多余正文裁切
   final bool fillHeight;
@@ -44,21 +45,16 @@ class RoamQuoteCard extends StatelessWidget {
   /// 弹层：铺满高度，正文/批注完整可滚、不省略
   final bool scrollBody;
 
-  static const _text = Color(0xFF1F242E);
-  static const _note = Color(0xFF5C6370);
-  static const _meta = Color(0xFF9AA0A8);
-  static const _quote = Color(0xFF2F6FED);
-  static const _kind = Color(0xFF8FA394);
-  static const _noteCardBg = Color(0xFFEAF1FF);
   static const _bodySize = 16.0;
   static const _bodyHeight = 1.55;
-  static const _kindStyle = TextStyle(
-    color: _kind,
-    fontSize: 12,
-    height: 1.2,
-    letterSpacing: 1.2,
-    fontWeight: FontWeight.w600,
-  );
+
+  static TextStyle kindStyleOf(BuildContext context) => TextStyle(
+        color: AppColors.of(context).kind,
+        fontSize: 12,
+        height: 1.2,
+        letterSpacing: 1.2,
+        fontWeight: FontWeight.w600,
+      );
 
   /// 与分享海报同位：摘句上方类型标；批注仍保留下方「我的批注」卡。
   static String? headerKindText(RoamSnippet snippet) {
@@ -84,7 +80,15 @@ class RoamQuoteCard extends StatelessWidget {
     final kindText = headerKindText(snippet);
     if (kindText != null && kindText.isNotEmpty) {
       final kindPainter = TextPainter(
-        text: TextSpan(text: kindText, style: _kindStyle),
+        text: TextSpan(
+          text: kindText,
+          style: const TextStyle(
+            fontSize: 12,
+            height: 1.2,
+            letterSpacing: 1.2,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         maxLines: 2,
         ellipsis: '…',
         textDirection: TextDirection.ltr,
@@ -189,9 +193,9 @@ class RoamQuoteCard extends StatelessWidget {
                                 if (timeStr.isNotEmpty)
                                   Text(
                                     '$timeStr · ',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
-                                      color: _meta,
+                                      color: AppColors.of(context).faint,
                                     ),
                                   ),
                                 Expanded(
@@ -202,9 +206,9 @@ class RoamQuoteCard extends StatelessWidget {
                                       titleStr,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 12,
-                                        color: _meta,
+                                        color: AppColors.of(context).faint,
                                       ),
                                     ),
                                   ),
@@ -215,7 +219,7 @@ class RoamQuoteCard extends StatelessWidget {
                               metaText,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 12, color: _meta),
+                              style: TextStyle(fontSize: 12, color: AppColors.of(context).faint),
                             ),
                 ),
                 if (onDelete != null) ...[
@@ -223,7 +227,7 @@ class RoamQuoteCard extends StatelessWidget {
                   TextButton(
                     onPressed: onDelete,
                     style: TextButton.styleFrom(
-                      foregroundColor: const Color(0xFFD14343),
+                      foregroundColor: AppColors.of(context).danger,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
                         vertical: 4,
@@ -246,8 +250,8 @@ class RoamQuoteCard extends StatelessWidget {
                   FilledButton(
                     onPressed: onMute,
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFFE8EBF0),
-                      foregroundColor: _note,
+                      backgroundColor: AppColors.of(context).skeleton,
+                      foregroundColor: AppColors.of(context).note,
                       elevation: 0,
                       shadowColor: Colors.transparent,
                       padding: const EdgeInsets.symmetric(
@@ -276,10 +280,10 @@ class RoamQuoteCard extends StatelessWidget {
         : null;
 
     Widget bodyText({int? lines}) {
-      const style = TextStyle(
+      final style = TextStyle(
         fontSize: _bodySize,
         height: _bodyHeight,
-        color: _text,
+        color: AppColors.of(context).text,
       );
       // 成文：Markdown；叠卡/限高裁切顶部（MD 不便按行省略）
       if (snippet.isArticle && !hasQuote) {
@@ -312,7 +316,7 @@ class RoamQuoteCard extends StatelessWidget {
               kindText,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: _kindStyle,
+              style: kindStyleOf(context),
             ),
           );
 
@@ -322,7 +326,7 @@ class RoamQuoteCard extends StatelessWidget {
         fontSize: expand ? 28 : 36,
         height: 0.85,
         fontWeight: FontWeight.w600,
-        color: _quote,
+        color: AppColors.of(context).blue,
       ),
     );
 
@@ -395,12 +399,12 @@ class RoamQuoteCard extends StatelessWidget {
     }
 
     return Material(
-      color: color,
+      color: color ?? AppColors.of(context).card,
       elevation: elevation,
       shadowColor: const Color(0x33000000),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: Color(0xFFE6E8ED)),
+        side: BorderSide(color: AppColors.of(context).line),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -450,7 +454,7 @@ class _RoamAnnotationNoteCardState extends State<_RoamAnnotationNoteCard> {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: BoxDecoration(
-        color: RoamQuoteCard._noteCardBg,
+        color: AppColors.of(context).blueSoft,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -458,11 +462,11 @@ class _RoamAnnotationNoteCardState extends State<_RoamAnnotationNoteCard> {
         children: [
           Text(
             '我的批注 · $charCount 字',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               height: 1.3,
               fontWeight: FontWeight.w500,
-              color: RoamQuoteCard._quote,
+              color: AppColors.of(context).blue,
             ),
           ),
           const SizedBox(height: 10),
@@ -472,7 +476,7 @@ class _RoamAnnotationNoteCardState extends State<_RoamAnnotationNoteCard> {
             overflow:
                 showFull ? TextOverflow.visible : TextOverflow.ellipsis,
             style: AnnotationNoteStyle.noteBodyStyle(
-              color: RoamQuoteCard._text,
+              color: AppColors.of(context).text,
             ),
           ),
           if (canExpand) ...[
@@ -482,11 +486,11 @@ class _RoamAnnotationNoteCardState extends State<_RoamAnnotationNoteCard> {
               behavior: HitTestBehavior.opaque,
               child: Text(
                 _expanded ? '收起' : '展开全文',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   height: 1.3,
                   fontWeight: FontWeight.w600,
-                  color: RoamQuoteCard._quote,
+                  color: AppColors.of(context).blue,
                 ),
               ),
             ),

@@ -5,36 +5,32 @@ import 'package:super_collection/core/config/app_brand.dart';
 import 'package:super_collection/features/items/item_image_gallery.dart';
 import 'package:super_collection/features/settings/help_assets_loader.dart';
 import 'package:super_collection/features/settings/help_assets_repository.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 如何添加链接（文案本地写死，配图 OSS help/）
 class HowToAddLinkPage extends StatelessWidget {
   const HowToAddLinkPage({super.key});
 
-  static const _bg = Color(0xFFF7F7FA);
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _blue = Color(0xFF2F6FED);
-  static const _illustrationBg = Color(0xFFF0F2F5);
 
   @override
   Widget build(BuildContext context) {
     return ScreenDwellScope(
       screen: AnalyticsScreens.howToAddLink,
       child: Scaffold(
-        backgroundColor: _bg,
+        backgroundColor: AppColors.of(context).bg,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.of(context).card,
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           centerTitle: true,
           leadingWidth: SettingsBackButton.leadingWidth,
           leading: const SettingsBackButton(),
-          title: const Text(
+          title: Text(
             '如何添加链接',
             style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w700,
-              color: _text,
+              color: AppColors.of(context).text,
             ),
           ),
         ),
@@ -45,7 +41,7 @@ class HowToAddLinkPage extends StatelessWidget {
           children: [
             Text(
               '任选一种方式即可把链接存进 ${AppBrand.name}。',
-              style: const TextStyle(fontSize: 14, color: _muted, height: 1.5),
+              style: TextStyle(fontSize: 14, color: AppColors.of(context).muted, height: 1.5),
             ),
             const SizedBox(height: 16),
             _MethodCard(
@@ -83,7 +79,7 @@ class HowToAddLinkPage extends StatelessWidget {
             Text(
               '${AppBrand.name} · 如何添加链接',
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 12, color: _muted),
+              style: TextStyle(fontSize: 12, color: AppColors.of(context).muted),
             ),
           ],
         ),
@@ -119,7 +115,7 @@ class _MethodCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.of(context).card,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
@@ -131,8 +127,8 @@ class _MethodCard extends StatelessWidget {
                 width: 26,
                 height: 26,
                 alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  color: HowToAddLinkPage._blue,
+                decoration: BoxDecoration(
+                  color: AppColors.of(context).blue,
                   shape: BoxShape.circle,
                 ),
                 child: Text(
@@ -148,10 +144,10 @@ class _MethodCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: HowToAddLinkPage._text,
+                    color: AppColors.of(context).text,
                   ),
                 ),
               ),
@@ -160,9 +156,9 @@ class _MethodCard extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             desc,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
-              color: HowToAddLinkPage._muted,
+              color: AppColors.of(context).muted,
               height: 1.5,
             ),
           ),
@@ -171,7 +167,7 @@ class _MethodCard extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
             decoration: BoxDecoration(
-              color: HowToAddLinkPage._illustrationBg,
+              color: AppColors.of(context).inputBg,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Column(
@@ -180,9 +176,9 @@ class _MethodCard extends StatelessWidget {
                 if (captionAbove != null) ...[
                   Text(
                     captionAbove!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: HowToAddLinkPage._muted,
+                      color: AppColors.of(context).muted,
                       height: 1.4,
                     ),
                   ),
@@ -202,9 +198,9 @@ class _MethodCard extends StatelessWidget {
                   const SizedBox(height: 10),
                   Text(
                     captionBelow!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: HowToAddLinkPage._muted,
+                      color: AppColors.of(context).muted,
                       height: 1.4,
                     ),
                   ),

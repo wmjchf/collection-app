@@ -4,6 +4,7 @@ import 'package:super_collection/core/ui/app_confirm_dialog.dart';
 import 'package:super_collection/core/ui/app_toast.dart';
 import 'package:super_collection/features/items/item_models.dart';
 import 'package:super_collection/features/items/items_repository.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 全屏编辑正文 Markdown 原文
 Future<CollectionItem?> showReadingContentEditPage(
@@ -36,10 +37,10 @@ class ReadingContentEditPage extends StatefulWidget {
 }
 
 class _ReadingContentEditPageState extends State<ReadingContentEditPage> {
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _blue = Color(0xFF2F6FED);
-  static const _surface = Color(0xFFF5F7FA);
+  Color get _text => AppColors.of(context).text;
+  Color get _muted => AppColors.of(context).muted;
+  Color get _blue => AppColors.of(context).blue;
+  Color get _surface => AppColors.of(context).inputBg;
 
   late final TextEditingController _controller;
   final _repo = ItemsRepository();
@@ -104,9 +105,9 @@ class _ReadingContentEditPageState extends State<ReadingContentEditPage> {
         }
       },
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.of(context).card,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.of(context).card,
           foregroundColor: _text,
           elevation: 0,
           scrolledUnderElevation: 0,
@@ -118,7 +119,7 @@ class _ReadingContentEditPageState extends State<ReadingContentEditPage> {
               }
             },
           ),
-          title: const Text(
+          title: Text(
             '编辑正文',
             style: TextStyle(
               fontSize: 17,
@@ -162,7 +163,7 @@ class _ReadingContentEditPageState extends State<ReadingContentEditPage> {
                   maxLines: null,
                   expands: true,
                   textAlignVertical: TextAlignVertical.top,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     color: _text,
                     height: 1.55,

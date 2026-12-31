@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:super_collection/core/ui/app_bottom_sheet.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 import 'package:super_collection/core/ui/app_orientation.dart';
 
 /// 统一确认弹框（对齐回收站「彻底删除」/ 阅读页删除确认）
@@ -62,17 +63,12 @@ class _AppConfirmDialog extends StatelessWidget {
   final String confirmLabel;
   final bool dangerConfirm;
 
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _cancelBg = Color(0xFFF5F7FA);
-  static const _danger = Color(0xFFBF3333);
-  static const _primary = Color(0xFF2F6FED);
-
   /// 平板上限宽，避免横屏被 insetPadding 拉成通栏
   static const _tabletMaxWidth = 360.0;
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     final tablet = AppOrientation.isTablet(context);
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -86,7 +82,7 @@ class _AppConfirmDialog extends StatelessWidget {
           maxWidth: tablet ? _tabletMaxWidth : double.infinity,
         ),
         child: Material(
-          color: Colors.white,
+          color: c.card,
           borderRadius: BorderRadius.circular(16),
           clipBehavior: Clip.antiAlias,
           child: Padding(
@@ -97,10 +93,10 @@ class _AppConfirmDialog extends StatelessWidget {
                 Text(
                   title,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
-                    color: _text,
+                    color: c.text,
                     height: 1.2,
                   ),
                 ),
@@ -108,10 +104,10 @@ class _AppConfirmDialog extends StatelessWidget {
                 Text(
                   message,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w400,
-                    color: _muted,
+                    color: c.muted,
                     height: 1.3,
                   ),
                 ),
@@ -121,8 +117,8 @@ class _AppConfirmDialog extends StatelessWidget {
                     Expanded(
                       child: _ActionButton(
                         label: cancelLabel,
-                        background: _cancelBg,
-                        foreground: _text,
+                        background: c.inputBg,
+                        foreground: c.text,
                         onTap: () => Navigator.pop(context, false),
                       ),
                     ),
@@ -130,7 +126,7 @@ class _AppConfirmDialog extends StatelessWidget {
                     Expanded(
                       child: _ActionButton(
                         label: confirmLabel,
-                        background: dangerConfirm ? _danger : _primary,
+                        background: dangerConfirm ? c.danger : c.blue,
                         foreground: Colors.white,
                         onTap: () => Navigator.pop(context, true),
                       ),
@@ -161,18 +157,12 @@ class _AppConfirmBottomSheet extends StatelessWidget {
   final String confirmLabel;
   final bool dangerConfirm;
 
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _cancelBg = Color(0xFFF5F7FA);
-  static const _danger = Color(0xFFBF3333);
-  static const _primary = Color(0xFF2F6FED);
-  static const _handle = Color(0xFFE5E8ED);
-
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     final bottom = MediaQuery.paddingOf(context).bottom;
     return Material(
-      color: Colors.white,
+      color: c.card,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       clipBehavior: Clip.antiAlias,
       child: Padding(
@@ -184,7 +174,7 @@ class _AppConfirmBottomSheet extends StatelessWidget {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: _handle,
+                color: c.handle,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -192,10 +182,10 @@ class _AppConfirmBottomSheet extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
-                color: _text,
+                color: c.text,
                 height: 1.2,
               ),
             ),
@@ -203,10 +193,10 @@ class _AppConfirmBottomSheet extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w400,
-                color: _muted,
+                color: c.muted,
                 height: 1.35,
               ),
             ),
@@ -216,8 +206,8 @@ class _AppConfirmBottomSheet extends StatelessWidget {
                 Expanded(
                   child: _ActionButton(
                     label: cancelLabel,
-                    background: _cancelBg,
-                    foreground: _text,
+                    background: c.inputBg,
+                    foreground: c.text,
                     onTap: () => Navigator.pop(context, false),
                   ),
                 ),
@@ -225,7 +215,7 @@ class _AppConfirmBottomSheet extends StatelessWidget {
                 Expanded(
                   child: _ActionButton(
                     label: confirmLabel,
-                    background: dangerConfirm ? _danger : _primary,
+                    background: dangerConfirm ? c.danger : c.blue,
                     foreground: Colors.white,
                     onTap: () => Navigator.pop(context, true),
                   ),

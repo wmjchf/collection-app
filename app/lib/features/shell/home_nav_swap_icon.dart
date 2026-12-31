@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 import 'package:super_collection/features/home/home_modules_prefs.dart';
 import 'package:super_collection/features/shell/app_bottom_nav_bar.dart';
 
@@ -12,16 +13,15 @@ class HomeNavSwapIcon extends StatelessWidget {
 
   final double size;
 
-  static const _muted = Color(0xFFB0B6BE);
-
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return ListenableBuilder(
       listenable: HomeModulesPrefs.instance,
       builder: (context, _) {
         final library = HomeModulesPrefs.instance.showLibrary;
-        final left = library ? _muted : AppBottomNavBar.active;
-        final right = library ? AppBottomNavBar.active : _muted;
+        final left = library ? c.iconMuted : c.blue;
+        final right = library ? c.blue : c.iconMuted;
         return SizedBox(
           width: size,
           height: size,

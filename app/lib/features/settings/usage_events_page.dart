@@ -4,6 +4,7 @@ import 'package:super_collection/core/analytics/screen_dwell_tracker.dart';
 import 'package:super_collection/core/ui/paged_list.dart';
 import 'package:super_collection/features/items/item_reading_page.dart';
 import 'package:super_collection/features/settings/usage_repository.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 enum UsageEventsKind { ai, transcript }
 
@@ -23,11 +24,10 @@ class UsageEventsPage extends StatefulWidget {
 }
 
 class _UsageEventsPageState extends State<UsageEventsPage> with ScreenDwellMixin {
-  static const _bg = Color(0xFFF7F7FA);
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _divider = Color(0xFFECEEF2);
-
+  Color get _bg => AppColors.of(context).bg;
+  Color get _text => AppColors.of(context).text;
+  Color get _muted => AppColors.of(context).muted;
+  Color get _divider => AppColors.of(context).hairline;
   final _repo = UsageRepository();
   final _scroll = ScrollController();
 
@@ -153,7 +153,7 @@ class _UsageEventsPageState extends State<UsageEventsPage> with ScreenDwellMixin
     return Scaffold(
       backgroundColor: _bg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.of(context).card,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
@@ -161,7 +161,7 @@ class _UsageEventsPageState extends State<UsageEventsPage> with ScreenDwellMixin
         leading: const SettingsBackButton(),
         title: Text(
           _pageTitle,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w700,
             color: _text,
@@ -175,7 +175,7 @@ class _UsageEventsPageState extends State<UsageEventsPage> with ScreenDwellMixin
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(_error!, style: const TextStyle(color: _muted)),
+                      Text(_error!, style: TextStyle(color: _muted)),
                       const SizedBox(height: 12),
                       TextButton(
                         onPressed: () => _load(reset: true),
@@ -200,7 +200,7 @@ class _UsageEventsPageState extends State<UsageEventsPage> with ScreenDwellMixin
                             ),
                             const SizedBox(height: 8),
                             if (_items.isEmpty)
-                              const Padding(
+                              Padding(
                                 padding: EdgeInsets.only(top: 48),
                                 child: Center(
                                   child: Text(
@@ -217,7 +217,7 @@ class _UsageEventsPageState extends State<UsageEventsPage> with ScreenDwellMixin
                                 children: [
                                   for (var i = 0; i < _items.length; i++) ...[
                                     if (i > 0)
-                                      const Divider(
+                                      Divider(
                                         height: 1,
                                         indent: 16,
                                         endIndent: 16,
@@ -266,19 +266,19 @@ class _SectionHeader extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w500,
-              color: Color(0xFF737A85),
+              color: AppColors.of(context).muted,
             ),
           ),
           if (count > 0) ...[
             const Spacer(),
             Text(
               '共 $count 条',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
-                color: Color(0xFF737A85),
+                color: AppColors.of(context).muted,
               ),
             ),
           ],
@@ -298,7 +298,7 @@ class _CardGroup extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.of(context).card,
         borderRadius: BorderRadius.circular(12),
       ),
       clipBehavior: Clip.antiAlias,
@@ -318,9 +318,6 @@ class _UsageEventRow extends StatelessWidget {
   final String timeLabel;
   final VoidCallback? onTap;
 
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _blue = Color(0xFF2F6FED);
 
   @override
   Widget build(BuildContext context) {
@@ -338,7 +335,7 @@ class _UsageEventRow extends StatelessWidget {
     }
 
     return Material(
-      color: Colors.white,
+      color: AppColors.of(context).card,
       child: InkWell(
         onTap: onTap,
         child: Padding(
@@ -357,7 +354,7 @@ class _UsageEventRow extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w500,
-                        color: mutedTitle ? _muted : _text,
+                        color: mutedTitle ? AppColors.of(context).muted : AppColors.of(context).text,
                         height: 1.35,
                       ),
                     ),
@@ -366,31 +363,31 @@ class _UsageEventRow extends StatelessWidget {
                       meta,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: _muted,
+                        color: AppColors.of(context).muted,
                         height: 1.3,
                       ),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       event.amountLabel,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: _blue,
+                        color: AppColors.of(context).blue,
                       ),
                     ),
                   ],
                 ),
               ),
               if (onTap != null)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 2),
                   child: Icon(
                     Icons.chevron_right,
                     size: 20,
-                    color: _muted,
+                    color: AppColors.of(context).muted,
                   ),
                 ),
             ],

@@ -33,6 +33,7 @@ import 'package:super_collection/features/items/transcript_picker_sheet.dart';
 import 'package:super_collection/features/items/transcript_segment_panel.dart';
 import 'package:super_collection/features/settings/quota_gate.dart';
 import 'package:super_collection/features/settings/usage_repository.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// AI Agent（P1：查收藏 + 出处）
 ///
@@ -59,11 +60,11 @@ class AgentPage extends StatefulWidget {
 }
 
 class _AgentPageState extends State<AgentPage> {
-  static const _bg = Colors.white;
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _brand = Color(0xFF2F6FED);
-  static const _brandSoft = Color(0xFFE8F0FF);
+  Color get _bg => AppColors.of(context).card;
+  Color get _text => AppColors.of(context).text;
+  Color get _muted => AppColors.of(context).muted;
+  Color get _brand => AppColors.of(context).blue;
+  Color get _brandSoft => AppColors.of(context).blueSoft;
 
   final _repo = AgentRepository();
   final _auth = AuthRepository();
@@ -1319,7 +1320,7 @@ class _AgentPageState extends State<AgentPage> {
         color: _brandSoft,
         borderRadius: BorderRadius.circular(999),
       ),
-      child: const Text(
+      child: Text(
         '太子Pro',
         style: TextStyle(
           fontSize: 11,
@@ -1334,13 +1335,13 @@ class _AgentPageState extends State<AgentPage> {
       icon: Icon(
         Icons.cleaning_services_outlined,
         size: 20,
-        color: canClear ? _text : const Color(0xFFC5CAD3),
+        color: canClear ? _text : AppColors.of(context).iconMuted,
       ),
     );
 
     if (widget.asPanel) {
       return AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.of(context).card,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -1366,7 +1367,7 @@ class _AgentPageState extends State<AgentPage> {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
+            Text(
               'AI Agent',
               style: TextStyle(
                 fontSize: 17,
@@ -1420,7 +1421,7 @@ class _AgentPageState extends State<AgentPage> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(_error!, style: const TextStyle(color: _muted)),
+                            Text(_error!, style: TextStyle(color: _muted)),
                             TextButton(
                               onPressed: _bootstrap,
                               child: const Text('重试'),
@@ -1651,7 +1652,7 @@ class _AgentPageState extends State<AgentPage> {
       anchorBelow: anchors.secondaryAnchor ?? anchors.primaryAnchor,
       toolbarBuilder: (context, child) {
         return Material(
-          color: const Color(0xFF1F242E),
+          color: AppColors.of(context).text,
           elevation: 6,
           shadowColor: Colors.black26,
           borderRadius: BorderRadius.circular(8),
@@ -1841,11 +1842,6 @@ class _FocusItemBanner extends StatelessWidget {
   final CollectionItem item;
   final VoidCallback onTap;
 
-  static const _brand = Color(0xFF2F6FED);
-  static const _soft = Color(0xFFE8F0FF);
-  static const _title = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _pageBg = Color(0xFFFFFFFF);
 
   @override
   Widget build(BuildContext context) {
@@ -1857,11 +1853,11 @@ class _FocusItemBanner extends StatelessWidget {
     final title = rawTitle.isEmpty ? '未命名收藏' : rawTitle;
 
     return Material(
-      color: _pageBg,
+      color: AppColors.of(context).card,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(22, 8, 22, 8),
         child: Material(
-          color: _soft,
+          color: AppColors.of(context).blueSoft,
           borderRadius: BorderRadius.circular(12),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -1883,12 +1879,12 @@ class _FocusItemBanner extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text(
+                        Text(
                           '这篇',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: _brand,
+                            color: AppColors.of(context).blue,
                             height: 1.1,
                             letterSpacing: 0.2,
                           ),
@@ -1898,10 +1894,10 @@ class _FocusItemBanner extends StatelessWidget {
                           title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
-                            color: _title,
+                            color: AppColors.of(context).text,
                             height: 1.2,
                           ),
                         ),
@@ -1912,18 +1908,18 @@ class _FocusItemBanner extends StatelessWidget {
                     const SizedBox(width: 8),
                     Text(
                       platform,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: _muted,
+                        color: AppColors.of(context).muted,
                         height: 1.2,
                       ),
                     ),
                   ],
                   const SizedBox(width: 2),
-                  const Icon(
+                  Icon(
                     Icons.chevron_right_rounded,
                     size: 18,
-                    color: _muted,
+                    color: AppColors.of(context).muted,
                   ),
                 ],
               ),
@@ -1941,26 +1937,22 @@ class _EmptyState extends StatelessWidget {
 
   final bool focused;
 
-  static const _brand = Color(0xFF2F6FED);
-  static const _brandSoft = Color(0xFFE8F0FF);
-  static const _title = Color(0xFF1F242E);
-  static const _sub = Color(0xFF737A85);
-
-  Widget _sparkIcon() {
+  Widget _sparkIcon(BuildContext context) {
+    final c = AppColors.of(context);
     return Container(
       width: 72,
       height: 72,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: _brandSoft,
+        color: c.blueSoft,
       ),
       alignment: Alignment.center,
-      child: const Text(
+      child: Text(
         '✦',
         style: TextStyle(
           fontSize: 28,
           height: 1,
-          color: _brand,
+          color: c.blue,
         ),
       ),
     );
@@ -1975,15 +1967,15 @@ class _EmptyState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _sparkIcon(),
+              _sparkIcon(context),
               const SizedBox(height: 24),
-              const Text(
+              Text(
                 '围绕这篇聊聊',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w600,
-                  color: _title,
+                  color: AppColors.of(context).text,
                   height: 1.25,
                   letterSpacing: 0.8,
                 ),
@@ -1999,26 +1991,26 @@ class _EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _sparkIcon(),
+            _sparkIcon(context),
             const SizedBox(height: 24),
-            const Text(
+            Text(
               '你的 AI Agent',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.w600,
-                color: _title,
+                color: AppColors.of(context).text,
                 height: 1.25,
                 letterSpacing: 1.2,
               ),
             ),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               '在收藏里更快找到内容，也能给本篇推荐标签',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 15,
-                color: _sub,
+                color: AppColors.of(context).muted,
                 height: 1.55,
                 letterSpacing: 0.15,
               ),
@@ -2039,12 +2031,12 @@ class _AnswerPendingLoader extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const SizedBox(
+        SizedBox(
           width: 14,
           height: 14,
           child: CircularProgressIndicator(
             strokeWidth: 1.6,
-            color: Color(0xFF9AA1AB),
+            color: AppColors.of(context).faint,
           ),
         ),
         const SizedBox(width: 8),
@@ -2053,7 +2045,7 @@ class _AnswerPendingLoader extends StatelessWidget {
           style: TextStyle(
             fontSize: 13,
             height: 1.2,
-            color: const Color(0xFF9AA1AB).withValues(alpha: 0.95),
+            color: AppColors.of(context).faint.withValues(alpha: 0.95),
             fontWeight: FontWeight.w400,
           ),
         ),
@@ -2120,8 +2112,8 @@ class _ThinkingPanelState extends State<_ThinkingPanel> {
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: widget.live
-                        ? const Color(0xFF5C6B7A)
-                        : const Color(0xFF9AA1AB),
+                        ? AppColors.of(context).note
+                        : AppColors.of(context).faint,
                     height: 1.2,
                   ),
                 ),
@@ -2131,7 +2123,7 @@ class _ThinkingPanelState extends State<_ThinkingPanel> {
                       ? Icons.keyboard_arrow_up_rounded
                       : Icons.keyboard_arrow_down_rounded,
                   size: 16,
-                  color: const Color(0xFF9AA1AB),
+                  color: AppColors.of(context).faint,
                 ),
               ],
             ),
@@ -2141,10 +2133,10 @@ class _ThinkingPanelState extends State<_ThinkingPanel> {
           const SizedBox(height: 6),
           Text(
             body,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               height: 1.55,
-              color: Color(0xFF8B939E),
+              color: AppColors.of(context).faint,
               fontWeight: FontWeight.w400,
             ),
           ),
@@ -2186,19 +2178,19 @@ class _ThinkingIndicatorState extends State<_ThinkingIndicator>
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 10, 16, 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.of(context).card,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE8EBF0)),
+        border: Border.all(color: AppColors.of(context).skeleton),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
+          Text(
             '思考中',
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w500,
-              color: Color(0xFF737A85),
+              color: AppColors.of(context).muted,
               height: 1.2,
             ),
           ),
@@ -2240,7 +2232,7 @@ class _Dot extends StatelessWidget {
         width: 5,
         height: 5,
         decoration: BoxDecoration(
-          color: const Color(0xFF2F6FED).withValues(alpha: opacity),
+          color: AppColors.of(context).blue.withValues(alpha: opacity),
           shape: BoxShape.circle,
         ),
       ),
@@ -2284,14 +2276,11 @@ class _CitationPickerSheet extends StatelessWidget {
 
   final List<AgentCitation> citations;
 
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _handle = Color(0xFFD9DBE0);
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: AppColors.of(context).card,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
@@ -2305,23 +2294,23 @@ class _CitationPickerSheet extends StatelessWidget {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: _handle,
+                  color: AppColors.of(context).handle,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 '用哪一篇？',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: _text,
+                  color: AppColors.of(context).text,
                 ),
               ),
               const SizedBox(height: 4),
-              const Text(
+              Text(
                 '请选一篇出处再继续',
-                style: TextStyle(fontSize: 13, color: _muted, height: 1.35),
+                style: TextStyle(fontSize: 13, color: AppColors.of(context).muted, height: 1.35),
               ),
               const SizedBox(height: 12),
               for (final c in citations) ...[
@@ -2356,15 +2345,13 @@ class _UserBubble extends StatelessWidget {
   final String text;
   final EditableTextContextMenuBuilder contextMenuBuilder;
 
-  static const _brand = Color(0xFF2F6FED);
-  static const _body = Color(0xFF1F242E);
   static final _titleRef = RegExp(r'「([^」]*)」');
 
   @override
   Widget build(BuildContext context) {
-    const base = TextStyle(
+    final base = TextStyle(
       fontSize: 16,
-      color: _body,
+      color: AppColors.of(context).text,
       height: 1.45,
     );
     return Align(
@@ -2373,7 +2360,7 @@ class _UserBubble extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 280),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: const Color(0xFFE8F0FF),
+          color: AppColors.of(context).blueSoft,
           borderRadius: BorderRadius.circular(16),
         ),
         child: TextSelectionTheme(
@@ -2381,7 +2368,10 @@ class _UserBubble extends StatelessWidget {
             selectionColor: Color(0x662F6FED),
           ),
           child: SelectableText.rich(
-            TextSpan(style: base, children: _spans(text, base)),
+            TextSpan(
+              style: base,
+              children: _spans(text, base, AppColors.of(context).blue),
+            ),
             contextMenuBuilder: contextMenuBuilder,
           ),
         ),
@@ -2390,13 +2380,13 @@ class _UserBubble extends StatelessWidget {
   }
 
   /// 「标题」用图标 + 主题色加粗，和后面问句区分开。
-  static List<InlineSpan> _spans(String text, TextStyle base) {
+  static List<InlineSpan> _spans(String text, TextStyle base, Color brand) {
     final matches = _titleRef.allMatches(text).toList(growable: false);
     if (matches.isEmpty) {
       return [TextSpan(text: text, style: base)];
     }
     final titleStyle = base.copyWith(
-      color: _brand,
+      color: brand,
       fontWeight: FontWeight.w600,
       height: 1.4,
       fontSize: 15,
@@ -2414,14 +2404,14 @@ class _UserBubble extends StatelessWidget {
         out.add(
           TextSpan(
             children: [
-              const WidgetSpan(
+              WidgetSpan(
                 alignment: PlaceholderAlignment.middle,
                 child: Padding(
                   padding: EdgeInsets.only(right: 2),
                   child: Icon(
                     Icons.article_outlined,
                     size: 15,
-                    color: _brand,
+                    color: brand,
                   ),
                 ),
               ),
@@ -2498,8 +2488,6 @@ class _AssistantBlock extends StatelessWidget {
   final bool confirmEnabled;
   final ValueChanged<bool>? onConfirmAction;
   final ValueChanged<String>? onQuoteTap;
-
-  static const _brand = Color(0xFF2F6FED);
 
   /// 阅读锚定：出处列表去掉当前篇（顶栏已展示），只留其它篇。
   List<AgentCitation> get _visibleCitations {
@@ -2598,7 +2586,7 @@ class _AssistantBlock extends StatelessWidget {
                   TextButton(
                     onPressed: onSaveArticle,
                     style: TextButton.styleFrom(
-                      foregroundColor: _brand,
+                      foregroundColor: AppColors.of(context).blue,
                       visualDensity: VisualDensity.compact,
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       minimumSize: const Size(0, 32),
@@ -2622,10 +2610,10 @@ class _AssistantBlock extends StatelessWidget {
                       minWidth: 32,
                       minHeight: 32,
                     ),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.copy_outlined,
                       size: 18,
-                      color: Color(0xFF9AA3AF),
+                      color: AppColors.of(context).faint,
                     ),
                   ),
               ],
@@ -2633,11 +2621,11 @@ class _AssistantBlock extends StatelessWidget {
           ),
         if (_showCitations) ...[
           const SizedBox(height: 12),
-          const Text(
+          Text(
             '出处',
             style: TextStyle(
               fontSize: 13,
-              color: Color(0xFF737A85),
+              color: AppColors.of(context).muted,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -2659,10 +2647,10 @@ class _AssistantBlock extends StatelessWidget {
                             : Icons.circle_outlined,
                         size: 24,
                         color: !pickEnabled
-                            ? const Color(0xFFD0D5DD)
+                            ? AppColors.of(context).handle
                             : pickedIds.contains(c.itemId)
-                                ? _brand
-                                : const Color(0xFFC5CAD3),
+                                ? AppColors.of(context).blue
+                                : AppColors.of(context).iconMuted,
                       ),
                     ),
                   ),
@@ -2691,7 +2679,7 @@ class _AssistantBlock extends StatelessWidget {
               child: TextButton(
                 onPressed: () => onLoadMoreCitations(allCites.length),
                 style: TextButton.styleFrom(
-                  foregroundColor: _brand,
+                  foregroundColor: AppColors.of(context).blue,
                   padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                   minimumSize: const Size(0, 36),
                   tapTargetSize: MaterialTapTargetSize.padded,
@@ -2712,7 +2700,7 @@ class _AssistantBlock extends StatelessWidget {
                 onPressed:
                     confirmEnabled ? () => onConfirmAction!(false) : null,
                 style: TextButton.styleFrom(
-                  foregroundColor: const Color(0xFF737A85),
+                  foregroundColor: AppColors.of(context).muted,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   minimumSize: Size.zero,
@@ -2728,7 +2716,7 @@ class _AssistantBlock extends StatelessWidget {
                 onPressed:
                     confirmEnabled ? () => onConfirmAction!(true) : null,
                 style: TextButton.styleFrom(
-                  foregroundColor: _brand,
+                  foregroundColor: AppColors.of(context).blue,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   minimumSize: Size.zero,
@@ -2929,9 +2917,6 @@ class _AgentTagChip extends StatelessWidget {
   final AgentTagChip tag;
   final VoidCallback onTap;
 
-  static const _ink = Color(0xFF1F242E);
-  static const _fill = Color(0xFFF5F7FA);
-  static const _accent = Color(0xFF2F6FED);
 
   String get _label {
     final n = tag.name.trim();
@@ -2942,7 +2927,7 @@ class _AgentTagChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: _fill,
+      color: AppColors.of(context).inputBg,
       borderRadius: BorderRadius.circular(8),
       child: InkWell(
         onTap: onTap,
@@ -2956,7 +2941,7 @@ class _AgentTagChip extends StatelessWidget {
                 width: 2,
                 height: 12,
                 decoration: BoxDecoration(
-                  color: _accent.withValues(alpha: 0.75),
+                  color: AppColors.of(context).blue.withValues(alpha: 0.75),
                   borderRadius: BorderRadius.circular(1),
                 ),
               ),
@@ -2970,7 +2955,7 @@ class _AgentTagChip extends StatelessWidget {
                   fontWeight: FontWeight.w500,
                   height: 1.25,
                   letterSpacing: 0.1,
-                  color: _ink.withValues(alpha: 0.88),
+                  color: AppColors.of(context).text.withValues(alpha: 0.88),
                 ),
               ),
               if (tag.itemCount > 0) ...[
@@ -2981,7 +2966,7 @@ class _AgentTagChip extends StatelessWidget {
                     fontSize: 11,
                     fontWeight: FontWeight.w400,
                     height: 1.2,
-                    color: _ink.withValues(alpha: 0.45),
+                    color: AppColors.of(context).text.withValues(alpha: 0.45),
                   ),
                 ),
               ],
@@ -3005,13 +2990,11 @@ class _AgentPresets extends StatelessWidget {
   final bool enabled;
   final ValueChanged<String> onDraft;
 
-  static const _brand = Color(0xFF2F6FED);
-
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
     return ColoredBox(
-      color: Colors.white,
+      color: AppColors.of(context).card,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(0, 12, 0, 2),
         child: SizedBox(
@@ -3024,7 +3007,7 @@ class _AgentPresets extends StatelessWidget {
             itemBuilder: (context, index) {
               final text = items[index];
               return Material(
-                color: _brand.withValues(alpha: 0.06),
+                color: AppColors.of(context).blue.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(999),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(999),
@@ -3035,7 +3018,7 @@ class _AgentPresets extends StatelessWidget {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(999),
                       border: Border.all(
-                        color: _brand.withValues(alpha: 0.14),
+                        color: AppColors.of(context).blue.withValues(alpha: 0.14),
                       ),
                     ),
                     child: Text(
@@ -3044,7 +3027,7 @@ class _AgentPresets extends StatelessWidget {
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
                         letterSpacing: 0.2,
-                        color: enabled ? _brand : _brand.withValues(alpha: 0.4),
+                        color: enabled ? AppColors.of(context).blue : AppColors.of(context).blue.withValues(alpha: 0.4),
                         height: 1.2,
                       ),
                     ),
@@ -3084,20 +3067,18 @@ class _Composer extends StatelessWidget {
   final String? pinnedQuote;
   final VoidCallback? onClearPinnedQuote;
 
-  static const _brand = Color(0xFF2F6FED);
-
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: Colors.white,
+      color: AppColors.of(context).card,
       child: Padding(
         padding: EdgeInsets.fromLTRB(14, 8, 14, 8 + bottomInset.clamp(0, 28)),
         child: Container(
           padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.of(context).card,
             borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: const Color(0xFFE8EBF0)),
+            border: Border.all(color: AppColors.of(context).skeleton),
             boxShadow: const [
               BoxShadow(
                 color: Color(0x1A000000),
@@ -3162,9 +3143,9 @@ class _Composer extends StatelessWidget {
                           maxLines: 4,
                           textInputAction: TextInputAction.send,
                           onSubmitted: (_) => onSend(),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
-                            color: Color(0xFF1F242E),
+                            color: AppColors.of(context).text,
                             height: 1.35,
                           ),
                           decoration: InputDecoration(
@@ -3173,8 +3154,8 @@ class _Composer extends StatelessWidget {
                                 : picked.isNotEmpty
                                     ? '补充想问的…'
                                     : (hintText ?? '跟助手说点什么…'),
-                            hintStyle: const TextStyle(
-                              color: Color(0xFF9AA1AB),
+                            hintStyle: TextStyle(
+                              color: AppColors.of(context).faint,
                               fontSize: 16,
                               height: 1.35,
                             ),
@@ -3191,7 +3172,7 @@ class _Composer extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 2),
                     child: Material(
-                      color: enabled ? _brand : const Color(0xFFD7E2F5),
+                      color: enabled ? AppColors.of(context).blue : AppColors.of(context).blueSoft,
                       shape: const CircleBorder(),
                       child: InkWell(
                         customBorder: const CircleBorder(),
@@ -3235,7 +3216,7 @@ class _ComposerPinnedQuote extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(10, 6, 4, 6),
       decoration: BoxDecoration(
-        color: const Color(0xFFF5F7FA),
+        color: AppColors.of(context).inputBg,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -3246,22 +3227,22 @@ class _ComposerPinnedQuote extends StatelessWidget {
               text,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 height: 1.35,
-                color: Color(0xFF5C6675),
+                color: AppColors.of(context).note,
               ),
             ),
           ),
           GestureDetector(
             onTap: enabled ? onClear : null,
             behavior: HitTestBehavior.opaque,
-            child: const Padding(
+            child: Padding(
               padding: EdgeInsets.fromLTRB(6, 2, 6, 2),
               child: Icon(
                 Icons.close_rounded,
                 size: 16,
-                color: Color(0xFF737A85),
+                color: AppColors.of(context).muted,
               ),
             ),
           ),
@@ -3282,14 +3263,11 @@ class _ComposerCitationChip extends StatelessWidget {
   final bool enabled;
   final VoidCallback? onRemove;
 
-  static const _brand = Color(0xFF2F6FED);
-  static const _brandSoft = Color(0xFFE8F0FF);
-
   @override
   Widget build(BuildContext context) {
     final label = title.trim().isEmpty ? '未命名' : title.trim();
     return Material(
-      color: _brandSoft,
+      color: AppColors.of(context).blueSoft,
       borderRadius: BorderRadius.circular(8),
       child: InkWell(
         onTap: enabled ? onRemove : null,
@@ -3299,22 +3277,22 @@ class _ComposerCitationChip extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(8, 4, 4, 4),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: _brand.withValues(alpha: 0.16)),
+            border: Border.all(color: AppColors.of(context).blue.withValues(alpha: 0.16)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.article_outlined, size: 14, color: _brand),
+              Icon(Icons.article_outlined, size: 14, color: AppColors.of(context).blue),
               const SizedBox(width: 4),
               Flexible(
                 child: Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: _brand,
+                    color: AppColors.of(context).blue,
                     height: 1.15,
                     letterSpacing: 0.1,
                   ),
@@ -3323,7 +3301,7 @@ class _ComposerCitationChip extends StatelessWidget {
               Icon(
                 Icons.close_rounded,
                 size: 14,
-                color: enabled ? _brand : const Color(0xFFB0B7C3),
+                color: enabled ? AppColors.of(context).blue : AppColors.of(context).iconMuted,
               ),
             ],
           ),

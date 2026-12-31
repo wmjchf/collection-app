@@ -51,6 +51,7 @@ import 'package:super_collection/features/items/reading_tags_sheet.dart';
 import 'package:super_collection/features/items/transcript_models.dart';
 import 'package:super_collection/features/items/item_transcript_page.dart';
 import 'package:super_collection/features/items/item_transcript_refresh.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 本地阅读页：标题 + 可读正文（含标注高亮）；底栏 助手 / 标签 / 笔记 / 已读↔未读。
 /// 思维导图在顶栏 ⋯；单篇解读 / 转写走助手。
@@ -92,13 +93,13 @@ class ItemReadingPage extends StatefulWidget {
 }
 
 class _ItemReadingPageState extends State<ItemReadingPage> {
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _border = Color(0xFFE5E5EB);
-  static const _blue = Color(0xFF2F6FED);
+  Color get _text => AppColors.of(context).text;
+  Color get _muted => AppColors.of(context).muted;
+  Color get _border => AppColors.of(context).line;
+  Color get _blue => AppColors.of(context).blue;
   /// 图集正文 / 标签行：略淡于品牌蓝
-  static const _tagSoftBlue = Color(0xFF6B9AE8);
-  static const _highlight = AnnotationNoteStyle.highlight;
+  Color get _tagSoftBlue => AppColors.of(context).blue;
+  Color get _highlight => AppColors.of(context).highlight;
 
   static const _chromeAnim = Duration(milliseconds: 240);
   static const _topBarHeight = 52.0;
@@ -1137,7 +1138,7 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
   }) {
     if (_rawBody.isEmpty) {
       if (gallery) return const [];
-      return const [
+      return [
         Text(
           '暂无正文',
           style: TextStyle(fontSize: 15, color: _muted),
@@ -1205,7 +1206,7 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
           children: [
             SelectableText(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w600,
                 color: _text,
@@ -1216,7 +1217,7 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
             const SizedBox(height: 8),
             Text(
               _metaLine(),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 color: _muted,
                 height: 1.4,
@@ -1283,7 +1284,7 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
       ),
       SliverToBoxAdapter(
         child: ColoredBox(
-          color: Colors.white,
+          color: AppColors.of(context).card,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(22, 16, 22, 28),
             child: Column(
@@ -1291,7 +1292,7 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
               children: [
                 SelectableText(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: _text,
@@ -1302,7 +1303,7 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
                 const SizedBox(height: 6),
                 Text(
                   _metaLine(),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: _muted,
                     height: 1.35,
@@ -1843,7 +1844,7 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
               anchorBelow: Offset(globalRect.center.dx, globalRect.bottom),
               toolbarBuilder: (context, child) {
                 return Material(
-                  color: const Color(0xFF1F242E),
+                  color: AppColors.of(context).text,
                   elevation: 6,
                   shadowColor: Colors.black26,
                   borderRadius: BorderRadius.circular(8),
@@ -2386,8 +2387,11 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
           text: localText.substring(r.start, r.end),
           // 纯高亮底色由 Stack 圆角芯片绘制，避免 TextSpan 直角底
           style: isNote
-              ? AnnotationNoteStyle.underlineStyle()
-              : const TextStyle(color: _text),
+              ? AnnotationNoteStyle.underlineStyle(
+                  color: _text,
+                  decorationColor: _blue,
+                )
+              : TextStyle(color: _text),
         ),
       );
       cursor = r.end;
@@ -2424,7 +2428,7 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
       anchorBelow: anchors.secondaryAnchor ?? anchors.primaryAnchor,
       toolbarBuilder: (context, child) {
         return Material(
-          color: const Color(0xFF1F242E),
+          color: AppColors.of(context).text,
           elevation: 6,
           shadowColor: Colors.black26,
           borderRadius: BorderRadius.circular(8),
@@ -2492,7 +2496,7 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
   Widget build(BuildContext context) {
     if (_pageLoading && widget.initialItem == null) {
       return Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.of(context).card,
         body: Column(
           children: [
             _ReadingTopBar(
@@ -2517,7 +2521,7 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
 
     if (_pageError != null && widget.initialItem == null) {
       return Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.of(context).card,
         body: Column(
           children: [
             _ReadingTopBar(
@@ -2536,7 +2540,7 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
               child: Center(
                 child: Text(
                   _pageError!,
-                  style: const TextStyle(color: _muted),
+                  style: TextStyle(color: _muted),
                 ),
               ),
             ),
@@ -2566,7 +2570,7 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
         unawaited(_handleBack());
       },
       child: Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.of(context).card,
       // 感想等弹层自己避让键盘，页面不随 inset 收缩
       resizeToAvoidBottomInset: false,
       body: Stack(
@@ -2616,7 +2620,7 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
                         else ...[
                           SelectableText(
                             title,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w700,
                               color: _text,
@@ -2627,7 +2631,7 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
                           const SizedBox(height: 12),
                           Text(
                             _metaLine(),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               color: _muted,
                               height: 1.4,
@@ -2766,12 +2770,12 @@ class _ItemReadingPageState extends State<ItemReadingPage> {
                                 AppOrientation.isTablet(context);
                             final pill = DecoratedBox(
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: AppColors.of(context).card,
                                 borderRadius: BorderRadius.circular(
                                   _bottomBarRadius,
                                 ),
                                 border: Border.all(
-                                  color: const Color(0xFFE6E8ED),
+                                  color: AppColors.of(context).line,
                                 ),
                                 boxShadow: [
                                   BoxShadow(
@@ -2949,18 +2953,17 @@ class _ArticleTagHashtags extends StatelessWidget {
   const _ArticleTagHashtags({
     required this.tags,
     required this.onTap,
-    this.color = _brand,
+    this.color,
   });
 
   final List<Tag> tags;
   final ValueChanged<Tag> onTap;
-  final Color color;
-
-  static const _brand = Color(0xFF2F6FED);
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     if (tags.isEmpty) return const SizedBox.shrink();
+    final resolved = color ?? AppColors.of(context).blue;
 
     return Wrap(
       spacing: 10,
@@ -2978,7 +2981,7 @@ class _ArticleTagHashtags extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: color,
+                      color: resolved,
                     ),
                   ),
                   TextSpan(
@@ -2986,7 +2989,7 @@ class _ArticleTagHashtags extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
-                      color: color,
+                      color: resolved,
                     ),
                   ),
                 ],
@@ -3036,17 +3039,14 @@ class _InlineArticleBody extends StatelessWidget {
   final ReadingMediaController? pageAudio;
   final Future<String?> Function(int index)? onRefreshInlineVideo;
 
-  static const _text = Color(0xFF1F242E);
-  static const _highlight = AnnotationNoteStyle.highlight;
-
-  TextStyle get _bodyStyle => TextStyle(
+  TextStyle _bodyStyle(BuildContext context) => TextStyle(
         fontSize: fontSize,
         height: 1.85,
         letterSpacing: 0.2,
-        color: _text,
+        color: AppColors.of(context).text,
       );
 
-  TextStyle _headingStyle(int level) {
+  TextStyle _headingStyle(BuildContext context, int level) {
     final size = switch (level) {
       1 => fontSize + 6,
       2 => fontSize + 4,
@@ -3057,7 +3057,7 @@ class _InlineArticleBody extends StatelessWidget {
       fontSize: size,
       height: 1.35,
       fontWeight: FontWeight.w700,
-      color: _text,
+      color: AppColors.of(context).text,
       letterSpacing: 0.2,
     );
   }
@@ -3136,7 +3136,7 @@ class _InlineArticleBody extends StatelessWidget {
         _AnnotatedBodyStack(
           text: text,
           spans: islandSpans.isEmpty
-              ? [TextSpan(text: text, style: _bodyStyle)]
+              ? [TextSpan(text: text, style: _bodyStyle(context))]
               : List<InlineSpan>.from(islandSpans),
           annotations: localAnns,
           noteIndexById: noteIndexById,
@@ -3144,7 +3144,7 @@ class _InlineArticleBody extends StatelessWidget {
           onTapAnnotation: onTapAnnotation,
           onBodyTap: onBodyTap,
           onSelectionChanged: onSelectionChanged,
-          textStyle: _bodyStyle,
+          textStyle: _bodyStyle(context),
           focusAnnotationId: focusAnnotationId,
           onFocusAnnotationRect: onFocusAnnotationRect,
         ),
@@ -3168,7 +3168,7 @@ class _InlineArticleBody extends StatelessWidget {
             : '\n\n';
         if (sep.isNotEmpty) {
           islandBuf.write(sep);
-          islandSpans.add(TextSpan(text: sep, style: _bodyStyle));
+          islandSpans.add(TextSpan(text: sep, style: _bodyStyle(context)));
         }
       } else {
         islandBase = posStart;
@@ -3205,7 +3205,7 @@ class _InlineArticleBody extends StatelessWidget {
           })
           .where((r) => r.start < r.end)
           .toList();
-      final bodyStyle = _bodyStyle;
+      final bodyStyle = _bodyStyle(context);
       // 表情段用 Text.rich，量不到 RenderEditable，高亮仍走 span 底色
       final spans = ArticleMarkdown.inlineSpans(
         md,
@@ -3220,7 +3220,9 @@ class _InlineArticleBody extends StatelessWidget {
             if (AnnotationNoteStyle.hasNote(a.ann))
               (start: a.start, end: a.end),
         ],
-        highlightColor: _highlight,
+        highlightColor: AppColors.of(context).highlight,
+        noteUnderlineColor: AppColors.of(context).blue,
+        codeBackground: AppColors.of(context).inputBg,
         imageBuilder: (url, w, h) => WidgetSpan(
           alignment: PlaceholderAlignment.middle,
           child: _InlineEmoji(
@@ -3318,7 +3320,7 @@ class _InlineArticleBody extends StatelessWidget {
             })
             .where((r) => r.start < r.end)
             .toList();
-        final style = _headingStyle(block.level);
+        final style = _headingStyle(context, block.level);
         final spans = ArticleMarkdown.inlineSpans(
           md,
           style: style,
@@ -3328,7 +3330,9 @@ class _InlineArticleBody extends StatelessWidget {
               if (AnnotationNoteStyle.hasNote(a.ann))
                 (start: a.start, end: a.end),
           ],
-          highlightColor: _highlight,
+          highlightColor: AppColors.of(context).highlight,
+          noteUnderlineColor: AppColors.of(context).blue,
+          codeBackground: AppColors.of(context).inputBg,
         );
         appendSelectableSegment(
           visible: visible,
@@ -3376,7 +3380,7 @@ class _InlineArticleBody extends StatelessWidget {
             })
             .where((r) => r.start < r.end)
             .toList();
-        final bodyStyle = _bodyStyle;
+        final bodyStyle = _bodyStyle(context);
         final spans = ArticleMarkdown.inlineSpans(
           md,
           style: bodyStyle,
@@ -3386,7 +3390,9 @@ class _InlineArticleBody extends StatelessWidget {
               if (AnnotationNoteStyle.hasNote(a.ann))
                 (start: a.start, end: a.end),
           ],
-          highlightColor: _highlight,
+          highlightColor: AppColors.of(context).highlight,
+          noteUnderlineColor: AppColors.of(context).blue,
+          codeBackground: AppColors.of(context).inputBg,
         );
         appendSelectableSegment(
           visible: visible,
@@ -3403,7 +3409,7 @@ class _InlineArticleBody extends StatelessWidget {
     if (children.isEmpty) {
       return Text(
         '暂无正文',
-        style: TextStyle(fontSize: fontSize, color: const Color(0xFF737A85)),
+        style: TextStyle(fontSize: fontSize, color: AppColors.of(context).muted),
       );
     }
     return Column(
@@ -3528,10 +3534,10 @@ class _ReadingInlineImageState extends State<_ReadingInlineImage> {
           errorBuilder: (_, __, ___) => SizedBox(
             width: width,
             height: height ?? 72,
-            child: const Center(
+            child: Center(
               child: Icon(
                 Icons.broken_image_outlined,
-                color: Color(0xFFB2B8BF),
+                color: AppColors.of(context).faint,
                 size: 30,
               ),
             ),
@@ -3663,16 +3669,12 @@ class _AnnotatedBodyStack extends StatefulWidget {
   final int? focusAnnotationId;
   final void Function(Rect localRect, RenderBox stackBox)? onFocusAnnotationRect;
 
-  static const _text = Color(0xFF1F242E);
-  static const _blue = Color(0xFF2F6FED);
-  static const _highlight = AnnotationNoteStyle.highlight;
-
-  static const bodyStyle = TextStyle(
-    fontSize: 15,
-    height: 1.85,
-    letterSpacing: 0.2,
-    color: _text,
-  );
+  static TextStyle bodyStyleOf(BuildContext context) => TextStyle(
+        fontSize: 15,
+        height: 1.85,
+        letterSpacing: 0.2,
+        color: AppColors.of(context).text,
+      );
 
   @override
   State<_AnnotatedBodyStack> createState() => _AnnotatedBodyStackState();
@@ -3885,7 +3887,7 @@ class _AnnotatedBodyStackState extends State<_AnnotatedBodyStack> {
         final hasEmoji = widget.spans.any((s) => s is WidgetSpan);
         if (!hasEmoji) _scheduleMeasure();
         final rich = TextSpan(
-          style: widget.textStyle ?? _AnnotatedBodyStack.bodyStyle,
+          style: widget.textStyle ?? _AnnotatedBodyStack.bodyStyleOf(context),
           children: widget.spans,
         );
         return Stack(
@@ -3894,11 +3896,14 @@ class _AnnotatedBodyStackState extends State<_AnnotatedBodyStack> {
             // 纯高亮：浅蓝圆角底（按行盒），压在文字下方
             for (final hit in _hits)
               if (AnnotationNoteStyle.isHighlightOnly(hit.ann))
-                AnnotationNoteStyle.highlightChip(hit.rect),
+                AnnotationNoteStyle.highlightChip(
+                  hit.rect,
+                  color: AppColors.of(context).highlight,
+                ),
             TextSelectionTheme(
-              data: const TextSelectionThemeData(
-                selectionColor: _AnnotatedBodyStack._highlight,
-                selectionHandleColor: _AnnotatedBodyStack._blue,
+              data: TextSelectionThemeData(
+                selectionColor: AppColors.of(context).highlight,
+                selectionHandleColor: AppColors.of(context).blue,
               ),
               // SelectableText 不绘制 WidgetSpan，表情段改用 Text.rich。
               child: hasEmoji
@@ -4031,8 +4036,6 @@ class _ReadingProgressBar extends StatelessWidget {
   final double progress;
 
   static const height = 2.0;
-  static const _track = Color(0xFFE8EAED);
-  static const _fill = Color(0xFF2F6FED);
 
   @override
   Widget build(BuildContext context) {
@@ -4043,11 +4046,11 @@ class _ReadingProgressBar extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          const ColoredBox(color: _track),
+          ColoredBox(color: AppColors.of(context).skeleton),
           FractionallySizedBox(
             widthFactor: p,
             alignment: Alignment.centerLeft,
-            child: const ColoredBox(color: _fill),
+            child: ColoredBox(color: AppColors.of(context).blue),
           ),
         ],
       ),
@@ -4100,13 +4103,11 @@ class _ReadingTopBar extends StatelessWidget {
   final bool showTranscript;
   final bool isPro;
 
-  static const _text = Color(0xFF1F242E);
-  static const _danger = Color(0xFFE34D59);
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: AppColors.of(context).card,
       child: SafeArea(
         bottom: false,
         child: SizedBox(
@@ -4119,7 +4120,7 @@ class _ReadingTopBar extends StatelessWidget {
                   TextButton.icon(
                     onPressed: onBack,
                     style: TextButton.styleFrom(
-                      foregroundColor: _text,
+                      foregroundColor: AppColors.of(context).text,
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                     ),
                     icon: const Icon(Icons.chevron_left, size: 28),
@@ -4136,21 +4137,21 @@ class _ReadingTopBar extends StatelessWidget {
                   IconButton(
                     tooltip: '文稿',
                     onPressed: onTranscript,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.article_outlined,
                       size: 22,
-                      color: _text,
+                      color: AppColors.of(context).text,
                     ),
                   ),
                 IconButton(
                   tooltip: '文字大小',
                   onPressed: onFontSize,
-                  icon: const Text(
+                  icon: Text(
                     'Aa',
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
-                      color: _text,
+                      color: AppColors.of(context).text,
                       height: 1,
                     ),
                   ),
@@ -4160,11 +4161,11 @@ class _ReadingTopBar extends StatelessWidget {
                   tooltip: '更多',
                   offset: const Offset(0, 40),
                   elevation: 8,
-                  color: Colors.white,
+                  color: AppColors.of(context).card,
                   shadowColor: Colors.black.withValues(alpha: 0.14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
-                    side: const BorderSide(color: Color(0xFFE6E8EB)),
+                    side: BorderSide(color: AppColors.of(context).line),
                   ),
                   constraints:
                       const BoxConstraints(minWidth: 148, maxWidth: 168),
@@ -4180,7 +4181,7 @@ class _ReadingTopBar extends StatelessWidget {
                   },
                   itemBuilder: (context) => [
                     if (editEnabled)
-                      const PopupMenuItem<String>(
+                      PopupMenuItem<String>(
                         value: 'editTitle',
                         height: 44,
                         child: Text(
@@ -4188,12 +4189,12 @@ class _ReadingTopBar extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w500,
-                            color: _text,
+                            color: AppColors.of(context).text,
                           ),
                         ),
                       ),
                     if (editEnabled)
-                      const PopupMenuItem<String>(
+                      PopupMenuItem<String>(
                         value: 'edit',
                         height: 44,
                         child: Text(
@@ -4201,7 +4202,7 @@ class _ReadingTopBar extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w500,
-                            color: _text,
+                            color: AppColors.of(context).text,
                           ),
                         ),
                       ),
@@ -4215,8 +4216,8 @@ class _ReadingTopBar extends StatelessWidget {
                             fontSize: 15,
                             fontWeight: FontWeight.w500,
                             color: mindmapPending
-                                ? _text.withValues(alpha: 0.45)
-                                : _text,
+                                ? AppColors.of(context).text.withValues(alpha: 0.45)
+                                : AppColors.of(context).text,
                           ),
                         ),
                       ),
@@ -4226,10 +4227,10 @@ class _ReadingTopBar extends StatelessWidget {
                         height: 44,
                         child: Text(
                           markAsReadLabel(isPro: isPro),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w500,
-                            color: _text,
+                            color: AppColors.of(context).text,
                           ),
                         ),
                       ),
@@ -4239,14 +4240,14 @@ class _ReadingTopBar extends StatelessWidget {
                         height: 44,
                         child: Text(
                           markAsUnreadLabel(isPro: isPro),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w500,
-                            color: _text,
+                            color: AppColors.of(context).text,
                           ),
                         ),
                       ),
-                    const PopupMenuItem<String>(
+                    PopupMenuItem<String>(
                       value: 'copy',
                       height: 44,
                       child: Text(
@@ -4254,11 +4255,11 @@ class _ReadingTopBar extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
-                          color: _text,
+                          color: AppColors.of(context).text,
                         ),
                       ),
                     ),
-                    const PopupMenuItem<String>(
+                    PopupMenuItem<String>(
                       value: 'reparse',
                       height: 44,
                       child: Text(
@@ -4266,11 +4267,11 @@ class _ReadingTopBar extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
-                          color: _text,
+                          color: AppColors.of(context).text,
                         ),
                       ),
                     ),
-                    const PopupMenuItem<String>(
+                    PopupMenuItem<String>(
                       value: 'delete',
                       height: 44,
                       child: Text(
@@ -4278,12 +4279,12 @@ class _ReadingTopBar extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
-                          color: _danger,
+                          color: AppColors.of(context).danger,
                         ),
                       ),
                     ),
                   ],
-                  child: const SizedBox(
+                  child: SizedBox(
                     width: 44,
                     height: 44,
                     child: Center(
@@ -4292,7 +4293,7 @@ class _ReadingTopBar extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w700,
-                          color: _text,
+                          color: AppColors.of(context).text,
                           height: 1,
                         ),
                       ),
@@ -4320,16 +4321,16 @@ class _ReadingStatusChip extends StatelessWidget {
     late final String label;
     switch (status) {
       case 'success':
-        bg = const Color(0xFFE5F7EB);
-        fg = const Color(0xFF26804D);
+        bg = AppColors.of(context).okSoft;
+        fg = AppColors.of(context).ok;
         label = '解析完成';
       case 'failed':
-        bg = const Color(0xFFFDECEC);
-        fg = const Color(0xFFE34D59);
+        bg = AppColors.of(context).dangerSoft;
+        fg = AppColors.of(context).danger;
         label = '解析失败';
       default:
-        bg = const Color(0xFFFFF3E6);
-        fg = const Color(0xFFD97706);
+        bg = AppColors.of(context).warnSoft;
+        fg = AppColors.of(context).warn;
         label = '正在解析…';
     }
     return Align(
@@ -4362,25 +4363,25 @@ class _ReadingPendingCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _skel(height: 14, width: double.infinity),
+        _skel(context, height: 14, width: double.infinity),
         const SizedBox(height: 12),
-        _skel(height: 14, width: 220),
+        _skel(context, height: 14, width: 220),
         const SizedBox(height: 12),
-        _skel(height: 14, width: 160),
+        _skel(context, height: 14, width: 160),
         const SizedBox(height: 20),
-        _skel(height: 14, width: double.infinity),
+        _skel(context, height: 14, width: double.infinity),
         const SizedBox(height: 12),
-        _skel(height: 14, width: 200),
+        _skel(context, height: 14, width: 200),
       ],
     );
   }
 
-  Widget _skel({required double height, required double width}) {
+  Widget _skel(BuildContext context, {required double height, required double width}) {
     return Container(
       height: height,
       width: width,
       decoration: BoxDecoration(
-        color: const Color(0xFFEDF0F5),
+        color: AppColors.of(context).hairline,
         borderRadius: BorderRadius.circular(6),
       ),
     );
@@ -4393,21 +4394,17 @@ class _ReadingFailedCard extends StatelessWidget {
   final String? message;
   final VoidCallback onRetry;
 
-  static const _blue = Color(0xFF2F6FED);
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           '无法解析该链接的正文',
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w600,
-            color: _text,
+            color: AppColors.of(context).text,
           ),
         ),
         const SizedBox(height: 8),
@@ -4415,9 +4412,9 @@ class _ReadingFailedCard extends StatelessWidget {
           (message != null && message!.isNotEmpty)
               ? message!
               : '请稍后重试。第一期不支持打开原文。',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
-            color: _muted,
+            color: AppColors.of(context).muted,
             height: 1.5,
           ),
         ),
@@ -4428,7 +4425,7 @@ class _ReadingFailedCard extends StatelessWidget {
           child: FilledButton(
             onPressed: onRetry,
             style: FilledButton.styleFrom(
-              backgroundColor: _blue,
+              backgroundColor: AppColors.of(context).blue,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -4449,7 +4446,6 @@ class _AgentActionItem extends StatelessWidget {
 
   final VoidCallback onTap;
 
-  static const _brand = Color(0xFF2F6FED);
   static const _size = _ItemReadingPageState._bottomBarHeight;
 
   @override
@@ -4460,9 +4456,9 @@ class _AgentActionItem extends StatelessWidget {
       overlayColor: WidgetStateProperty.all(Colors.transparent),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.of(context).card,
           shape: BoxShape.circle,
-          border: Border.all(color: const Color(0xFFE6E8ED)),
+          border: Border.all(color: AppColors.of(context).line),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.06),
@@ -4471,7 +4467,7 @@ class _AgentActionItem extends StatelessWidget {
             ),
           ],
         ),
-        child: const SizedBox(
+        child: SizedBox(
           width: _size,
           height: _size,
           child: Column(
@@ -4482,7 +4478,7 @@ class _AgentActionItem extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 16,
                   height: 1,
-                  color: _brand,
+                  color: AppColors.of(context).blue,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -4492,7 +4488,7 @@ class _AgentActionItem extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 11,
                   height: 1.1,
-                  color: _brand,
+                  color: AppColors.of(context).blue,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -4522,9 +4518,6 @@ class _ActionItem extends StatelessWidget {
   final Color? iconColor;
   final double iconSize;
 
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-
   @override
   Widget build(BuildContext context) {
     return Expanded(
@@ -4543,7 +4536,7 @@ class _ActionItem extends StatelessWidget {
                     Icon(
                       icon,
                       size: iconSize,
-                      color: iconColor ?? _text,
+                      color: iconColor ?? AppColors.of(context).text,
                     ),
               ),
             ),
@@ -4553,7 +4546,7 @@ class _ActionItem extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11,
                 height: 1.2,
-                color: iconColor ?? _muted,
+                color: iconColor ?? AppColors.of(context).muted,
                 fontWeight: FontWeight.w500,
               ),
             ),

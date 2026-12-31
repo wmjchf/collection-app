@@ -13,6 +13,7 @@ import 'package:super_collection/features/items/item_models.dart';
 import 'package:super_collection/features/items/items_batch_delete.dart';
 import 'package:super_collection/features/items/items_feed_body.dart';
 import 'package:super_collection/features/items/items_repository.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 typedef ItemsBrowseLoader = Future<({List<CollectionItem> items, int total})>
     Function({required int limit, required int offset});
@@ -37,8 +38,8 @@ class ItemsBrowsePage extends StatefulWidget {
 }
 
 class _ItemsBrowsePageState extends State<ItemsBrowsePage> with ScreenDwellMixin {
-  static const _bg = Color(0xFFF7F7FA);
-  static const _muted = Color(0xFF737A85);
+  Color get _bg => AppColors.of(context).bg;
+  Color get _muted => AppColors.of(context).muted;
 
   final _tagsRepo = TagsRepository();
   final _itemsRepo = ItemsRepository();
@@ -332,19 +333,19 @@ class _ItemsBrowsePageState extends State<ItemsBrowsePage> with ScreenDwellMixin
       overlay.size.height - (topLeft.dy + size.height + 4),
     );
 
-    const text = Color(0xFF1F242E);
-    const danger = Color(0xFFD14343);
+    final text = AppColors.of(context).text;
+    final danger = AppColors.of(context).danger;
 
     final canBatch = _items.isNotEmpty;
     final action = await showMenu<_TagAction>(
       context: anchorContext,
       position: position,
       elevation: 8,
-      color: Colors.white,
+      color: AppColors.of(context).card,
       shadowColor: Colors.black.withValues(alpha: 0.14),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: Color(0xFFE6E8EB)),
+        side: BorderSide(color: AppColors.of(context).line),
       ),
       constraints: const BoxConstraints(minWidth: 160, maxWidth: 160),
       items: [
@@ -371,7 +372,7 @@ class _ItemsBrowsePageState extends State<ItemsBrowsePage> with ScreenDwellMixin
             ],
           ),
         ),
-        const PopupMenuItem(
+        PopupMenuItem(
           value: _TagAction.rename,
           height: 44,
           child: Row(
@@ -389,7 +390,7 @@ class _ItemsBrowsePageState extends State<ItemsBrowsePage> with ScreenDwellMixin
             ],
           ),
         ),
-        const PopupMenuItem(
+        PopupMenuItem(
           value: _TagAction.delete,
           height: 44,
           child: Row(
@@ -432,7 +433,7 @@ class _ItemsBrowsePageState extends State<ItemsBrowsePage> with ScreenDwellMixin
               icon: Icon(
                 Icons.more_horiz,
                 size: 24,
-                color: _busy ? _muted : const Color(0xFF1F242E),
+                color: _busy ? _muted : AppColors.of(context).text,
               ),
             );
           },
@@ -441,6 +442,7 @@ class _ItemsBrowsePageState extends State<ItemsBrowsePage> with ScreenDwellMixin
     }
     return [
       itemsBatchEnterSelectAction(
+        context: context,
         onPressed: _items.isEmpty || _busy ? null : () => _enterSelecting(),
       ),
     ];
@@ -452,6 +454,7 @@ class _ItemsBrowsePageState extends State<ItemsBrowsePage> with ScreenDwellMixin
       backgroundColor: _bg,
       appBar: _selecting
           ? itemsBatchSelectAppBar(
+              context: context,
               selectedCount: _selectedIds.length,
               allSelected: _allSelected,
               onCancel: _exitSelecting,
@@ -481,7 +484,7 @@ class _ItemsBrowsePageState extends State<ItemsBrowsePage> with ScreenDwellMixin
                       Center(
                         child: Text(
                           _error!,
-                          style: const TextStyle(color: _muted),
+                          style: TextStyle(color: _muted),
                         ),
                       ),
                       TextButton(

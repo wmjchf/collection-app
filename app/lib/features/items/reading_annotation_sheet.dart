@@ -6,6 +6,7 @@ import 'package:super_collection/core/ui/app_toast.dart';
 import 'package:super_collection/core/ui/pro_copy.dart';
 import 'package:super_collection/features/items/item_models.dart';
 import 'package:super_collection/features/items/items_repository.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 详情 sheet 关闭结果：点「删除」先关 sheet，由外层确认。
 class _AnnotationDetailClose {
@@ -128,11 +129,11 @@ class _AnnotationNoteSheet extends StatefulWidget {
 }
 
 class _AnnotationNoteSheetState extends State<_AnnotationNoteSheet> {
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _blue = Color(0xFF2F6FED);
-  static const _fieldBg = Color(0xFFF5F7FA);
-  static const _handle = Color(0xFFE5E8ED);
+  Color get _text => AppColors.of(context).text;
+  Color get _muted => AppColors.of(context).muted;
+  Color get _blue => AppColors.of(context).blue;
+  Color get _fieldBg => AppColors.of(context).inputBg;
+  Color get _handle => AppColors.of(context).handle;
 
   late final TextEditingController _controller;
   final _repo = ItemsRepository();
@@ -225,7 +226,7 @@ class _AnnotationNoteSheetState extends State<_AnnotationNoteSheet> {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: AppColors.of(context).card,
       borderRadius: BorderRadius.circular(24),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
@@ -250,7 +251,7 @@ class _AnnotationNoteSheetState extends State<_AnnotationNoteSheet> {
                 isCreate: widget.isCreate,
                 highlightOnly: _highlightOnly,
               ),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: _text,
@@ -266,7 +267,7 @@ class _AnnotationNoteSheetState extends State<_AnnotationNoteSheet> {
               ),
               child: Text.rich(
                 TextSpan(
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     color: _muted,
                     height: 1.4,
@@ -279,7 +280,7 @@ class _AnnotationNoteSheetState extends State<_AnnotationNoteSheet> {
                         child: Builder(
                           builder: (buttonContext) => GestureDetector(
                             onTap: () => _share(buttonContext),
-                            child: const Padding(
+                            child: Padding(
                               padding: EdgeInsets.only(left: 8),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -316,14 +317,14 @@ class _AnnotationNoteSheetState extends State<_AnnotationNoteSheet> {
               minLines: 3,
               maxLength: 500,
               autofocus: true,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 color: _text,
                 height: 1.45,
               ),
               decoration: InputDecoration(
                 hintText: annotationNoteHint(isPro: widget.isPro),
-                hintStyle: const TextStyle(color: _muted, fontSize: 14),
+                hintStyle: TextStyle(color: _muted, fontSize: 14),
                 filled: true,
                 fillColor: _fieldBg,
                 border: OutlineInputBorder(

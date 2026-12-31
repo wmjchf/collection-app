@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 import 'package:super_collection/core/ui/app_orientation.dart';
 
 /// 从右侧滑出的抽屉面板（阅读页高亮/批注列表等）。
@@ -23,7 +24,7 @@ Future<T?> showAppSideDrawer<T>({
       return Align(
         alignment: Alignment.centerRight,
         child: Material(
-          color: const Color(0xFFF7F7FA),
+          color: AppColors.of(ctx).bg,
           elevation: 8,
           shadowColor: Colors.black.withValues(alpha: 0.16),
           // 贴顶贴底；仅左侧圆角

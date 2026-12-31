@@ -7,6 +7,7 @@ import 'package:super_collection/features/settings/trial_expiry_banner.dart';
 import 'package:super_collection/features/settings/upgrade_pro_page.dart';
 import 'package:super_collection/features/settings/usage_events_page.dart';
 import 'package:super_collection/features/settings/usage_repository.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 账户详情：手机号、收藏容量、本月 AI / 转写用量。
 class AccountPage extends StatefulWidget {
@@ -17,10 +18,10 @@ class AccountPage extends StatefulWidget {
 }
 
 class _AccountPageState extends State<AccountPage> with ScreenDwellMixin {
-  static const _bg = Color(0xFFF7F7FA);
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _blue = Color(0xFF2F6FED);
+  Color get _bg => AppColors.of(context).bg;
+  Color get _text => AppColors.of(context).text;
+  Color get _muted => AppColors.of(context).muted;
+  Color get _blue => AppColors.of(context).blue;
 
   final _auth = AuthRepository();
 
@@ -136,13 +137,13 @@ class _AccountPageState extends State<AccountPage> with ScreenDwellMixin {
     return Scaffold(
       backgroundColor: _bg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.of(context).card,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
         leadingWidth: SettingsBackButton.leadingWidth,
         leading: const SettingsBackButton(),
-        title: const Text(
+        title: Text(
           '账户和用量',
           style: TextStyle(
             fontSize: 17,
@@ -169,7 +170,7 @@ class _AccountPageState extends State<AccountPage> with ScreenDwellMixin {
                       title: '手机号',
                       trailing: Text(
                         _maskedPhone(_session?.phone),
-                        style: const TextStyle(fontSize: 14, color: _muted),
+                        style: TextStyle(fontSize: 14, color: _muted),
                       ),
                     ),
                     if (_session?.nickname.isNotEmpty == true)
@@ -177,7 +178,7 @@ class _AccountPageState extends State<AccountPage> with ScreenDwellMixin {
                         title: '昵称',
                         trailing: Text(
                           _session!.nickname,
-                          style: const TextStyle(fontSize: 14, color: _muted),
+                          style: TextStyle(fontSize: 14, color: _muted),
                         ),
                       ),
                     _InfoRow(
@@ -196,7 +197,7 @@ class _AccountPageState extends State<AccountPage> with ScreenDwellMixin {
                         title: '订阅',
                         trailing: Text(
                           _planExpiresLabel(_usage)!,
-                          style: const TextStyle(fontSize: 14, color: _muted),
+                          style: TextStyle(fontSize: 14, color: _muted),
                         ),
                       ),
                     _InfoRow(
@@ -217,7 +218,7 @@ class _AccountPageState extends State<AccountPage> with ScreenDwellMixin {
                     child: TextButton(
                       onPressed: _openUpgrade,
                       style: TextButton.styleFrom(
-                        backgroundColor: const Color(0xFFE8F0FF),
+                        backgroundColor: AppColors.of(context).blueSoft,
                         foregroundColor: _blue,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -244,7 +245,7 @@ class _AccountPageState extends State<AccountPage> with ScreenDwellMixin {
                       onPressed: () =>
                           _openUpgrade(initialTier: UsagePlan.prince),
                       style: TextButton.styleFrom(
-                        backgroundColor: const Color(0xFFE8F0FF),
+                        backgroundColor: AppColors.of(context).blueSoft,
                         foregroundColor: _blue,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -271,7 +272,7 @@ class _AccountPageState extends State<AccountPage> with ScreenDwellMixin {
                       onPressed: () =>
                           _openUpgrade(initialTier: UsagePlan.emperor),
                       style: TextButton.styleFrom(
-                        backgroundColor: const Color(0xFFE8F0FF),
+                        backgroundColor: AppColors.of(context).blueSoft,
                         foregroundColor: _blue,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -306,7 +307,7 @@ class _AccountPageState extends State<AccountPage> with ScreenDwellMixin {
                         showProgress: _usage!.itemLimit != null,
                       )
                     else
-                      const _InfoRow(
+                      _InfoRow(
                         title: '收藏条目',
                         trailing: Text(
                           '—',
@@ -321,7 +322,7 @@ class _AccountPageState extends State<AccountPage> with ScreenDwellMixin {
                     _usage?.itemLimit != null
                         ? '统计当前在库收藏（不含已删除）；免费账户上限 ${_usage!.itemLimit} 条。'
                         : '统计当前在库收藏（不含已删除）；会员不限条数。',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       color: _muted,
                       height: 1.45,
@@ -341,7 +342,7 @@ class _AccountPageState extends State<AccountPage> with ScreenDwellMixin {
                   ),
                   if (_usage!.isTrial) ...[
                     const SizedBox(height: 6),
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.symmetric(horizontal: 4),
                       child: Text(
                         '试用期间为正式月额度的约 1/4；订阅后按完整月额度计算。',
@@ -414,10 +415,10 @@ class _SectionLabel extends StatelessWidget {
       padding: const EdgeInsets.only(left: 4),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w500,
-          color: Color(0xFF737A85),
+          color: AppColors.of(context).muted,
         ),
       ),
     );
@@ -434,7 +435,7 @@ class _CardGroup extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.of(context).card,
         borderRadius: BorderRadius.circular(12),
       ),
       clipBehavior: Clip.antiAlias,
@@ -465,20 +466,20 @@ class _InfoRow extends StatelessWidget {
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
-                color: Color(0xFF1F242E),
+                color: AppColors.of(context).text,
               ),
             ),
           ),
           if (trailing != null) trailing!,
           if (showChevron)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(left: 4),
               child: Icon(
                 Icons.chevron_right,
                 size: 22,
-                color: Color(0xFF737A85),
+                color: AppColors.of(context).muted,
               ),
             ),
         ],
@@ -504,9 +505,6 @@ class _UsageRow extends StatelessWidget {
   final bool showProgress;
   final VoidCallback? onTap;
 
-  static const _muted = Color(0xFF737A85);
-  static const _track = Color(0xFFECEEF2);
-  static const _fill = Color(0xFF2F6FED);
 
   @override
   Widget build(BuildContext context) {
@@ -520,22 +518,22 @@ class _UsageRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
-                    color: Color(0xFF1F242E),
+                    color: AppColors.of(context).text,
                   ),
                 ),
               ),
               Text(
                 valueLabel,
-                style: const TextStyle(fontSize: 14, color: _muted),
+                style: TextStyle(fontSize: 14, color: AppColors.of(context).muted),
               ),
               if (onTap != null) ...[
                 const SizedBox(width: 2),
-                const Icon(
+                Icon(
                   Icons.chevron_right,
                   size: 22,
-                  color: _muted,
+                  color: AppColors.of(context).muted,
                 ),
               ],
             ],
@@ -547,8 +545,8 @@ class _UsageRow extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 6,
-                backgroundColor: _track,
-                color: _fill,
+                backgroundColor: AppColors.of(context).hairline,
+                color: AppColors.of(context).blue,
               ),
             ),
           ],
@@ -559,7 +557,7 @@ class _UsageRow extends StatelessWidget {
     if (onTap == null) return content;
 
     return Material(
-      color: Colors.white,
+      color: AppColors.of(context).card,
       child: InkWell(onTap: onTap, child: content),
     );
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:super_collection/features/home/roam_models.dart';
 import 'package:super_collection/features/home/widgets/roam_quote_card.dart';
 import 'package:super_collection/features/home/widgets/roam_swipe_card.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 首页叠卡：滑动手势与层级对齐原漫游弹层牌组。
 class RoamStackPreview extends StatefulWidget {
@@ -99,14 +100,14 @@ class _RoamStackPreviewState extends State<RoamStackPreview> {
                     right: sideStep,
                     top: 0,
                     height: frontH,
-                    child: const IgnorePointer(
+                    child: IgnorePointer(
                       child: Material(
-                        color: Colors.white,
+                        color: AppColors.of(context).card,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius:
                               BorderRadius.all(Radius.circular(16)),
-                          side: BorderSide(color: Color(0xFFE6E8ED)),
+                          side: BorderSide(color: AppColors.of(context).line),
                         ),
                       ),
                     ),

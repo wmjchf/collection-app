@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 镂空遮罩 + 引导气泡（对齐 Figma 新手引导）
 class CoachHoleOverlay extends StatelessWidget {
@@ -175,14 +176,11 @@ class CoachTooltipCard extends StatelessWidget {
   final VoidCallback? onSkip;
   final VoidCallback? onConfirm;
 
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _blue = Color(0xFF2F6FED);
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: AppColors.of(context).card,
       elevation: 8,
       shadowColor: Colors.black.withValues(alpha: 0.18),
       borderRadius: BorderRadius.circular(14),
@@ -194,19 +192,19 @@ class CoachTooltipCard extends StatelessWidget {
           children: [
             Text(
               stepLabel,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
-                color: _muted,
+                color: AppColors.of(context).muted,
               ),
             ),
             const SizedBox(height: 10),
             Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
-                color: _text,
+                color: AppColors.of(context).text,
                 height: 1.2,
               ),
             ),
@@ -223,9 +221,9 @@ class CoachTooltipCard extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               message,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
-                color: _muted,
+                color: AppColors.of(context).muted,
                 height: 1.35,
               ),
             ),
@@ -243,7 +241,7 @@ class CoachTooltipCard extends StatelessWidget {
                       ),
                       child: Text(
                         skipLabel,
-                        style: const TextStyle(fontSize: 14, color: _muted),
+                        style: TextStyle(fontSize: 14, color: AppColors.of(context).muted),
                       ),
                     ),
                   )
@@ -251,7 +249,7 @@ class CoachTooltipCard extends StatelessWidget {
                   const SizedBox(width: 8),
                 const Spacer(),
                 Material(
-                  color: _blue,
+                  color: AppColors.of(context).blue,
                   borderRadius: BorderRadius.circular(10),
                   child: InkWell(
                     onTap: onConfirm,

@@ -10,6 +10,7 @@ import 'package:super_collection/features/home/roam_mute.dart';
 import 'package:super_collection/features/home/roam_open.dart';
 import 'package:super_collection/features/home/widgets/roam_quote_card.dart';
 import 'package:super_collection/features/items/items_repository.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 class RoamListPage extends StatefulWidget {
   const RoamListPage({super.key});
@@ -19,8 +20,8 @@ class RoamListPage extends StatefulWidget {
 }
 
 class _RoamListPageState extends State<RoamListPage> with ScreenDwellMixin {
-  static const _bg = Color(0xFFF7F7FA);
-  static const _muted = Color(0xFF737A85);
+  Color get _bg => AppColors.of(context).bg;
+  Color get _muted => AppColors.of(context).muted;
 
   final _repo = HomeRepository();
   final _items = ItemsRepository();
@@ -182,7 +183,7 @@ class _RoamListPageState extends State<RoamListPage> with ScreenDwellMixin {
                       Center(
                         child: Text(
                           _error!,
-                          style: const TextStyle(color: _muted),
+                          style: TextStyle(color: _muted),
                         ),
                       ),
                       TextButton(
@@ -204,7 +205,7 @@ class _RoamListPageState extends State<RoamListPage> with ScreenDwellMixin {
                     separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {
                       if (_itemsList.isEmpty) {
-                        return const Padding(
+                        return Padding(
                           padding: EdgeInsets.only(top: 80),
                           child: Text(
                             '读的时候划重点、写批注或写点什么吧，就会出现在这里',

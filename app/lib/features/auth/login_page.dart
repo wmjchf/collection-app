@@ -10,6 +10,7 @@ import 'package:super_collection/features/settings/legal_docs.dart';
 import 'package:super_collection/features/settings/simple_doc_page.dart';
 import 'package:super_collection/features/shell/main_shell.dart';
 import 'package:super_collection/features/shortcuts/shortcut_inbound.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 登录页：手机竖屏单列；iPad 横屏左右分栏（对齐 Figma「iPad 横屏 · 登录」）。
 class LoginPage extends StatefulWidget {
@@ -22,15 +23,15 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  static const _bg = Color(0xFFF7F7FA);
-  static const _brandBg = Color(0xFFF4F6FA);
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _placeholder = Color(0xFFB2B8BF);
-  static const _border = Color(0xFFD1D6DE);
-  static const _line = Color(0xFFE6E8EB);
-  static const _blue = Color(0xFF2F6FED);
-  static const _blueSoft = Color(0xFFE8F0FF);
+  Color get _bg => AppColors.of(context).bg;
+  Color get _brandBg => AppColors.of(context).bg;
+  Color get _text => AppColors.of(context).text;
+  Color get _muted => AppColors.of(context).muted;
+  Color get _placeholder => AppColors.of(context).faint;
+  Color get _border => AppColors.of(context).line;
+  Color get _line => AppColors.of(context).line;
+  Color get _blue => AppColors.of(context).blue;
+  Color get _blueSoft => AppColors.of(context).blueSoft;
 
   late final AuthRepository _auth =
       widget.authRepository ?? AuthRepository();
@@ -140,17 +141,17 @@ class _LoginPageState extends State<LoginPage> {
   InputDecoration _fieldDecoration(String hint) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(color: _placeholder, fontSize: 16),
+      hintStyle: TextStyle(color: _placeholder, fontSize: 16),
       filled: true,
-      fillColor: Colors.white,
+      fillColor: AppColors.of(context).card,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: _border),
+        borderSide: BorderSide(color: _border),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: _blue, width: 1.5),
+        borderSide: BorderSide(color: _blue, width: 1.5),
       ),
     );
   }
@@ -172,12 +173,12 @@ class _LoginPageState extends State<LoginPage> {
           ),
         ),
         SizedBox(height: titleSize >= 28 ? 12 : 16),
-        const Text(
+        Text(
           '手机号验证码登录',
           style: TextStyle(fontSize: 16, color: _muted),
         ),
         SizedBox(height: titleSize >= 28 ? 28 : 32),
-        const Text(
+        Text(
           '手机号',
           style: TextStyle(
             fontSize: 13,
@@ -189,7 +190,7 @@ class _LoginPageState extends State<LoginPage> {
         TextField(
           controller: _phoneController,
           keyboardType: TextInputType.phone,
-          style: const TextStyle(fontSize: 16, color: _text),
+          style: TextStyle(fontSize: 16, color: _text),
           inputFormatters: [
             FilteringTextInputFormatter.digitsOnly,
             LengthLimitingTextInputFormatter(11),
@@ -197,7 +198,7 @@ class _LoginPageState extends State<LoginPage> {
           decoration: _fieldDecoration('请输入手机号'),
         ),
         const SizedBox(height: 16),
-        const Text(
+        Text(
           '验证码',
           style: TextStyle(
             fontSize: 13,
@@ -213,7 +214,7 @@ class _LoginPageState extends State<LoginPage> {
               child: TextField(
                 controller: _codeController,
                 keyboardType: TextInputType.number,
-                style: const TextStyle(fontSize: 16, color: _text),
+                style: TextStyle(fontSize: 16, color: _text),
                 inputFormatters: [
                   FilteringTextInputFormatter.digitsOnly,
                   LengthLimitingTextInputFormatter(6),
@@ -264,7 +265,7 @@ class _LoginPageState extends State<LoginPage> {
                   horizontal: -4,
                   vertical: -4,
                 ),
-                side: const BorderSide(color: _border, width: 1.5),
+                side: BorderSide(color: _border, width: 1.5),
               ),
             ),
             const SizedBox(width: 8),
@@ -272,7 +273,7 @@ class _LoginPageState extends State<LoginPage> {
               child: Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  const Text(
+                  Text(
                     '我已阅读并同意',
                     style: TextStyle(
                       fontSize: 12,
@@ -291,7 +292,7 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       );
                     },
-                    child: const Text(
+                    child: Text(
                       '《用户协议》',
                       style: TextStyle(
                         fontSize: 12,
@@ -300,7 +301,7 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
                   ),
-                  const Text(
+                  Text(
                     '与',
                     style: TextStyle(
                       fontSize: 12,
@@ -319,7 +320,7 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       );
                     },
-                    child: const Text(
+                    child: Text(
                       '《隐私政策》',
                       style: TextStyle(
                         fontSize: 12,
@@ -380,14 +381,14 @@ class _LoginPageState extends State<LoginPage> {
       color: _brandBg,
       child: SizedBox.expand(
         child: DecoratedBox(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: RadialGradient(
               center: Alignment(0, -0.05),
               radius: 0.85,
               colors: [
-                Color(0x599BB8F5),
-                Color(0x149BB8F5),
-                Color(0x00F4F6FA),
+                const Color(0x599BB8F5),
+                const Color(0x149BB8F5),
+                _bg.withValues(alpha: 0),
               ],
               stops: [0.0, 0.45, 1.0],
             ),
@@ -403,7 +404,7 @@ class _LoginPageState extends State<LoginPage> {
                     width: 140,
                     height: 140,
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: AppColors.of(context).card,
                       borderRadius: BorderRadius.circular(34),
                       boxShadow: const [
                         BoxShadow(
@@ -420,7 +421,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  const Text(
+                  Text(
                     AppBrand.name,
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -430,7 +431,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  const SizedBox(
+                  SizedBox(
                     width: 380,
                     child: Text(
                       '喜欢的内容收藏到一处，\n像看奏折一样阅读、整理、思考。',
@@ -461,15 +462,15 @@ class _LoginPageState extends State<LoginPage> {
     }
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.of(context).card,
       body: Row(
         children: [
           Expanded(flex: 620, child: _buildBrandPane()),
           Expanded(
             flex: 746,
             child: DecoratedBox(
-              decoration: const BoxDecoration(
-                color: Colors.white,
+              decoration: BoxDecoration(
+                color: AppColors.of(context).card,
                 border: Border(left: BorderSide(color: _line)),
               ),
               child: Center(

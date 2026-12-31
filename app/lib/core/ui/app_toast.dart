@@ -2,13 +2,11 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 全 App 统一底部悬浮 Toast（对齐 Figma 公共 Toast）
 class AppToast {
   AppToast._();
-
-  static const _bg = Color(0xFF1F242E);
-  static const _fg = Colors.white;
 
   /// 平板 / 宽屏上限，避免通栏拉伸
   static const _maxWidth = 420.0;
@@ -153,8 +151,12 @@ class _ToastPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final bg = dark ? c.card : AppColors.light.text;
+    final fg = dark ? c.text : Colors.white;
     return Material(
-      color: AppToast._bg,
+      color: bg,
       elevation: 8,
       shadowColor: Colors.black.withValues(alpha: 0.25),
       borderRadius: BorderRadius.circular(22),
@@ -165,12 +167,12 @@ class _ToastPill extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (loading) ...[
-              const SizedBox(
+              SizedBox(
                 width: 16,
                 height: 16,
                 child: CircularProgressIndicator(
                   strokeWidth: 2.4,
-                  color: AppToast._fg,
+                  color: fg,
                 ),
               ),
               const SizedBox(width: 10),
@@ -179,10 +181,10 @@ class _ToastPill extends StatelessWidget {
               child: Text(
                 message,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  color: AppToast._fg,
+                  color: fg,
                   height: 1.2,
                 ),
               ),
@@ -193,10 +195,10 @@ class _ToastPill extends StatelessWidget {
                 onTap: onAction,
                 child: Text(
                   actionLabel!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF8CADF2),
+                    color: c.blue,
                   ),
                 ),
               ),

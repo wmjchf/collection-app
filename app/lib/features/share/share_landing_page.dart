@@ -8,8 +8,9 @@ import 'package:super_collection/features/auth/auth_repository.dart';
 import 'package:super_collection/features/shortcuts/app_navigator.dart';
 import 'package:super_collection/features/shortcuts/shortcut_inbound.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
-/// App 内分享对照页：排版/内容对齐 `/s/{code}` HTML；背景用 App 纸白。
+/// App 内分享对照页：排版/内容对齐 `/s/{code}` HTML；背景随 App 外观。
 /// 标题下「阅读原文」；底栏常驻「收藏原文」。
 class ShareLandingPage extends StatefulWidget {
   const ShareLandingPage({super.key, required this.code});
@@ -21,12 +22,12 @@ class ShareLandingPage extends StatefulWidget {
 }
 
 class _ShareLandingPageState extends State<ShareLandingPage> {
-  static const _bg = Color(0xFFF7F7FA);
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF9AA0A8);
-  static const _blue = Color(0xFF2F6FED);
-  static const _kind = Color(0xFF8FA394);
-  static const _note = Color(0xFF5C6370);
+  Color get _bg => AppColors.of(context).bg;
+  Color get _text => AppColors.of(context).text;
+  Color get _muted => AppColors.of(context).faint;
+  Color get _blue => AppColors.of(context).blue;
+  Color get _kind => AppColors.of(context).kind;
+  Color get _note => AppColors.of(context).note;
   static const _inset = 22.0;
 
   bool _loading = true;
@@ -155,7 +156,7 @@ class _ShareLandingPageState extends State<ShareLandingPage> {
       backgroundColor: _bg,
       appBar: const AppSubpageAppBar(title: '分享'),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: _blue))
+          ? Center(child: CircularProgressIndicator(color: _blue))
           : _error != null
               ? Center(
                   child: Padding(
@@ -163,7 +164,7 @@ class _ShareLandingPageState extends State<ShareLandingPage> {
                     child: Text(
                       _error!,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: _muted, fontSize: 15),
+                      style: TextStyle(color: _muted, fontSize: 15),
                     ),
                   ),
                 )
@@ -233,7 +234,7 @@ class _ShareLandingPageState extends State<ShareLandingPage> {
           AspectRatio(
             aspectRatio: 2,
             child: ColoredBox(
-              color: const Color(0xFFE8EBF0),
+              color: AppColors.of(context).skeleton,
               child: Image.network(
                 resolveMediaUrl(cover),
                 fit: BoxFit.cover,
@@ -264,7 +265,7 @@ class _ShareLandingPageState extends State<ShareLandingPage> {
                     if (!kindAboveNote && kind.isNotEmpty)
                       Text(
                         kind,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: _kind,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -275,7 +276,7 @@ class _ShareLandingPageState extends State<ShareLandingPage> {
                     if (showEntrySeparate)
                       Text(
                         entry,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: _text,
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
@@ -289,7 +290,7 @@ class _ShareLandingPageState extends State<ShareLandingPage> {
               if (quote.isNotEmpty)
                 Text(
                   quote,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: _text,
                     fontSize: 16,
                     height: 1.8,
@@ -300,7 +301,7 @@ class _ShareLandingPageState extends State<ShareLandingPage> {
               if (note.isNotEmpty) ...[
                 const SizedBox(height: 20),
                 if (kindAboveNote)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(bottom: 8),
                     child: Text(
                       '批注',
@@ -315,7 +316,7 @@ class _ShareLandingPageState extends State<ShareLandingPage> {
                   ),
                 Text(
                   note,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: _note,
                     fontSize: 14,
                     height: 1.7,
@@ -326,7 +327,7 @@ class _ShareLandingPageState extends State<ShareLandingPage> {
               const SizedBox(height: 36),
               Text(
                 _displayTitle,
-                style: const TextStyle(
+                style: TextStyle(
                   color: _text,
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
@@ -338,7 +339,7 @@ class _ShareLandingPageState extends State<ShareLandingPage> {
                 GestureDetector(
                   onTap: _openOriginal,
                   behavior: HitTestBehavior.opaque,
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
@@ -356,7 +357,7 @@ class _ShareLandingPageState extends State<ShareLandingPage> {
                         child: Text(
                           '›',
                           style: TextStyle(
-                            color: Color(0xFF7AA0EF),
+                            color: AppColors.of(context).blue,
                             fontSize: 15,
                             fontWeight: FontWeight.w500,
                             height: 1,

@@ -25,6 +25,7 @@ import 'package:super_collection/features/search/search_page.dart';
 import 'package:super_collection/features/settings/account_drawer.dart';
 import 'package:super_collection/features/settings/app_update_prompt.dart';
 import 'package:super_collection/features/settings/usage_repository.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 import 'package:super_collection/core/ui/app_haptics.dart';
 import 'package:super_collection/core/ui/app_orientation.dart';
 import 'package:super_collection/features/shell/app_bottom_nav_bar.dart';
@@ -41,7 +42,6 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   static const _agentAnim = Duration(milliseconds: 340);
   static const _agentCurve = Curves.easeOutCubic;
-  static const _hairline = Color(0xFFE9EBEF);
 
   int _index = 0;
   final _parseProgress = ParseProgressController.instance;
@@ -475,7 +475,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                 progress: t,
                 width: panelW,
                 alignment: Alignment.centerRight,
-                edgeColor: _hairline,
+                edgeColor: AppColors.of(context).hairline,
                 showLeftEdge: true,
                 showRightEdge: true,
                 child: agentPanel,
@@ -565,7 +565,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         bottomNavigationBar: tablet
             ? null
             : BottomAppBar(
-                color: Colors.white,
+                color: AppColors.of(context).card,
                 elevation: 0,
                 shadowColor: Colors.black.withValues(alpha: 0.08),
                 surfaceTintColor: Colors.transparent,

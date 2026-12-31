@@ -9,6 +9,7 @@ import 'package:super_collection/core/utils/link_utils.dart';
 import 'package:super_collection/features/items/item_reading_page.dart';
 import 'package:super_collection/features/items/items_repository.dart';
 import 'package:super_collection/features/settings/quota_gate.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 弹出「添加链接」：手机底部弹层；平板居中弹框。
 /// 可预填 [initialUrl]；若为空则尝试读取剪贴板中的 URL。
@@ -103,12 +104,12 @@ class AddLinkSheet extends StatefulWidget {
 }
 
 class _AddLinkSheetState extends State<AddLinkSheet> {
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _fieldBg = Color(0xFFF5F7FA);
-  static const _blue = Color(0xFF2F6FED);
-  static const _blueLoading = Color(0xFF8CADF2);
-  static const _handle = Color(0xFFD9DBE0);
+  Color get _text => AppColors.of(context).text;
+  Color get _muted => AppColors.of(context).muted;
+  Color get _fieldBg => AppColors.of(context).inputBg;
+  Color get _blue => AppColors.of(context).blue;
+  Color get _blueLoading => AppColors.of(context).blue;
+  Color get _handle => AppColors.of(context).handle;
 
   late final TextEditingController _controller;
   final _items = ItemsRepository();
@@ -219,7 +220,7 @@ class _AddLinkSheetState extends State<AddLinkSheet> {
       child: Container(
         width: double.infinity,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.of(context).card,
           borderRadius: radius,
         ),
         padding: EdgeInsets.fromLTRB(
@@ -246,7 +247,7 @@ class _AddLinkSheetState extends State<AddLinkSheet> {
               height: 28,
               child: Row(
                 children: [
-                  const Text(
+                  Text(
                     '添加链接',
                     style: TextStyle(
                       fontSize: 18,
@@ -270,7 +271,7 @@ class _AddLinkSheetState extends State<AddLinkSheet> {
               ),
             ),
             const SizedBox(height: 14),
-            const Align(
+            Align(
               alignment: Alignment.centerLeft,
               child: Text(
                 '链接',
@@ -287,7 +288,7 @@ class _AddLinkSheetState extends State<AddLinkSheet> {
               enabled: !_saving,
               keyboardType: TextInputType.url,
               textInputAction: TextInputAction.done,
-              style: const TextStyle(fontSize: 13, color: _text),
+              style: TextStyle(fontSize: 13, color: _text),
               onChanged: (_) {
                 if (_error != null) setState(() => _error = null);
               },
@@ -314,7 +315,7 @@ class _AddLinkSheetState extends State<AddLinkSheet> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: _blue, width: 1.5),
+                  borderSide: BorderSide(color: _blue, width: 1.5),
                 ),
                 disabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -328,7 +329,7 @@ class _AddLinkSheetState extends State<AddLinkSheet> {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   _error!,
-                  style: const TextStyle(fontSize: 12, color: Color(0xFFE34D59)),
+                  style: TextStyle(fontSize: 12, color: AppColors.of(context).danger),
                 ),
               ),
             ],
@@ -381,7 +382,7 @@ class _AddLinkSheetState extends State<AddLinkSheet> {
             ),
             if (_saving) ...[
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 '正在获取标题并保存',
                 style: TextStyle(fontSize: 12, color: _muted),
               ),

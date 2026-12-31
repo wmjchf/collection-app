@@ -6,6 +6,7 @@ import 'package:super_collection/features/onboarding/shortcuts_help_page.dart';
 import 'package:super_collection/features/settings/settings_modal.dart';
 import 'package:super_collection/features/shell/main_shell.dart';
 import 'package:super_collection/features/shortcuts/shortcut_inbound.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 首次引导（对齐 Figma `22. 首次引导`）
 class OnboardingPage extends StatelessWidget {
@@ -13,9 +14,6 @@ class OnboardingPage extends StatelessWidget {
 
   final int? userId;
 
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _blue = Color(0xFF2F6FED);
 
   Future<void> _start(BuildContext context) async {
     await OnboardingPrefs.markSeen(userId: userId);
@@ -35,7 +33,7 @@ class OnboardingPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.of(context).card,
       body: SafeArea(
         child: wrapAppFormWidth(
           child: Column(
@@ -43,13 +41,13 @@ class OnboardingPage extends StatelessWidget {
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(24, 40, 24, 16),
-                children: const [
+                children: [
                   Text(
                     AppBrand.name,
                     style: TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.w700,
-                      color: _text,
+                      color: AppColors.of(context).text,
                     ),
                   ),
                   SizedBox(height: 12),
@@ -57,7 +55,7 @@ class OnboardingPage extends StatelessWidget {
                     '把好内容收到一处，想看的时候翻得出来。',
                     style: TextStyle(
                       fontSize: 15,
-                      color: _muted,
+                      color: AppColors.of(context).muted,
                       height: 1.4,
                     ),
                   ),
@@ -67,7 +65,7 @@ class OnboardingPage extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
-                      color: _muted,
+                      color: AppColors.of(context).muted,
                     ),
                   ),
                   SizedBox(height: 12),
@@ -100,7 +98,7 @@ class OnboardingPage extends StatelessWidget {
                     child: FilledButton(
                       onPressed: () => _start(context),
                       style: FilledButton.styleFrom(
-                        backgroundColor: _blue,
+                        backgroundColor: AppColors.of(context).blue,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
@@ -119,14 +117,14 @@ class OnboardingPage extends StatelessWidget {
                   GestureDetector(
                     onTap: () => _openShortcutsHelp(context),
                     behavior: HitTestBehavior.opaque,
-                    child: const Padding(
+                    child: Padding(
                       padding: EdgeInsets.symmetric(vertical: 4),
                       child: Text(
                         '查看 iOS 快捷指令说明',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 13,
-                          color: _blue,
+                          color: AppColors.of(context).blue,
                         ),
                       ),
                     ),
@@ -148,9 +146,6 @@ class _WayCard extends StatelessWidget {
   final String title;
   final String desc;
 
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _card = Color(0xFFF5F7FA);
 
   @override
   Widget build(BuildContext context) {
@@ -158,7 +153,7 @@ class _WayCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: _card,
+        color: AppColors.of(context).inputBg,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
@@ -166,18 +161,18 @@ class _WayCard extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: _text,
+              color: AppColors.of(context).text,
             ),
           ),
           const SizedBox(height: 6),
           Text(
             desc,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
-              color: _muted,
+              color: AppColors.of(context).muted,
               height: 1.35,
             ),
           ),

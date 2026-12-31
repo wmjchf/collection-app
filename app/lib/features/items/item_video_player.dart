@@ -10,6 +10,7 @@ import 'package:video_player/video_player.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 阅读页内嵌视频：固定高度 + 全屏播放
 ///
@@ -95,8 +96,8 @@ String _bilibiliPlayerHtml(String videoUrl) {
 }
 
 class _ItemVideoPlayerState extends State<ItemVideoPlayer> {
-  static const _muted = Color(0xFF737A85);
-  static const _blue = Color(0xFF2F6FED);
+  Color get _muted => AppColors.of(context).muted;
+  Color get _blue => AppColors.of(context).blue;
   static const _desktopUa =
       'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36';
 
@@ -577,18 +578,18 @@ try{
           height: widget.height,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
           decoration: BoxDecoration(
-            color: const Color(0xFFF5F7FA),
+            color: AppColors.of(context).inputBg,
             borderRadius: BorderRadius.circular(widget.borderRadius),
           ),
           alignment: Alignment.center,
           child: Row(
             children: [
-              const Icon(Icons.error_outline_rounded, color: _muted, size: 24),
+              Icon(Icons.error_outline_rounded, color: _muted, size: 24),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   _error!,
-                  style: const TextStyle(fontSize: 14, color: _muted),
+                  style: TextStyle(fontSize: 14, color: _muted),
                 ),
               ),
               TextButton(
@@ -878,7 +879,7 @@ class _FullscreenVideoPage extends StatefulWidget {
 }
 
 class _FullscreenVideoPageState extends State<_FullscreenVideoPage> {
-  static const _blue = Color(0xFF2F6FED);
+  Color get _blue => AppColors.of(context).blue;
 
   bool _showControls = true;
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:super_collection/features/items/transcript_models.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 解析并渲染带「说话人 N：」前缀的转写文稿；优先使用结构化 cues（含时间点）
 class TranscriptDisplay extends StatelessWidget {
@@ -20,15 +21,12 @@ class TranscriptDisplay extends StatelessWidget {
   final int? maxLines;
   final TextOverflow? overflow;
 
-  static const _text = Color(0xFF2A3038);
-  static const _muted = Color(0xFF737A85);
-
-  static const defaultBodyStyle = TextStyle(
-    fontSize: 16,
-    height: 2.0,
-    letterSpacing: 0.15,
-    color: _text,
-  );
+  static TextStyle defaultBodyStyleOf(BuildContext context) => TextStyle(
+        fontSize: 16,
+        height: 2.0,
+        letterSpacing: 0.15,
+        color: AppColors.of(context).text,
+      );
 
   static final _speakerPrefix = RegExp(r'^说话人 (\d+)：(.*)$', dotAll: true);
   static final _missingSpaceAfterPunct = RegExp(
@@ -124,7 +122,7 @@ class TranscriptDisplay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = bodyStyle ?? defaultBodyStyle;
+    final style = bodyStyle ?? defaultBodyStyleOf(context);
     final blocks = cues.isNotEmpty
         ? blocksFromCues(cues)
         : parse(polishForReading(text));
@@ -227,14 +225,14 @@ class _SpeakerBlock extends StatelessWidget {
       fontSize: ((bodyStyle.fontSize ?? 15) - 2).clamp(12, 15),
       height: 1.45,
       fontWeight: FontWeight.w700,
-      color: const Color(0xFF3D5A80),
+      color: AppColors.of(context).blue,
       letterSpacing: 0.15,
     );
     final timeStyle = bodyStyle.copyWith(
       fontSize: 12,
       height: 1.3,
       fontWeight: FontWeight.w500,
-      color: TranscriptDisplay._muted.withValues(alpha: 0.9),
+      color: AppColors.of(context).muted.withValues(alpha: 0.9),
       letterSpacing: 0.2,
       fontFeatures: const [FontFeature.tabularFigures()],
     );

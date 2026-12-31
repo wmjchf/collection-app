@@ -3,6 +3,7 @@ import 'package:super_collection/core/network/api_client.dart';
 import 'package:super_collection/core/ui/app_bottom_sheet.dart';
 import 'package:super_collection/features/collection/tag_models.dart';
 import 'package:super_collection/features/collection/tags_repository.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 弹出「新建标签」弹框；成功返回 [Tag]，关闭返回 null。
 Future<Tag?> showCreateTagSheet(
@@ -57,11 +58,11 @@ class _TagNameSheet extends StatefulWidget {
 }
 
 class _TagNameSheetState extends State<_TagNameSheet> {
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _fieldBg = Color(0xFFF5F7FA);
-  static const _blue = Color(0xFF2F6FED);
-  static const _handle = Color(0xFFE5E8ED);
+  Color get _text => AppColors.of(context).text;
+  Color get _muted => AppColors.of(context).muted;
+  Color get _fieldBg => AppColors.of(context).inputBg;
+  Color get _blue => AppColors.of(context).blue;
+  Color get _handle => AppColors.of(context).handle;
 
   late final TextEditingController _controller;
   final _nameFocus = FocusNode();
@@ -130,7 +131,7 @@ class _TagNameSheetState extends State<_TagNameSheet> {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: AppColors.of(context).card,
       borderRadius: BorderRadius.circular(24),
       clipBehavior: Clip.antiAlias,
       child: Padding(
@@ -152,14 +153,14 @@ class _TagNameSheetState extends State<_TagNameSheet> {
             const SizedBox(height: 12),
             Text(
               _isRename ? '修改标签' : '新建标签',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: _text,
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               '名称',
               style: TextStyle(
                 fontSize: 13,
@@ -175,14 +176,14 @@ class _TagNameSheetState extends State<_TagNameSheet> {
               enabled: !_submitting,
               autofocus: true,
               textInputAction: TextInputAction.done,
-              style: const TextStyle(fontSize: 15, color: _text),
+              style: TextStyle(fontSize: 15, color: _text),
               onChanged: (_) {
                 if (_error != null) setState(() => _error = null);
               },
               onSubmitted: (_) => _onSubmit(),
               decoration: InputDecoration(
                 hintText: '例如：读书',
-                hintStyle: const TextStyle(fontSize: 15, color: _muted),
+                hintStyle: TextStyle(fontSize: 15, color: _muted),
                 filled: true,
                 fillColor: _fieldBg,
                 contentPadding: const EdgeInsets.all(14),
@@ -196,7 +197,7 @@ class _TagNameSheetState extends State<_TagNameSheet> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: _blue, width: 1.5),
+                  borderSide: BorderSide(color: _blue, width: 1.5),
                 ),
                 disabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -208,9 +209,9 @@ class _TagNameSheetState extends State<_TagNameSheet> {
               const SizedBox(height: 10),
               Text(
                 _error!,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
-                  color: Color(0xFFD14343),
+                  color: AppColors.of(context).danger,
                   height: 1.35,
                 ),
               ),

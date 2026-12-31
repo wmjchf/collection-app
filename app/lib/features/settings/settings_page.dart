@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 import 'package:super_collection/features/settings/settings_modal.dart';
 import 'package:super_collection/features/settings/settings_panel.dart';
 
@@ -6,26 +7,24 @@ import 'package:super_collection/features/settings/settings_panel.dart';
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
-  static const _bg = Color(0xFFF7F7FA);
-  static const _text = Color(0xFF1F242E);
-
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: c.bg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: c.card,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
         leadingWidth: SettingsBackButton.leadingWidth,
         leading: const SettingsBackButton(),
-        title: const Text(
+        title: Text(
           '设置',
           style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w700,
-            color: _text,
+            color: c.text,
           ),
         ),
       ),

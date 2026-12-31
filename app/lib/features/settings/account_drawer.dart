@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 import 'package:super_collection/features/settings/account_page.dart';
 import 'package:super_collection/features/settings/settings_modal.dart';
 import 'package:super_collection/features/settings/settings_panel.dart';
@@ -14,8 +15,6 @@ class AccountDrawer extends StatefulWidget {
 }
 
 class _AccountDrawerState extends State<AccountDrawer> {
-  static const _bg = Color(0xFFF7F7FA);
-  static const _text = Color(0xFF1F242E);
 
   bool _isPaid = false;
   bool _canUpgradeToPrince = false;
@@ -88,9 +87,10 @@ class _AccountDrawerState extends State<AccountDrawer> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     final maxW = MediaQuery.sizeOf(context).width * 0.86;
     return Drawer(
-      backgroundColor: _bg,
+      backgroundColor: c.bg,
       width: maxW.clamp(280.0, 340.0),
       child: SafeArea(
         child: Column(
@@ -100,20 +100,20 @@ class _AccountDrawerState extends State<AccountDrawer> {
               padding: const EdgeInsets.fromLTRB(20, 12, 12, 8),
               child: Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       '账户与设置',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: _text,
+                        color: c.text,
                       ),
                     ),
                   ),
                   IconButton(
                     tooltip: '关闭',
                     onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.close_rounded, color: _text),
+                    icon: Icon(Icons.close_rounded, color: c.text),
                   ),
                 ],
               ),
@@ -164,11 +164,6 @@ class _AccountPlanCard extends StatelessWidget {
   final VoidCallback onUpgradeToEmperor;
   final VoidCallback onOpenAccount;
 
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _blue = Color(0xFF2F6FED);
-  static const _blueSoft = Color(0xFFE8F0FF);
-
   String get _subtitle {
     if (!isPaid) return '免费额度 · 收藏有上限';
     if (canUpgradeToEmperor) return '可升级帝王 · 更高 AI Agent / 转写额度';
@@ -192,10 +187,11 @@ class _AccountPlanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: c.card,
         borderRadius: BorderRadius.circular(12),
       ),
       clipBehavior: Clip.antiAlias,
@@ -223,8 +219,8 @@ class _AccountPlanCard extends StatelessWidget {
                         Container(
                           width: 40,
                           height: 40,
-                          decoration: const BoxDecoration(
-                            color: _blueSoft,
+                          decoration: BoxDecoration(
+                            color: c.blueSoft,
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
@@ -232,7 +228,7 @@ class _AccountPlanCard extends StatelessWidget {
                                 ? Icons.workspace_premium_rounded
                                 : Icons.person_rounded,
                             size: 22,
-                            color: _blue,
+                            color: c.blue,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -245,7 +241,7 @@ class _AccountPlanCard extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w700,
-                                  color: isPaid ? _blue : _text,
+                                  color: isPaid ? c.blue : c.text,
                                   height: 1.25,
                                 ),
                               ),
@@ -255,9 +251,9 @@ class _AccountPlanCard extends StatelessWidget {
                                 maxLines: 1,
                                 softWrap: false,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
-                                  color: _muted,
+                                  color: c.muted,
                                   height: 1.35,
                                 ),
                               ),
@@ -271,23 +267,23 @@ class _AccountPlanCard extends StatelessWidget {
                             children: [
                               Text(
                                 _actionLabel!,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
-                                  color: _blue,
+                                  color: c.blue,
                                 ),
                               ),
-                              const Icon(
+                              Icon(
                                 Icons.chevron_right,
                                 size: 20,
-                                color: _blue,
+                                color: c.blue,
                               ),
                             ],
                           )
                         else
-                          const Icon(
+                          Icon(
                             Icons.verified_rounded,
-                            color: _blue,
+                            color: c.blue,
                             size: 22,
                           ),
                       ],
@@ -300,19 +296,19 @@ class _AccountPlanCard extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(16, 14, 12, 16),
                     child: Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(
                             '账户和用量',
                             style: TextStyle(
                               fontSize: 15,
-                              color: _text,
+                              color: c.text,
                             ),
                           ),
                         ),
                         Icon(
                           Icons.chevron_right,
                           size: 22,
-                          color: _muted.withValues(alpha: 0.9),
+                          color: c.muted.withValues(alpha: 0.9),
                         ),
                       ],
                     ),

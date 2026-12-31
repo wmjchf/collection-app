@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:super_collection/features/settings/usage_repository.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 试用即将结束站内条（首页 / 账户页）
 class TrialExpiryBanner extends StatefulWidget {
@@ -34,12 +35,11 @@ class TrialExpiryBanner extends StatefulWidget {
 }
 
 class _TrialExpiryBannerState extends State<TrialExpiryBanner> {
-  static const _accent = Color(0xFF2A6B52);
-  static const _bg = Color(0xFFE8F3EE);
-  static const _border = Color(0xFFD0E4DA);
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF5A6B63);
-
+  Color get _accent => AppColors.of(context).ok;
+  Color get _bg => AppColors.of(context).okSoft;
+  Color get _border => AppColors.of(context).okSoft;
+  Color get _text => AppColors.of(context).text;
+  Color get _muted => AppColors.of(context).muted;
   bool _hidden = false;
 
   Future<void> _openManageSubscriptions() async {
@@ -70,7 +70,7 @@ class _TrialExpiryBannerState extends State<TrialExpiryBanner> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 2),
                 child: Icon(
                   Icons.schedule_rounded,
@@ -85,7 +85,7 @@ class _TrialExpiryBannerState extends State<TrialExpiryBanner> {
                   children: [
                     Text(
                       widget.reminder.bodyText,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         height: 1.45,
                         color: _text,
@@ -96,7 +96,7 @@ class _TrialExpiryBannerState extends State<TrialExpiryBanner> {
                       const SizedBox(height: 6),
                       GestureDetector(
                         onTap: _openManageSubscriptions,
-                        child: const Text(
+                        child: Text(
                           '管理订阅',
                           style: TextStyle(
                             fontSize: 13,
@@ -115,7 +115,7 @@ class _TrialExpiryBannerState extends State<TrialExpiryBanner> {
                 visualDensity: VisualDensity.compact,
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                icon: const Icon(Icons.close_rounded, size: 18, color: _muted),
+                icon: Icon(Icons.close_rounded, size: 18, color: _muted),
               ),
             ],
           ),

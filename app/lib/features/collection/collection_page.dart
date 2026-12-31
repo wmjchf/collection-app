@@ -21,6 +21,7 @@ import 'package:super_collection/features/onboarding/home_coach_overlay.dart';
 import 'package:super_collection/features/onboarding/tag_coach_prefs.dart';
 import 'package:super_collection/features/shell/tablet_items_split.dart';
 import 'package:super_collection/features/shell/user_avatar_button.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 标签（归类整理）
 class CollectionPage extends StatefulWidget {
@@ -49,8 +50,8 @@ class CollectionPage extends StatefulWidget {
 }
 
 class _CollectionPageState extends State<CollectionPage> {
-  static const _bg = Color(0xFFF7F7FA);
-  static const _blue = Color(0xFF2F6FED);
+  Color get _bg => AppColors.of(context).bg;
+  Color get _blue => AppColors.of(context).blue;
 
   /// 引导：+新建 →（空库）添加 → 点标签 → 短拖 → 长按挂下级 → 面包屑。
   static const _stepCreate = 0;
@@ -538,7 +539,7 @@ class _CollectionPageState extends State<CollectionPage> {
       icon: Container(
         width: 32,
         height: 32,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: _blue,
           shape: BoxShape.circle,
         ),
@@ -561,7 +562,7 @@ class _CollectionPageState extends State<CollectionPage> {
   PreferredSizeWidget _buildAppBar() {
     // 头像放 leading；右上与首页同序：助手 → +
     return AppBar(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.of(context).card,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
@@ -712,14 +713,14 @@ class _ErrorCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.of(context).card,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         children: [
           Text(
             message,
-            style: const TextStyle(fontSize: 14, color: _CollectionColors.muted),
+            style: TextStyle(fontSize: 14, color: AppColors.of(context).muted),
           ),
           const SizedBox(height: 10),
           TextButton(onPressed: onRetry, child: const Text('重试')),
@@ -729,9 +730,6 @@ class _ErrorCard extends StatelessWidget {
   }
 }
 
-abstract final class _CollectionColors {
-  static const muted = Color(0xFF737A85);
-}
 
 class _TabletBrowse {
   const _TabletBrowse({

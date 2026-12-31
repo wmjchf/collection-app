@@ -8,6 +8,20 @@ import 'package:super_collection/features/items/ai_meta_models.dart';
 import 'package:super_collection/features/items/ai_scholar_copy.dart';
 import 'package:super_collection/features/items/mindmap_image_export.dart';
 import 'package:super_collection/features/items/mindmap_render.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
+
+MindmapPalette _mindmapPaletteOf(BuildContext context) {
+  final c = AppColors.of(context);
+  return MindmapPalette(
+    line: c.line,
+    rootBg: c.blue,
+    nodeBg: c.inputBg,
+    nodeBorder: c.line,
+    nodeText: c.text,
+    badgeText: c.blue,
+    badgeBg: c.blueSoft,
+  );
+}
 
 /// 阅读页正文下方：思维导图 loading / 脑图 / 失败
 class AiMindmapPanel extends StatefulWidget {
@@ -24,10 +38,6 @@ class AiMindmapPanel extends StatefulWidget {
   final VoidCallback? onRetry;
   final bool isPro;
 
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _brand = Color(0xFF2F6FED);
-  static const _surface = Color(0xFFF3F6FA);
 
   @override
   State<AiMindmapPanel> createState() => _AiMindmapPanelState();
@@ -92,15 +102,15 @@ class _AiMindmapPanelState extends State<AiMindmapPanel> {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: AiMindmapPanel._text,
+                  color: AppColors.of(context).text,
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 err.isEmpty ? '思维导图生成失败' : '生成失败：$err',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
-                  color: AiMindmapPanel._muted,
+                  color: AppColors.of(context).muted,
                   height: 1.4,
                 ),
               ),
@@ -108,12 +118,12 @@ class _AiMindmapPanelState extends State<AiMindmapPanel> {
                 const SizedBox(height: 10),
                 GestureDetector(
                   onTap: widget.onRetry,
-                  child: const Text(
+                  child: Text(
                     '重试',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: AiMindmapPanel._brand,
+                      color: AppColors.of(context).blue,
                     ),
                   ),
                 ),
@@ -137,12 +147,12 @@ class _AiMindmapPanelState extends State<AiMindmapPanel> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const Text(
+                Text(
                   '思维导图',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: AiMindmapPanel._text,
+                    color: AppColors.of(context).text,
                     height: 1,
                   ),
                 ),
@@ -158,12 +168,13 @@ class _AiMindmapPanelState extends State<AiMindmapPanel> {
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: ColoredBox(
-                color: Colors.white,
+                color: AppColors.of(context).card,
                 child: MindmapInteractiveView(
                   root: meta.tree!,
                   collapsed: const {},
                   onToggle: (_) {},
                   viewHeight: 280,
+                  palette: _mindmapPaletteOf(context),
                   onPreviewTap: () => showMindmapFullscreen(
                     context,
                     root: meta.tree!,
@@ -177,12 +188,12 @@ class _AiMindmapPanelState extends State<AiMindmapPanel> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       '点击思维导图进入全屏；全屏内可折叠节点、双指缩放',
                       style: TextStyle(
                         fontSize: 12,
-                        color: AiMindmapPanel._muted,
+                        color: AppColors.of(context).muted,
                         height: 1.4,
                       ),
                     ),
@@ -216,6 +227,7 @@ class MindmapInteractiveView extends StatefulWidget {
     this.minScale = 0.4,
     this.maxScale = 2.5,
     this.onPreviewTap,
+    this.palette,
   });
 
   final AiMindmapNode root;
@@ -225,6 +237,7 @@ class MindmapInteractiveView extends StatefulWidget {
   final double minScale;
   final double maxScale;
   final VoidCallback? onPreviewTap;
+  final MindmapPalette? palette;
 
   @override
   State<MindmapInteractiveView> createState() => _MindmapInteractiveViewState();
@@ -371,6 +384,7 @@ class _MindmapInteractiveViewState extends State<MindmapInteractiveView> {
         key: _canvasKey,
         root: widget.root,
         collapsed: widget.collapsed,
+        palette: widget.palette ?? MindmapPalette.light,
       ),
     );
 
@@ -423,8 +437,6 @@ class MindmapFullscreenPage extends StatefulWidget {
   final AiMindmapNode root;
   final Set<String>? initialCollapsed;
 
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
 
   @override
   State<MindmapFullscreenPage> createState() => _MindmapFullscreenPageState();
@@ -473,22 +485,22 @@ class _MindmapFullscreenPageState extends State<MindmapFullscreenPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.of(context).card,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
+        backgroundColor: AppColors.of(context).card,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.close_rounded, color: MindmapFullscreenPage._text),
+          icon: Icon(Icons.close_rounded, color: AppColors.of(context).text),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
+        title: Text(
           '思维导图',
           style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w600,
-            color: MindmapFullscreenPage._text,
+            color: AppColors.of(context).text,
           ),
         ),
         centerTitle: true,
@@ -499,7 +511,7 @@ class _MindmapFullscreenPageState extends State<MindmapFullscreenPage> {
               _landscape
                   ? Icons.screen_lock_portrait_rounded
                   : Icons.screen_rotation_alt_rounded,
-              color: MindmapFullscreenPage._muted,
+              color: AppColors.of(context).muted,
             ),
             onPressed: _toggleScreenRotation,
           ),
@@ -509,13 +521,14 @@ class _MindmapFullscreenPageState extends State<MindmapFullscreenPage> {
         children: [
           Expanded(
             child: ColoredBox(
-              color: Colors.white,
+              color: AppColors.of(context).card,
               child: MindmapInteractiveView(
                 root: widget.root,
                 collapsed: _collapsed,
                 onToggle: _toggleCollapsed,
                 minScale: 0.3,
                 maxScale: 3.5,
+                palette: _mindmapPaletteOf(context),
               ),
             ),
           ),
@@ -525,7 +538,7 @@ class _MindmapFullscreenPageState extends State<MindmapFullscreenPage> {
               '点击节点可折叠/展开分支；双指缩放查看',
               style: TextStyle(
                 fontSize: 12,
-                color: MindmapFullscreenPage._muted,
+                color: AppColors.of(context).muted,
                 height: 1.4,
               ),
               textAlign: TextAlign.center,
@@ -542,10 +555,12 @@ class _MindmapCanvas extends StatelessWidget {
     super.key,
     required this.root,
     required this.collapsed,
+    required this.palette,
   });
 
   final AiMindmapNode root;
   final Set<String> collapsed;
+  final MindmapPalette palette;
 
   @override
   Widget build(BuildContext context) {
@@ -555,7 +570,7 @@ class _MindmapCanvas extends StatelessWidget {
       height: layout.height,
       child: CustomPaint(
         size: Size(layout.width, layout.height),
-        painter: MindmapPainter(layout: layout),
+        painter: MindmapPainter(layout: layout, palette: palette),
       ),
     );
   }
@@ -586,7 +601,7 @@ class _MindmapShareButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: AiMindmapPanel._brand.withValues(alpha: 0.1),
+          color: AppColors.of(context).blue.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(6),
         ),
         child: Row(
@@ -598,22 +613,22 @@ class _MindmapShareButton extends StatelessWidget {
                 height: 16,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: AiMindmapPanel._brand.withValues(alpha: 0.85),
+                  color: AppColors.of(context).blue.withValues(alpha: 0.85),
                 ),
               )
             else
-              const Icon(
+              Icon(
                 Icons.ios_share_rounded,
                 size: 18,
-                color: AiMindmapPanel._brand,
+                color: AppColors.of(context).blue,
               ),
             const SizedBox(width: 4),
-            const Text(
+            Text(
               '分享',
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: AiMindmapPanel._brand,
+                color: AppColors.of(context).blue,
                 height: 1,
               ),
             ),
@@ -648,7 +663,7 @@ class _MindmapActionIcon extends StatelessWidget {
           child: Icon(
             icon,
             size: _iconSize,
-            color: AiMindmapPanel._muted,
+            color: AppColors.of(context).muted,
           ),
         ),
       ),
@@ -677,7 +692,7 @@ class _MindmapLoadingCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AiMindmapPanel._surface,
+        color: AppColors.of(context).inputBg,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
@@ -690,17 +705,17 @@ class _MindmapLoadingCard extends StatelessWidget {
                 height: 18,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: AiMindmapPanel._brand.withValues(alpha: 0.85),
+                  color: AppColors.of(context).blue.withValues(alpha: 0.85),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: AiMindmapPanel._muted,
+                    color: AppColors.of(context).muted,
                   ),
                 ),
               ),
@@ -711,7 +726,7 @@ class _MindmapLoadingCard extends StatelessWidget {
             subtitle,
             style: TextStyle(
               fontSize: 12,
-              color: AiMindmapPanel._muted.withValues(alpha: 0.85),
+              color: AppColors.of(context).muted.withValues(alpha: 0.85),
               height: 1.4,
             ),
           ),
@@ -732,7 +747,7 @@ class _AiCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       decoration: BoxDecoration(
-        color: AiMindmapPanel._surface,
+        color: AppColors.of(context).inputBg,
         borderRadius: BorderRadius.circular(8),
       ),
       child: child,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:super_collection/features/items/article_content_blocks.dart';
 import 'package:super_collection/features/items/article_markdown.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 正文段落排版：标题 / 加粗 / 斜体 / 内嵌图随文展示。
 class ArticleBodyText extends StatelessWidget {
@@ -11,7 +12,7 @@ class ArticleBodyText extends StatelessWidget {
     this.fontSize = 15,
     this.lineHeight = 1.85,
     this.paragraphGap,
-    this.color = const Color(0xFF1F242E),
+    this.color,
   });
 
   final String content;
@@ -21,7 +22,7 @@ class ArticleBodyText extends StatelessWidget {
   final double fontSize;
   final double lineHeight;
   final double? paragraphGap;
-  final Color color;
+  final Color? color;
 
   static List<String> splitParagraphs(String content) {
     final normalized =
@@ -143,7 +144,7 @@ class ArticleBodyText extends StatelessWidget {
     return out;
   }
 
-  TextStyle _headingStyle(int level) {
+  TextStyle _headingStyle(BuildContext context, int level) {
     final size = switch (level) {
       1 => fontSize + 6,
       2 => fontSize + 4,
@@ -154,7 +155,7 @@ class ArticleBodyText extends StatelessWidget {
       fontSize: size,
       height: 1.35,
       fontWeight: FontWeight.w700,
-      color: color,
+      color: color ?? AppColors.of(context).text,
       letterSpacing: 0.2,
     );
   }
@@ -165,7 +166,7 @@ class ArticleBodyText extends StatelessWidget {
     if (blocks.isEmpty) {
       return Text(
         '暂无正文',
-        style: TextStyle(fontSize: fontSize, color: const Color(0xFF737A85)),
+        style: TextStyle(fontSize: fontSize, color: AppColors.of(context).muted),
       );
     }
 
@@ -174,7 +175,7 @@ class ArticleBodyText extends StatelessWidget {
       fontSize: fontSize,
       height: lineHeight,
       letterSpacing: 0.2,
-      color: color,
+      color: color ?? AppColors.of(context).text,
     );
 
     return Column(
@@ -191,9 +192,13 @@ class ArticleBodyText extends StatelessWidget {
               Builder(
                 builder: (_) {
                   final h = blocks[i] as ArticleHeadingBlock;
-                  final style = _headingStyle(h.level);
+                  final style = _headingStyle(context, h.level);
                   final spans =
-                      ArticleMarkdown.inlineSpans(h.text, style: style);
+                      ArticleMarkdown.inlineSpans(
+                        h.text,
+                        style: style,
+                        codeBackground: AppColors.of(context).inputBg,
+                      );
                   return Text.rich(
                     TextSpan(
                       style: style,
@@ -250,6 +255,7 @@ class _TextParagraphs extends StatelessWidget {
                 children: ArticleMarkdown.inlineSpans(
                   paragraphs[i],
                   style: style,
+                  codeBackground: AppColors.of(context).inputBg,
                 ),
               ),
               textAlign: TextAlign.justify,

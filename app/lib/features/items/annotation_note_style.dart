@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 import 'package:super_collection/features/items/item_models.dart';
 
 /// 正文批注 / 高亮视觉（对齐阅读页参考稿）。
@@ -14,7 +15,7 @@ abstract final class AnnotationNoteStyle {
   static bool isHighlightOnly(ItemAnnotation ann) => !hasNote(ann);
 
   /// 按测量到的文字盒画圆角高亮底。
-  static Widget highlightChip(Rect rect) {
+  static Widget highlightChip(Rect rect, {Color? color}) {
     const padX = 1.5;
     return Positioned(
       left: rect.left - padX,
@@ -24,7 +25,7 @@ abstract final class AnnotationNoteStyle {
       child: IgnorePointer(
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: highlight,
+            color: color ?? highlight,
             borderRadius: BorderRadius.circular(4),
           ),
         ),
@@ -50,11 +51,15 @@ abstract final class AnnotationNoteStyle {
     return map;
   }
 
-  static TextStyle underlineStyle({Color color = text}) => TextStyle(
+  static TextStyle underlineStyle({
+    Color color = text,
+    Color decorationColor = blue,
+  }) =>
+      TextStyle(
         color: color,
         decoration: TextDecoration.underline,
         decorationStyle: TextDecorationStyle.dotted,
-        decorationColor: blue,
+        decorationColor: decorationColor,
         decorationThickness: 1.6,
       );
 
@@ -85,8 +90,8 @@ class AnnotationNoteBadge extends StatelessWidget {
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: const BoxDecoration(
-        color: AnnotationNoteStyle.blue,
+      decoration: BoxDecoration(
+        color: AppColors.of(context).blue,
         shape: BoxShape.circle,
       ),
       child: Text(

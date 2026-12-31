@@ -3,6 +3,7 @@ import 'package:super_collection/core/network/api_client.dart';
 import 'package:super_collection/core/ui/app_bottom_sheet.dart';
 import 'package:super_collection/features/collection/tag_module_models.dart';
 import 'package:super_collection/features/collection/tag_modules_repository.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 弹出「新建顶层标签」弹框；成功返回 [TagModule]（id=标签 id）。
 Future<TagModule?> showCreateModuleSheet(BuildContext context) {
@@ -37,11 +38,11 @@ class _ModuleNameSheet extends StatefulWidget {
 }
 
 class _ModuleNameSheetState extends State<_ModuleNameSheet> {
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _fieldBg = Color(0xFFF5F7FA);
-  static const _blue = Color(0xFF2F6FED);
-  static const _handle = Color(0xFFE5E8ED);
+  Color get _text => AppColors.of(context).text;
+  Color get _muted => AppColors.of(context).muted;
+  Color get _fieldBg => AppColors.of(context).inputBg;
+  Color get _blue => AppColors.of(context).blue;
+  Color get _handle => AppColors.of(context).handle;
 
   late final TextEditingController _controller;
   late final FocusNode _focus;
@@ -116,7 +117,7 @@ class _ModuleNameSheetState extends State<_ModuleNameSheet> {
   InputDecoration _fieldDecoration({required String hint}) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(fontSize: 15, color: _muted),
+      hintStyle: TextStyle(fontSize: 15, color: _muted),
       filled: true,
       fillColor: _fieldBg,
       contentPadding: const EdgeInsets.all(14),
@@ -130,7 +131,7 @@ class _ModuleNameSheetState extends State<_ModuleNameSheet> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: _blue, width: 1.5),
+        borderSide: BorderSide(color: _blue, width: 1.5),
       ),
       disabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -143,7 +144,7 @@ class _ModuleNameSheetState extends State<_ModuleNameSheet> {
   Widget build(BuildContext context) {
     // 与「感想」同壳：白底圆角卡 + 拖条，外边距交给 AppBottomSheetShell
     return Material(
-      color: Colors.white,
+      color: AppColors.of(context).card,
       borderRadius: BorderRadius.circular(24),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
@@ -165,7 +166,7 @@ class _ModuleNameSheetState extends State<_ModuleNameSheet> {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   _isRename ? '修改名称' : '新建标签',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: _text,
@@ -179,7 +180,7 @@ class _ModuleNameSheetState extends State<_ModuleNameSheet> {
               focusNode: _focus,
               enabled: !_submitting,
               textInputAction: TextInputAction.done,
-              style: const TextStyle(fontSize: 15, color: _text),
+              style: TextStyle(fontSize: 15, color: _text),
               onChanged: (_) {
                 if (_error != null) setState(() => _error = null);
               },
@@ -192,9 +193,9 @@ class _ModuleNameSheetState extends State<_ModuleNameSheet> {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   _error!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: Color(0xFFD14343),
+                    color: AppColors.of(context).danger,
                     height: 1.35,
                   ),
                 ),

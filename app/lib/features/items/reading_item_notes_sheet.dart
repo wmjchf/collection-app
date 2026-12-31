@@ -16,6 +16,7 @@ import 'package:super_collection/features/items/items_repository.dart';
 import 'package:super_collection/features/items/reading_quote_share.dart';
 import 'package:super_collection/features/items/reading_thought_edit_page.dart';
 import 'package:super_collection/features/items/reading_wiki_relate_sheet.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 enum ReadingNotesFilter {
   highlight,
@@ -97,27 +98,27 @@ class _ReadingItemNotesSheet extends StatefulWidget {
 }
 
 class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _pageBg = Colors.white;
-  static const _chipIdle = Color(0xFFF5F7FA);
-  static const _handle = Color(0xFFE5E8ED);
-  static const _action = Color(0xFF2F6FED);
-  static const _danger = Color(0xFFD14343);
+  Color get _text => AppColors.of(context).text;
+  Color get _muted => AppColors.of(context).muted;
+  Color get _pageBg => AppColors.of(context).card;
+  Color get _chipIdle => AppColors.of(context).inputBg;
+  Color get _handle => AppColors.of(context).handle;
+  Color get _action => AppColors.of(context).blue;
+  Color get _danger => AppColors.of(context).danger;
   /// 批注卡：主题蓝浅底 + 标题/展开用主题色。
-  static const _noteCardBg = Color(0xFFEAF1FF);
+  Color get _noteCardBg => AppColors.of(context).blueSoft;
   static const _noteCollapsedLines = 5;
 
   /// 与全部漫游 `RoamQuoteCard` 开引号一致。
-  static const _quoteMark = Text(
-    '“',
-    style: TextStyle(
-      fontSize: 28,
-      height: 0.85,
-      fontWeight: FontWeight.w600,
-      color: _action,
-    ),
-  );
+  Text get _quoteMark => Text(
+        '“',
+        style: TextStyle(
+          fontSize: 28,
+          height: 0.85,
+          fontWeight: FontWeight.w600,
+          color: _action,
+        ),
+      );
 
   final _repo = ItemsRepository();
   late List<ItemAnnotation> _annotations;
@@ -584,7 +585,7 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
       anchorBelow: anchors.secondaryAnchor ?? anchors.primaryAnchor,
       toolbarBuilder: (context, child) {
         return Material(
-          color: const Color(0xFF1F242E),
+          color: AppColors.of(context).text,
           elevation: 6,
           shadowColor: Colors.black26,
           borderRadius: BorderRadius.circular(8),
@@ -667,8 +668,8 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
       padding: const EdgeInsets.fromLTRB(4, 14, 4, 14),
       decoration: BoxDecoration(
         border: showDivider
-            ? const Border(
-                bottom: BorderSide(color: Color(0xFFE6E8EB), width: 1),
+            ? Border(
+                bottom: BorderSide(color: AppColors.of(context).line, width: 1),
               )
             : null,
       ),
@@ -693,7 +694,7 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
         children: [
           Text(
             '$title · $charCount 字',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               height: 1.3,
               fontWeight: FontWeight.w500,
@@ -724,7 +725,7 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
               behavior: HitTestBehavior.opaque,
               child: Text(
                 expanded ? '收起' : '展开全文',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   height: 1.3,
                   fontWeight: FontWeight.w600,
@@ -744,7 +745,7 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
   }) {
     final body = _selectablePlain(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 15,
         height: 1.55,
         color: _text,
@@ -803,7 +804,7 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
         children: [
           Text(
             thought.displayTitle,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
               height: 1.35,
@@ -813,7 +814,7 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
           const SizedBox(height: 6),
           Text(
             thought.text,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               height: 1.55,
               color: _text,
@@ -830,7 +831,7 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
     } else {
       body = _selectablePlain(
         thought.text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 15,
           height: 1.55,
           color: _text,
@@ -974,7 +975,7 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
 
   Widget _thoughtComposerAffordance() {
     return ColoredBox(
-      color: Colors.white,
+      color: AppColors.of(context).card,
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           16,
@@ -988,7 +989,7 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
           child: InkWell(
             onTap: _saving ? null : () => unawaited(_openThoughtEditor()),
             borderRadius: BorderRadius.circular(18),
-            child: const Padding(
+            child: Padding(
               padding: EdgeInsets.fromLTRB(14, 16, 14, 16),
               child: Align(
                 alignment: Alignment.centerLeft,
@@ -1010,9 +1011,9 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
 
   Widget _filterChips() {
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: Color(0xFFE6E8ED), width: 1),
+          bottom: BorderSide(color: AppColors.of(context).line, width: 1),
         ),
       ),
       child: SizedBox(
@@ -1061,7 +1062,7 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
     return Column(
       children: [
         if (!fullScreen) ...[
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 12),
             child: Center(
               child: SizedBox(
@@ -1081,7 +1082,7 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1108,14 +1109,14 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
                 IconButton(
                   tooltip: '关闭',
                   onPressed: () => _pop(),
-                  icon: const Icon(Icons.close, size: 22, color: _muted),
+                  icon: Icon(Icons.close, size: 22, color: _muted),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 12),
         ] else ...[
-          const Padding(
+          Padding(
             padding: EdgeInsets.fromLTRB(20, 4, 20, 0),
             child: Align(
               alignment: Alignment.centerLeft,
@@ -1182,7 +1183,7 @@ class _ReadingItemNotesSheetState extends State<_ReadingItemNotesSheet> {
             onPressed: () => _pop(),
             icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
           ),
-          title: const Text(
+          title: Text(
             '这篇的笔记',
             style: TextStyle(
               fontSize: 17,

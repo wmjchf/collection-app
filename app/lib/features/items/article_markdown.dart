@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:super_collection/features/items/article_content_blocks.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 轻量 Markdown：标题 / 加粗 / 斜体 / 行内代码 / 字号 / 图片（与后端 htmlToRichText 对齐）。
 class ArticleMarkdown {
@@ -87,8 +88,9 @@ class ArticleMarkdown {
     List<({int start, int end})> highlights = const [],
     /// 批注：蓝虚线下划线（与 [highlights] 黄底高亮分开）
     List<({int start, int end})> noteUnderlines = const [],
-    Color highlightColor = const Color(0xFFD6E4FF),
-    Color noteUnderlineColor = const Color(0xFF2F6FED),
+    Color? highlightColor,
+    Color? noteUnderlineColor,
+    Color? codeBackground,
     InlineSpan Function(String url, double width, double height)? imageBuilder,
   }) {
     final visible = StringBuffer();
@@ -167,8 +169,8 @@ class ArticleMarkdown {
               fontFamily: 'Menlo',
               fontSize: (base.fontSize ?? 16) - 1,
               height: 1.35,
-              backgroundColor: const Color(0xFFF0F2F5),
-              color: const Color(0xFF1F242E),
+              backgroundColor: codeBackground ?? AppColors.light.inputBg,
+              color: base.color ?? AppColors.light.text,
             ),
           );
         } else if (kind == 'b') {

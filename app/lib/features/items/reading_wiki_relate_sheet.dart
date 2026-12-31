@@ -5,6 +5,7 @@ import 'package:super_collection/features/items/cover_image.dart';
 import 'package:super_collection/features/items/item_reading_page.dart';
 import 'package:super_collection/features/items/items_repository.dart';
 import 'package:super_collection/features/items/wiki_relate_models.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 划选「关联」：按选中文字匹配 Wiki 实体与相关收藏。
 /// 手机底部 sheet；iPad 居中（[showAppBottomSheet]）。
@@ -45,10 +46,10 @@ class _ReadingWikiRelateSheet extends StatefulWidget {
 }
 
 class _ReadingWikiRelateSheetState extends State<_ReadingWikiRelateSheet> {
-  static const _text = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _handle = Color(0xFFD9DBE0);
-  static const _rowBg = Color(0xFFF7F8FA);
+  Color get _text => AppColors.of(context).text;
+  Color get _muted => AppColors.of(context).muted;
+  Color get _handle => AppColors.of(context).handle;
+  Color get _rowBg => AppColors.of(context).bg;
 
   bool _loading = true;
   String? _error;
@@ -108,7 +109,7 @@ class _ReadingWikiRelateSheetState extends State<_ReadingWikiRelateSheet> {
         quote.length > 36 ? '${quote.substring(0, 36)}…' : quote;
 
     return Material(
-      color: Colors.white,
+      color: AppColors.of(context).card,
       borderRadius: radius,
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
@@ -131,7 +132,7 @@ class _ReadingWikiRelateSheetState extends State<_ReadingWikiRelateSheet> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                const Text(
+                Text(
                   '关联',
                   style: TextStyle(
                     fontSize: 17,
@@ -145,7 +146,7 @@ class _ReadingWikiRelateSheetState extends State<_ReadingWikiRelateSheet> {
                     '「$quotePreview」',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       color: _muted,
                       height: 1.35,
@@ -174,11 +175,11 @@ class _ReadingWikiRelateSheetState extends State<_ReadingWikiRelateSheet> {
     }
     if (_error != null) {
       return Center(
-        child: Text(_error!, style: const TextStyle(color: _muted)),
+        child: Text(_error!, style: TextStyle(color: _muted)),
       );
     }
     if (_data.items.isEmpty) {
-      return const Center(
+      return Center(
         child: Text(
           '暂无相关收藏',
           style: TextStyle(color: _muted, fontSize: 14),
@@ -216,7 +217,7 @@ class _ReadingWikiRelateSheetState extends State<_ReadingWikiRelateSheet> {
                                 : '条目 ${hit.itemId}',
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
                               color: _text,
@@ -229,7 +230,7 @@ class _ReadingWikiRelateSheetState extends State<_ReadingWikiRelateSheet> {
                               '经由 ${hit.viaTitle}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 color: _muted,
                               ),
@@ -238,7 +239,7 @@ class _ReadingWikiRelateSheetState extends State<_ReadingWikiRelateSheet> {
                         ],
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.chevron_right_rounded,
                       color: _muted,
                     ),

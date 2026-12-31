@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:super_collection/core/analytics/screen_dwell_tracker.dart';
 import 'package:super_collection/features/home/home_modules_prefs.dart';
 import 'package:super_collection/features/settings/settings_modal.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 设置：首页形态（未读+漫游 / 所有）互斥
 class HomeModulesSettingsPage extends StatefulWidget {
@@ -15,8 +16,8 @@ class HomeModulesSettingsPage extends StatefulWidget {
 }
 
 class _HomeModulesSettingsPageState extends State<HomeModulesSettingsPage> {
-  static const _bg = Color(0xFFF7F7FA);
-  static const _text = Color(0xFF1F242E);
+  Color get _bg => AppColors.of(context).bg;
+  Color get _text => AppColors.of(context).text;
 
   final _prefs = HomeModulesPrefs.instance;
 
@@ -46,13 +47,13 @@ class _HomeModulesSettingsPageState extends State<HomeModulesSettingsPage> {
       child: Scaffold(
         backgroundColor: _bg,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.of(context).card,
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           centerTitle: true,
           leadingWidth: SettingsBackButton.leadingWidth,
           leading: const SettingsBackButton(),
-          title: const Text(
+          title: Text(
             '首页模块',
             style: TextStyle(
               fontSize: 17,
@@ -110,14 +111,11 @@ class _PhoneModeCard extends StatelessWidget {
   final Widget skeleton;
   final VoidCallback onTap;
 
-  static const _text = Color(0xFF1F242E);
-  static const _blue = Color(0xFF2F6FED);
-  static const _line = Color(0xFFE6E8ED);
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: AppColors.of(context).card,
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
@@ -128,7 +126,7 @@ class _PhoneModeCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: selected ? _blue : _line,
+              color: selected ? AppColors.of(context).blue : AppColors.of(context).line,
               width: selected ? 1.5 : 1,
             ),
           ),
@@ -143,14 +141,14 @@ class _PhoneModeCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                  color: _text,
+                  color: AppColors.of(context).text,
                 ),
               ),
               const SizedBox(height: 8),
               Icon(
                 selected ? Icons.radio_button_checked : Icons.radio_button_off,
                 size: 20,
-                color: selected ? _blue : const Color(0xFFC5CAD3),
+                color: selected ? AppColors.of(context).blue : AppColors.of(context).iconMuted,
               ),
             ],
           ),
@@ -164,10 +162,6 @@ class _PhoneModeCard extends StatelessWidget {
 class _UnreadRoamSkeleton extends StatelessWidget {
   const _UnreadRoamSkeleton();
 
-  static const _bar = Color(0xFFD8DCE3);
-  static const _soft = Color(0xFFEEF0F4);
-  static const _frame = Color(0xFFC9CED6);
-  static const _bezel = Color(0xFFE8EAEE);
 
   @override
   Widget build(BuildContext context) {
@@ -176,9 +170,9 @@ class _UnreadRoamSkeleton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
         decoration: BoxDecoration(
-          color: _bezel,
+          color: AppColors.of(context).hairline,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: _frame, width: 1.2),
+          border: Border.all(color: AppColors.of(context).iconMuted, width: 1.2),
         ),
         child: Column(
           children: [
@@ -186,7 +180,7 @@ class _UnreadRoamSkeleton extends StatelessWidget {
               width: 28,
               height: 3,
               decoration: BoxDecoration(
-                color: _bar,
+                color: AppColors.of(context).handle,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -195,7 +189,7 @@ class _UnreadRoamSkeleton extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF7F7FA),
+                  color: AppColors.of(context).bg,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Column(
@@ -203,18 +197,18 @@ class _UnreadRoamSkeleton extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        _bone(22, 5),
+                        _bone(context, 22, 5),
                         const Spacer(),
-                        _bone(18, 4, soft: true),
+                        _bone(context, 18, 4, soft: true),
                       ],
                     ),
                     const SizedBox(height: 6),
                     Container(
                       padding: const EdgeInsets.all(5),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: AppColors.of(context).card,
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: const Color(0xFFE1E4EA)),
+                        border: Border.all(color: AppColors.of(context).hairline),
                       ),
                       child: const Column(
                         children: [
@@ -237,10 +231,10 @@ class _UnreadRoamSkeleton extends StatelessWidget {
                             bottom: 0,
                             child: DecoratedBox(
                               decoration: BoxDecoration(
-                                color: _soft,
+                                color: AppColors.of(context).inputBg,
                                 borderRadius: BorderRadius.circular(6),
                                 border: Border.all(
-                                  color: const Color(0xFFE1E4EA),
+                                  color: AppColors.of(context).hairline,
                                 ),
                               ),
                             ),
@@ -252,10 +246,10 @@ class _UnreadRoamSkeleton extends StatelessWidget {
                             bottom: 3,
                             child: DecoratedBox(
                               decoration: BoxDecoration(
-                                color: const Color(0xFFE8EBF0),
+                                color: AppColors.of(context).skeleton,
                                 borderRadius: BorderRadius.circular(6),
                                 border: Border.all(
-                                  color: const Color(0xFFE1E4EA),
+                                  color: AppColors.of(context).hairline,
                                 ),
                               ),
                             ),
@@ -265,10 +259,10 @@ class _UnreadRoamSkeleton extends StatelessWidget {
                             child: Container(
                               padding: const EdgeInsets.fromLTRB(6, 6, 6, 4),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: AppColors.of(context).card,
                                 borderRadius: BorderRadius.circular(6),
                                 border: Border.all(
-                                  color: const Color(0xFFE1E4EA),
+                                  color: AppColors.of(context).hairline,
                                 ),
                               ),
                               child: Column(
@@ -276,14 +270,14 @@ class _UnreadRoamSkeleton extends StatelessWidget {
                                 children: [
                                   Align(
                                     alignment: Alignment.centerLeft,
-                                    child: _bone(24, 4),
+                                    child: _bone(context, 24, 4),
                                   ),
                                   const SizedBox(height: 5),
-                                  _bone(null, 4, soft: true),
+                                  _bone(context, null, 4, soft: true),
                                   const SizedBox(height: 4),
                                   Align(
                                     alignment: Alignment.centerLeft,
-                                    child: _bone(48, 4, soft: true),
+                                    child: _bone(context, 48, 4, soft: true),
                                   ),
                                 ],
                               ),
@@ -301,7 +295,7 @@ class _UnreadRoamSkeleton extends StatelessWidget {
               width: 36,
               height: 3,
               decoration: BoxDecoration(
-                color: _bar,
+                color: AppColors.of(context).handle,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -311,12 +305,13 @@ class _UnreadRoamSkeleton extends StatelessWidget {
     );
   }
 
-  static Widget _bone(double? width, double height, {bool soft = false}) {
+  Widget _bone(BuildContext context, double? width, double height, {bool soft = false}) {
+    final c = AppColors.of(context);
     return Container(
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: soft ? _soft : _bar,
+        color: soft ? c.skeleton : c.handle,
         borderRadius: BorderRadius.circular(2),
       ),
     );
@@ -327,11 +322,6 @@ class _UnreadRoamSkeleton extends StatelessWidget {
 class _LibrarySkeleton extends StatelessWidget {
   const _LibrarySkeleton();
 
-  static const _bar = Color(0xFFD8DCE3);
-  static const _soft = Color(0xFFEEF0F4);
-  static const _frame = Color(0xFFC9CED6);
-  static const _bezel = Color(0xFFE8EAEE);
-  static const _edge = Color(0xFFE1E4EA);
 
   @override
   Widget build(BuildContext context) {
@@ -340,9 +330,9 @@ class _LibrarySkeleton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
         decoration: BoxDecoration(
-          color: _bezel,
+          color: AppColors.of(context).hairline,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: _frame, width: 1.2),
+          border: Border.all(color: AppColors.of(context).iconMuted, width: 1.2),
         ),
         child: Column(
           children: [
@@ -350,7 +340,7 @@ class _LibrarySkeleton extends StatelessWidget {
               width: 28,
               height: 3,
               decoration: BoxDecoration(
-                color: _bar,
+                color: AppColors.of(context).handle,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -359,7 +349,7 @@ class _LibrarySkeleton extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF7F7FA),
+                  color: AppColors.of(context).bg,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Column(
@@ -373,9 +363,9 @@ class _LibrarySkeleton extends StatelessWidget {
                             child: Container(
                               height: 11,
                               decoration: BoxDecoration(
-                                color: i == 0 ? _bar : _soft,
+                                color: i == 0 ? AppColors.of(context).handle : AppColors.of(context).inputBg,
                                 borderRadius: BorderRadius.circular(6),
-                                border: Border.all(color: _edge),
+                                border: Border.all(color: AppColors.of(context).hairline),
                               ),
                             ),
                           ),
@@ -422,7 +412,7 @@ class _LibrarySkeleton extends StatelessWidget {
               width: 36,
               height: 3,
               decoration: BoxDecoration(
-                color: _bar,
+                color: AppColors.of(context).handle,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -438,8 +428,6 @@ class _CoverBone extends StatelessWidget {
 
   final int flex;
 
-  static const _soft = Color(0xFFEEF0F4);
-  static const _edge = Color(0xFFE1E4EA);
 
   @override
   Widget build(BuildContext context) {
@@ -447,9 +435,9 @@ class _CoverBone extends StatelessWidget {
       flex: flex,
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.of(context).card,
           borderRadius: BorderRadius.circular(5),
-          border: Border.all(color: _edge),
+          border: Border.all(color: AppColors.of(context).hairline),
         ),
         padding: const EdgeInsets.all(3),
         child: Column(
@@ -458,7 +446,7 @@ class _CoverBone extends StatelessWidget {
             Expanded(
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: _soft,
+                  color: AppColors.of(context).inputBg,
                   borderRadius: BorderRadius.circular(3),
                 ),
               ),
@@ -467,7 +455,7 @@ class _CoverBone extends StatelessWidget {
             Container(
               height: 3,
               decoration: BoxDecoration(
-                color: const Color(0xFFD8DCE3),
+                color: AppColors.of(context).handle,
                 borderRadius: BorderRadius.circular(1),
               ),
             ),
@@ -481,8 +469,6 @@ class _CoverBone extends StatelessWidget {
 class _ListRowBone extends StatelessWidget {
   const _ListRowBone();
 
-  static const _bar = Color(0xFFD8DCE3);
-  static const _soft = Color(0xFFEEF0F4);
 
   @override
   Widget build(BuildContext context) {
@@ -492,7 +478,7 @@ class _ListRowBone extends StatelessWidget {
           width: 14,
           height: 14,
           decoration: BoxDecoration(
-            color: _soft,
+            color: AppColors.of(context).inputBg,
             borderRadius: BorderRadius.circular(3),
           ),
         ),
@@ -505,7 +491,7 @@ class _ListRowBone extends StatelessWidget {
                 width: double.infinity,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: _bar,
+                  color: AppColors.of(context).handle,
                   borderRadius: BorderRadius.circular(1),
                 ),
               ),
@@ -514,7 +500,7 @@ class _ListRowBone extends StatelessWidget {
                 width: 36,
                 height: 3,
                 decoration: BoxDecoration(
-                  color: _soft,
+                  color: AppColors.of(context).inputBg,
                   borderRadius: BorderRadius.circular(1),
                 ),
               ),

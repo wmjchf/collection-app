@@ -5,6 +5,7 @@ import 'package:super_collection/core/config/api_config.dart';
 import 'package:super_collection/core/ui/app_toast.dart';
 import 'package:super_collection/features/share/share_landing_page.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 
 /// 仅 debug：输入短码预览 App 对照页 / HTML 落地页。
 class ShareLandingDebugPage extends StatefulWidget {
@@ -73,10 +74,10 @@ class _ShareLandingDebugPageState extends State<ShareLandingDebugPage> {
   Widget build(BuildContext context) {
     assert(kDebugMode, 'ShareLandingDebugPage is debug-only');
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F7FA),
+      backgroundColor: AppColors.of(context).bg,
       appBar: AppBar(
         title: const Text('分享落地页调试'),
-        backgroundColor: const Color(0xFFF7F7FA),
+        backgroundColor: AppColors.of(context).bg,
         elevation: 0,
       ),
       body: ListView(
@@ -84,7 +85,7 @@ class _ShareLandingDebugPageState extends State<ShareLandingDebugPage> {
         children: [
           Text(
             'API：${ApiConfig.baseUrl}',
-            style: const TextStyle(fontSize: 13, color: Color(0xFF737A85)),
+            style: TextStyle(fontSize: 13, color: AppColors.of(context).muted),
           ),
           const SizedBox(height: 16),
           TextField(
@@ -94,7 +95,7 @@ class _ShareLandingDebugPageState extends State<ShareLandingDebugPage> {
               labelText: '短码或 /s/… 链接',
               hintText: '例如 Ab12Cd34Ef',
               filled: true,
-              fillColor: Colors.white,
+              fillColor: AppColors.of(context).card,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide.none,

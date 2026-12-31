@@ -2,14 +2,17 @@ import 'dart:async';
 
 import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:super_collection/core/network/api_client.dart';
 import 'package:super_collection/core/config/app_brand.dart';
-import 'package:super_collection/core/ui/app_icon_sizes.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
+import 'package:super_collection/core/ui/app_theme.dart';
 import 'package:super_collection/features/auth/auth_repository.dart';
 import 'package:super_collection/features/auth/login_page.dart';
 import 'package:super_collection/features/onboarding/onboarding_flow.dart';
 import 'package:super_collection/features/onboarding/splash_prefs.dart';
 import 'package:super_collection/features/onboarding/survey_prefs.dart';
+import 'package:super_collection/features/settings/appearance_prefs.dart';
 import 'package:super_collection/features/shell/main_shell.dart';
 import 'package:super_collection/features/shortcuts/app_navigator.dart';
 import 'package:super_collection/features/shortcuts/share_inbound.dart';
@@ -31,7 +34,13 @@ class _SuperCollectionAppState extends State<SuperCollectionApp> {
   @override
   void initState() {
     super.initState();
+    AppearancePrefs.instance.addListener(_onAppearance);
+    unawaited(AppearancePrefs.instance.ensureLoaded());
     WidgetsBinding.instance.addPostFrameCallback((_) => _listenLinks());
+  }
+
+  void _onAppearance() {
+    if (mounted) setState(() {});
   }
 
   Future<void> _listenLinks() async {
@@ -57,6 +66,7 @@ class _SuperCollectionAppState extends State<SuperCollectionApp> {
 
   @override
   void dispose() {
+    AppearancePrefs.instance.removeListener(_onAppearance);
     _linkSub?.cancel();
     super.dispose();
   }
@@ -67,19 +77,16 @@ class _SuperCollectionAppState extends State<SuperCollectionApp> {
       title: AppBrand.name,
       debugShowCheckedModeBanner: false,
       navigatorKey: AppNavigator.key,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2F6FED),
-          brightness: Brightness.light,
-        ),
-        useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF7F7FA),
-        iconTheme: const IconThemeData(size: AppIconSizes.theme),
-        iconButtonTheme: IconButtonThemeData(
-          style: IconButton.styleFrom(iconSize: AppIconSizes.theme),
-        ),
-        appBarTheme: const AppBarTheme(centerTitle: false),
-      ),
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: AppearancePrefs.instance.themeMode,
+      builder: (context, child) {
+        final brightness = Theme.of(context).brightness;
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: AppTheme.overlayFor(brightness),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
       home: const _AuthGate(),
     );
   }
@@ -105,6 +112,7 @@ class _AuthGateState extends State<_AuthGate> {
   /// 首次安装：原生启动页至少 3 秒；之后冷启动只读本地会话，秒揭首帧。
   Future<void> _boot() async {
     final started = DateTime.now();
+    await AppearancePrefs.instance.ensureLoaded();
     final firstSplash = await SplashPrefs.isFirstLaunch();
 
     final home = firstSplash
@@ -206,6 +214,6 @@ class _AuthGateState extends State<_AuthGate> {
 
   @override
   Widget build(BuildContext context) {
-    return _home ?? const ColoredBox(color: Colors.white);
+    return _home ?? ColoredBox(color: AppColors.of(context).bg);
   }
 }

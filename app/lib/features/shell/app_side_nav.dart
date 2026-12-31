@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:super_collection/core/config/app_brand.dart';
+import 'package:super_collection/core/ui/app_colors.dart';
 import 'package:super_collection/features/agent/agent_host.dart';
 import 'package:super_collection/features/shell/app_bottom_nav_bar.dart';
 import 'package:super_collection/features/shell/home_nav_swap_icon.dart';
@@ -26,24 +27,19 @@ class AppSideNav extends StatelessWidget {
   final GlobalKey? homeTabKey;
 
   static const width = 200.0;
-  static const _ink = Color(0xFF1F242E);
-  static const _muted = Color(0xFF737A85);
-  static const _hairline = Color(0xFFE9EBEF);
-  static const _brandSoft = Color(0xFFE8F0FF);
-  static const _avatarBg = Color(0xFFE8EEF5);
-  static const _blue = Color(0xFF2F6FED);
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     final top = MediaQuery.paddingOf(context).top;
     final bottom = MediaQuery.paddingOf(context).bottom;
     return Material(
-      color: Colors.white,
+      color: c.card,
       child: Container(
         width: width,
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(right: BorderSide(color: _hairline)),
+        decoration: BoxDecoration(
+          color: c.card,
+          border: Border(right: BorderSide(color: c.hairline)),
         ),
         padding: EdgeInsets.fromLTRB(12, 16 + top, 12, 16 + bottom),
         child: Column(
@@ -103,12 +99,12 @@ class _BrandRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 10),
-          const Text(
+          Text(
             AppBrand.name,
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w700,
-              color: AppSideNav._ink,
+              color: AppColors.of(context).text,
               height: 1.2,
             ),
           ),
@@ -140,16 +136,14 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color =
-        selected ? AppBottomNavBar.active : AppSideNav._ink;
+    final c = AppColors.of(context);
+    final color = selected ? c.blue : c.text;
     final Widget mark = glyph ??
         (icon != null
             ? Icon(
                 icon,
                 size: 20,
-                color: selected
-                    ? AppBottomNavBar.active
-                    : AppSideNav._muted,
+                color: selected ? c.blue : c.muted,
               )
             : SvgPicture.asset(
                 selected ? activeAsset! : inactiveAsset!,
@@ -157,7 +151,7 @@ class _NavItem extends StatelessWidget {
                 height: 20,
               ));
     return Material(
-      color: selected ? AppSideNav._brandSoft : Colors.transparent,
+      color: selected ? c.blueSoft : Colors.transparent,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
@@ -206,16 +200,17 @@ class _AgentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return Material(
-      color: AppSideNav._brandSoft,
+      color: c.blueSoft,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
-        child: const SizedBox(
+        child: SizedBox(
           height: 44,
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
                 SizedBox(
@@ -227,12 +222,12 @@ class _AgentRow extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 16,
                         height: 1,
-                        color: AppSideNav._blue,
+                        color: c.blue,
                       ),
                     ),
                   ),
                 ),
-                SizedBox(width: 10),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     'AI Agent',
@@ -241,7 +236,7 @@ class _AgentRow extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w500,
-                      color: AppSideNav._ink,
+                      color: c.text,
                       height: 1.2,
                     ),
                   ),
@@ -262,31 +257,32 @@ class _AccountRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return Material(
       color: Colors.transparent,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
-        child: const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Row(
             children: [
               CircleAvatar(
                 radius: 14,
-                backgroundColor: AppSideNav._avatarBg,
+                backgroundColor: c.inputBg,
                 child: Icon(
                   Icons.person_rounded,
                   size: 18,
-                  color: AppSideNav._muted,
+                  color: c.muted,
                 ),
               ),
-              SizedBox(width: 10),
+              const SizedBox(width: 10),
               Text(
                 '账户',
                 style: TextStyle(
                   fontSize: 14,
-                  color: AppSideNav._muted,
+                  color: c.muted,
                   height: 1.2,
                 ),
               ),
