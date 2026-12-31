@@ -33,7 +33,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
   final _auth = AuthRepository();
   final _appearance = AppearancePrefs.instance;
 
-  static const _version = 'v1.9.3';
+  static const _version = 'v1.9.4';
 
   @override
   void initState() {

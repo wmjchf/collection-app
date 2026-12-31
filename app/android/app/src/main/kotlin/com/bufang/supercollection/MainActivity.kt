@@ -1,6 +1,7 @@
 package com.bufang.supercollection
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -39,6 +40,20 @@ class MainActivity : FlutterActivity() {
         else -> result.notImplemented()
       }
     }
+
+    MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "super_collection/window")
+      .setMethodCallHandler { call, result ->
+        when (call.method) {
+          "setAppearance" -> {
+            val dark = call.argument<Boolean>("dark") ?: false
+            val color = if (dark) Color.parseColor("#0C1210") else Color.parseColor("#F7F7FA")
+            window.decorView.setBackgroundColor(color)
+            window.navigationBarColor = color
+            result.success(null)
+          }
+          else -> result.notImplemented()
+        }
+      }
   }
 
   private fun captureSharedText(intent: Intent?) {

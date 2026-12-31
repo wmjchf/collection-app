@@ -7,6 +7,7 @@ import 'package:super_collection/core/network/api_client.dart';
 import 'package:super_collection/core/config/app_brand.dart';
 import 'package:super_collection/core/ui/app_colors.dart';
 import 'package:super_collection/core/ui/app_theme.dart';
+import 'package:super_collection/core/ui/app_window_chrome.dart';
 import 'package:super_collection/features/auth/auth_repository.dart';
 import 'package:super_collection/features/auth/login_page.dart';
 import 'package:super_collection/features/onboarding/onboarding_flow.dart';
@@ -82,9 +83,20 @@ class _SuperCollectionAppState extends State<SuperCollectionApp> {
       themeMode: AppearancePrefs.instance.themeMode,
       builder: (context, child) {
         final brightness = Theme.of(context).brightness;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          unawaited(
+            AppWindowChrome.sync(
+              mode: AppearancePrefs.instance.mode,
+              brightness: brightness,
+            ),
+          );
+        });
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: AppTheme.overlayFor(brightness),
-          child: child ?? const SizedBox.shrink(),
+          child: ColoredBox(
+            color: AppColors.of(context).bg,
+            child: child ?? const SizedBox.shrink(),
+          ),
         );
       },
       home: const _AuthGate(),

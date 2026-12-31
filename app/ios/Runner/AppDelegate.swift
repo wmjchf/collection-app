@@ -55,6 +55,46 @@ import UIKit
       AudioServicesPlaySystemSound(id)
       result(nil)
     }
+
+    let windowChrome = FlutterMethodChannel(
+      name: "super_collection/window",
+      binaryMessenger: messenger
+    )
+    windowChrome.setMethodCallHandler { call, result in
+      guard call.method == "setAppearance" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      let args = call.arguments as? [String: Any]
+      let mode = args?["mode"] as? String ?? "system"
+      let dark = args?["dark"] as? Bool ?? false
+      Self.applyWindowAppearance(mode: mode, dark: dark)
+      result(nil)
+    }
+  }
+
+  /// 窗口底色跟 App 外观走，不跟系统浅色底；避免切深色时边角露白。
+  private static func applyWindowAppearance(mode: String, dark: Bool) {
+    let color = dark
+      ? UIColor(red: 12 / 255, green: 18 / 255, blue: 16 / 255, alpha: 1)
+      : UIColor(red: 247 / 255, green: 247 / 255, blue: 250 / 255, alpha: 1)
+    let style: UIUserInterfaceStyle
+    switch mode {
+    case "dark":
+      style = .dark
+    case "light":
+      style = .light
+    default:
+      style = .unspecified
+    }
+    for scene in UIApplication.shared.connectedScenes {
+      guard let windowScene = scene as? UIWindowScene else { continue }
+      for window in windowScene.windows {
+        window.overrideUserInterfaceStyle = style
+        window.backgroundColor = color
+        window.rootViewController?.view.backgroundColor = color
+      }
+    }
   }
 
   /// iOS 16+：用 detectPatterns 判断是否像链接，不弹出「允许粘贴」

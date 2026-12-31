@@ -62,24 +62,18 @@ class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
           children: [
-            Container(
-              decoration: BoxDecoration(
-                color: c.card,
-                borderRadius: BorderRadius.circular(12),
-              ),
+            Material(
+              color: c.card,
+              borderRadius: BorderRadius.circular(12),
               clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [
-                  for (var i = 0; i < AppearanceMode.values.length; i++) ...[
-                    if (i > 0) Divider(height: 1, color: c.line),
+                  for (final option in AppearanceMode.values)
                     _AppearanceRow(
-                      mode: AppearanceMode.values[i],
-                      selected: mode == AppearanceMode.values[i],
-                      onTap: () => unawaited(
-                        _prefs.setMode(AppearanceMode.values[i]),
-                      ),
+                      mode: option,
+                      selected: mode == option,
+                      onTap: () => unawaited(_prefs.setMode(option)),
                     ),
-                  ],
                 ],
               ),
             ),
@@ -109,21 +103,31 @@ class _AppearanceRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                mode.label,
-                style: TextStyle(fontSize: 15, color: c.text),
+    return Material(
+      color: selected ? c.blueSoft : Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        splashColor: c.blue.withValues(alpha: 0.12),
+        highlightColor: c.blue.withValues(alpha: 0.08),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  mode.label,
+                  style: TextStyle(fontSize: 15, color: c.text),
+                ),
               ),
-            ),
-            if (selected)
-              Icon(Icons.check, size: 22, color: c.blue),
-          ],
+              SizedBox(
+                width: 22,
+                height: 22,
+                child: selected
+                    ? Icon(Icons.check, size: 22, color: c.blue)
+                    : null,
+              ),
+            ],
+          ),
         ),
       ),
     );
